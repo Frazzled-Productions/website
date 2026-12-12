@@ -14,6 +14,8 @@ function pageRoutes(dir: string, prefix = ''): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (entry.name === 'api' || entry.name.startsWith('_')) continue;
+      // Guide routes come from content/ at build, not from page files: see the guide tests.
+      if (entry.name === 'guides') continue;
       // Route groups like (marketing) add no path segment.
       const segment = entry.name.startsWith('(') ? '' : `/${entry.name}`;
       routes.push(...pageRoutes(path.join(dir, entry.name), prefix + segment));

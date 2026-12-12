@@ -70,15 +70,20 @@ app/
   components/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     CursorGlow.tsx    Cursor-following glow, mounted site-wide in the layout
+    GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link, sources
     HorizonGrid.tsx   Animated horizon and light cycles behind the hero
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event
     Typewriter.tsx    Types out the hero tagline
   lib/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
+    guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
   loop-year/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
     page.tsx          Loop Year product page (coming to the App Store)
+    guides/
+      [slug]/
+        page.tsx      One published Loop Year guide (drafts are 404s)
     privacy/
       page.tsx        Loop Year privacy policy (linked from App Store Connect and the app)
     support/
@@ -88,6 +93,9 @@ app/
   roast-conductor/
     layout.tsx        Shared header, navigation and footer for the Roast Conductor pages
     page.tsx          Roast Conductor product page
+    guides/
+      [slug]/
+        page.tsx      One published Roast Conductor guide (drafts are 404s)
     privacy/
       page.tsx        Roast Conductor privacy policy (linked from App Store Connect and the app)
     sample-recipe/
@@ -98,6 +106,23 @@ app/
 
 `npm run check:structure` fails if this block and the contents of `app/` disagree, so it cannot
 quietly go stale again.
+
+## Guides
+
+Guides are markdown files in `content/roast-conductor/guides/` and `content/loop-year/guides/`, read
+and rendered at build by `app/lib/guides.ts` (the Worker cannot read files at request time), and served
+at `/<app>/guides/<slug>`. OpenSpec change `add-app-guides` has the rules; in short:
+
+- **Front matter**: `title`, `description` (up to 170 characters), `slug` (the file name), `route`,
+  `app`, `primaryKeyword`, `secondaryKeywords`, `campaign` (the App Store `ct` token, up to 30
+  characters, unique), `status`, `updated` and `sources` (title, url, date checked). `howTo: true` adds
+  `HowTo` structured data built from `## Step N:` headings. The body opens with `# ` and the title.
+- **Publishing**: only `status: published` reaches the site (page, index, product page list,
+  sitemap). Drafts get no route. A published guide may not link to a draft or carry a `review` note.
+- **Checks**: `npm test` (`tests/guides.test.ts`) checks every file's front matter, renders it, checks
+  its internal links and looks for em dashes.
+- **App Store link**: `https://apps.apple.com/app/apple-store/id<app id>?ct=<campaign>&mt=8`, with
+  `pt=` once `APP_STORE_PROVIDER_TOKEN` in `app/lib/guides.ts` is set from App Store Connect.
 
 ## CI
 
