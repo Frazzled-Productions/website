@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CompanyDisclosure } from "../components/CompanyDisclosure";
 
 export const metadata: Metadata = {
-  title: "Privacy | Frazzled Productions",
+  title: "Privacy",
   description:
     "How the Frazzled Productions website handles your data: hosting and Cloudflare Web Analytics, daily click totals for two links, and the optional Ko-fi support panel.",
 };

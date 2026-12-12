@@ -20,8 +20,19 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Frazzled Productions",
-  description: "Software for the fun of it.",
+  // Resolves relative metadata URLs (Open Graph, canonical) against the live site.
+  metadataBase: new URL("https://frazzledproductions.com"),
+  title: {
+    default: "Frazzled Productions",
+    template: "%s | Frazzled Productions",
+  },
+  description:
+    "Software for the fun of it. Frazzled Productions is an independent software studio in London that makes apps, including Roast Conductor for iPhone and iPad.",
+  openGraph: {
+    siteName: "Frazzled Productions",
+    locale: "en_GB",
+    type: "website",
+  },
 };
 
 // Cloudflare Web Analytics site token: a public site tag, not a secret, set as a repository

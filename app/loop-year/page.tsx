@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Loop Year | Frazzled Productions",
+  title: "Loop Year",
   description:
     "Loop Year is an iPhone companion for crochet and knitted temperature blankets: it looks up each day's weather where you live and tells you which colour tonight's row should be.",
 };

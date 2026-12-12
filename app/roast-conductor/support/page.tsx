@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Roast Conductor support | Frazzled Productions",
+  title: "Roast Conductor support",
   description:
     "Help with Roast Conductor: alarms on silent and in Focus, reminders, the Apple Watch and iPad, the US edition, restoring your purchase, what is free and what the unlock adds, and how timings are worked out.",
 };

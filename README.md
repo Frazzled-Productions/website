@@ -59,10 +59,11 @@ Environment variables (see `.env.example`):
 
 ```
 app/
-  layout.tsx          Root layout, fonts, metadata, cursor glow, and the Cloudflare Web Analytics beacon
+  layout.tsx          Root layout, fonts, metadata (title template, Open Graph), cursor glow, and the Cloudflare Web Analytics beacon
   page.tsx            Single-page content (hero, about, projects, support, contact)
   globals.css         Global styles and synthwave theme
   icon.svg            Monogram favicon (Next.js app icon convention)
+  sitemap.ts          /sitemap.xml, every page route (tests/sitemap.test.ts keeps it complete)
   api/
     event/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
