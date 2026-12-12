@@ -3,7 +3,8 @@
 The company website for [Frazzled Productions](https://frazzledproductions.com), an independent software studio based in London.
 
 It is a single-page synthwave-styled site introducing the studio and its projects, currently [Poké Memory](https://pokememory.com), plus pages for the Roast Conductor iPhone app
-(product, support, privacy policy and a sample recipe) under `/roast-conductor`, and the website's own privacy notice at `/privacy`.
+(product, support, privacy policy and a sample recipe) under `/roast-conductor`, the Loop Year
+iPhone app (product, support and privacy policy) under `/loop-year`, and the website's own privacy notice at `/privacy`.
 
 ## Tech stack
 
@@ -76,6 +77,7 @@ app/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
   loop-year/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
+    page.tsx          Loop Year product page (coming to the App Store)
     privacy/
       page.tsx        Loop Year privacy policy (linked from App Store Connect and the app)
     support/
