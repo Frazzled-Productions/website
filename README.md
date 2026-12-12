@@ -69,8 +69,10 @@ app/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
   components/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
+    AppGuidesList.tsx The "Guides" list on an app's product page (nothing while none is published)
     CursorGlow.tsx    Cursor-following glow, mounted site-wide in the layout
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link, sources
+    GuideIndex.tsx    The list of one app's published guides, for its guides index page
     HorizonGrid.tsx   Animated horizon and light cycles behind the hero
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event
@@ -82,6 +84,7 @@ app/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
     page.tsx          Loop Year product page (coming to the App Store)
     guides/
+      page.tsx        Loop Year guides index (a 404 until a guide is published)
       [slug]/
         page.tsx      One published Loop Year guide (drafts are 404s)
     privacy/
@@ -94,6 +97,7 @@ app/
     layout.tsx        Shared header, navigation and footer for the Roast Conductor pages
     page.tsx          Roast Conductor product page
     guides/
+      page.tsx        Roast Conductor guides index (a 404 until a guide is published)
       [slug]/
         page.tsx      One published Roast Conductor guide (drafts are 404s)
     privacy/
