@@ -49,8 +49,8 @@ export default function Home() {
         >
           Frazzled Productions is an independent software studio based in London.
           We build digital products (apps, tools, and platforms) with a focus on
-          craft and longevity. Currently shipping Poké Memory and Roast Conductor,
-          on iPhone and iPad.
+          craft and longevity. Currently shipping Roast Conductor on iPhone and
+          iPad, and Poké Memory on the web.
         </p>
       </section>
 
@@ -118,6 +118,34 @@ export default function Home() {
             An iPhone app that plans a Sunday roast or Christmas dinner backwards
             from the time you want to eat, with one-oven clash warnings and alarms
             that ring through silent mode.
+          </p>
+        </Link>
+        <Link
+          href="/loop-year"
+          className="project-card block p-8 rounded-lg mt-6"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3
+              className="text-2xl font-bold"
+              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+            >
+              Loop Year
+            </h3>
+            <span
+              className="text-xs tracking-widest px-3 py-1 rounded-full border"
+              style={{
+                fontFamily: "var(--font-orbitron)",
+                color: "var(--cyan)",
+                borderColor: "var(--cyan)",
+              }}
+            >
+              Coming soon
+            </span>
+          </div>
+          <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
+            An iPhone companion for crochet and knitted temperature blankets that
+            looks up each day&apos;s weather and tells you which colour tonight&apos;s
+            row should be.
           </p>
         </Link>
       </section>
