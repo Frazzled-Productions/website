@@ -66,6 +66,7 @@ app/
     event/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
   components/
+    CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     CursorGlow.tsx    Cursor-following glow, mounted site-wide in the layout
     HorizonGrid.tsx   Animated horizon and light cycles behind the hero
     SupportButton.tsx Ko-fi donation button and its on-page modal

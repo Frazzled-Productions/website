@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanyDisclosure } from "../components/CompanyDisclosure";
 
 export const metadata: Metadata = {
   title: "Privacy | Frazzled Productions",
@@ -161,12 +162,7 @@ export default function PrivacyPage() {
       </main>
 
       <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
-        <p
-          className="text-xs leading-relaxed"
-          style={{ color: "rgba(123, 47, 255, 0.5)" }}
-        >
-          FRAZZLED PRODUCTIONS LTD &nbsp;|&nbsp; Company No. 17258540 &nbsp;|&nbsp; 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ
-        </p>
+        <CompanyDisclosure />
       </footer>
     </div>
   );

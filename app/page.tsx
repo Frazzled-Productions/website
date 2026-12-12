@@ -2,6 +2,7 @@ import { Typewriter } from "./components/Typewriter";
 import { HorizonGrid } from "./components/HorizonGrid";
 import { TrackedLink } from "./components/TrackedLink";
 import { SupportButton } from "./components/SupportButton";
+import { CompanyDisclosure } from "./components/CompanyDisclosure";
 import Link from "next/link";
 
 export default function Home() {
@@ -167,16 +168,12 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
-        <p
-          className="text-xs leading-relaxed"
-          style={{ color: "rgba(123, 47, 255, 0.5)" }}
-        >
-          FRAZZLED PRODUCTIONS LTD &nbsp;|&nbsp; Company No. 17258540 &nbsp;|&nbsp; 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ
-          &nbsp;|&nbsp;{" "}
+        <CompanyDisclosure>
+          {" "}
           <Link href="/privacy" className="underline transition-opacity hover:opacity-80">
             Privacy
           </Link>
-        </p>
+        </CompanyDisclosure>
       </footer>
 
     </main>
