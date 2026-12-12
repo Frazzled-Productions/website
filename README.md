@@ -63,7 +63,7 @@ app/
   page.tsx            Single-page content (hero, about, projects, support, contact)
   globals.css         Global styles and synthwave theme
   icon.svg            Monogram favicon (Next.js app icon convention)
-  sitemap.ts          /sitemap.xml, every page route (tests/sitemap.test.ts keeps it complete)
+  sitemap.ts          /sitemap.xml, every page route and each published guide (tests/sitemap.test.ts keeps it complete)
   api/
     event/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
