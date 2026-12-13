@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Loop Year support | Frazzled Productions",
+  title: "Loop Year support",
   description:
     "Help with Loop Year: where the weather comes from, days with no record, restoring your purchase, the daily reminder and where your blankets are kept.",
 };

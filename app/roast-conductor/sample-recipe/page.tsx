@@ -49,7 +49,7 @@ const jsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "Sample recipe: crisp roast potatoes | Roast Conductor",
+  title: { absolute: "Sample recipe: crisp roast potatoes | Roast Conductor" },
   description:
     "A sample recipe for trying recipe links in Roast Conductor: crisp roast potatoes, serves 4.",
 };
