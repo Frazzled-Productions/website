@@ -141,7 +141,7 @@ export default function RoastConductorSupportPage() {
         Yes. Try recipe links with our{" "}
         <Link href="/roast-conductor/sample-recipe">sample recipe</Link> for crisp
         roast potatoes. Copy the page&apos;s address, then in the menu editor add a
-        dish and choose <strong>From a recipe link</strong>. Roast Conductor reads the
+        dish and choose <strong>From a link</strong>. Roast Conductor reads the
         method and shows each step with its time and temperature for you to check
         before it joins your plan. Building dishes from recipe links is part of the
         one-time unlock.
