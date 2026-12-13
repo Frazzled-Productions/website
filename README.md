@@ -4,7 +4,8 @@ The company website for [Frazzled Productions](https://frazzledproductions.com),
 
 It is a single-page synthwave-styled site introducing the studio and its projects, currently [Poké Memory](https://pokememory.com), plus pages for the Roast Conductor iPhone app
 (product, support, privacy policy and a sample recipe) under `/roast-conductor`, the Loop Year
-iPhone app (product, support and privacy policy) under `/loop-year`, and the website's own privacy notice at `/privacy`.
+iPhone app (product, support and privacy policy) under `/loop-year`, a short Koinori page with its
+guides under `/koinori`, and the website's own privacy notice at `/privacy`.
 
 ## Tech stack
 
@@ -63,22 +64,37 @@ app/
   page.tsx            Single-page content (hero, about, projects, support, contact)
   globals.css         Global styles and synthwave theme
   icon.svg            Monogram favicon (Next.js app icon convention)
-  sitemap.ts          /sitemap.xml, every page route (tests/sitemap.test.ts keeps it complete)
+  sitemap.ts          /sitemap.xml, every page route and each published guide (tests/sitemap.test.ts keeps it complete)
   api/
     event/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
   components/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
+    AppGuidesList.tsx The "Guides" list on an app's product page (nothing while none is published)
     CursorGlow.tsx    Cursor-following glow, mounted site-wide in the layout
+    GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
+    GuideIndex.tsx    The list of one app's published guides, for its guides index page
     HorizonGrid.tsx   Animated horizon and light cycles behind the hero
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event
     Typewriter.tsx    Types out the hero tagline
   lib/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
+    guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
+  koinori/
+    layout.tsx        Shared header, navigation and footer for the Koinori pages
+    page.tsx          Koinori product page (not out yet; links to the waitlist on koinori.com)
+    guides/
+      page.tsx        Koinori guides index (a 404 until a guide is published)
+      [slug]/
+        page.tsx      One published Koinori guide (drafts are 404s)
   loop-year/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
     page.tsx          Loop Year product page (coming to the App Store)
+    guides/
+      page.tsx        Loop Year guides index (a 404 until a guide is published)
+      [slug]/
+        page.tsx      One published Loop Year guide (drafts are 404s)
     privacy/
       page.tsx        Loop Year privacy policy (linked from App Store Connect and the app)
     support/
@@ -88,6 +104,10 @@ app/
   roast-conductor/
     layout.tsx        Shared header, navigation and footer for the Roast Conductor pages
     page.tsx          Roast Conductor product page
+    guides/
+      page.tsx        Roast Conductor guides index (a 404 until a guide is published)
+      [slug]/
+        page.tsx      One published Roast Conductor guide (drafts are 404s)
     privacy/
       page.tsx        Roast Conductor privacy policy (linked from App Store Connect and the app)
     sample-recipe/
@@ -98,6 +118,29 @@ app/
 
 `npm run check:structure` fails if this block and the contents of `app/` disagree, so it cannot
 quietly go stale again.
+
+## Guides
+
+Guides are markdown files in `content/roast-conductor/guides/`, `content/loop-year/guides/` and
+`content/koinori/guides/`, read
+and rendered at build by `app/lib/guides.ts` (the Worker cannot read files at request time), and served
+at `/<app>/guides/<slug>`. OpenSpec change `add-app-guides` has the rules; in short:
+
+- **Front matter**: `title`, `description` (up to 170 characters), `slug` (the file name), `route`,
+  `app`, `primaryKeyword`, `secondaryKeywords`, `campaign` (the App Store `ct` token, up to 30
+  characters, unique), `status`, `updated` and `sources` (title, url, date checked). `howTo: true` adds
+  `HowTo` structured data built from `## Step N:` headings. The body opens with `# ` and the title.
+- **Publishing**: only `status: published` reaches the site (page, index, product page list,
+  sitemap). Drafts get no route. A published guide may not link to a draft or carry a `review` note.
+- **Checks**: `npm test` (`tests/guides.test.ts`) checks every file's front matter, renders it, checks
+  its internal links and looks for em dashes.
+- **App Store link**: `https://apps.apple.com/app/apple-store/id<app id>?ct=<campaign>&mt=8`, with
+  `pt=` once `APP_STORE_PROVIDER_TOKEN` in `app/lib/guides.ts` is set from App Store Connect.
+- **Waitlist link**: an app with no App Store id but a `waitlistUrl` in `APPS` (Koinori) gets
+  `<waitlistUrl>?ref=<campaign>` in the app box instead.
+- **Structured data**: every guide gets `Article` and `BreadcrumbList` JSON-LD; `HowTo` as above.
+- **Japanese examples** (Koinori guides): pitch accents come from UniDic only, never from memory,
+  and every guide carries a `review` note until a native speaker has checked each example.
 
 ## CI
 

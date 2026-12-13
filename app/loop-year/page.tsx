@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AppGuidesList } from "../components/AppGuidesList";
 
 export const metadata: Metadata = {
   title: "Loop Year",
@@ -115,6 +116,8 @@ export default function LoopYearPage() {
           <Link href="/loop-year/privacy">privacy policy</Link>.
         </p>
       </div>
+
+      <AppGuidesList app="loop-year" />
     </>
   );
 }

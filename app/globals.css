@@ -258,3 +258,41 @@ body::after {
 .rc-prose strong {
   color: var(--text);
 }
+
+/* Guides (content/<app>/guides, rendered by app/lib/guides.ts): tables scroll sideways on
+   narrow screens rather than squashing, and formula quotes stand out from the text. */
+.rc-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+.rc-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.rc-prose th,
+.rc-prose td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(123, 47, 255, 0.35);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rc-prose th {
+  color: var(--text);
+  font-family: var(--font-space-grotesk);
+  font-weight: 600;
+}
+
+.rc-prose blockquote {
+  margin: 0 0 1rem;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--cyan);
+  background: rgba(0, 229, 255, 0.05);
+}
+
+.rc-prose blockquote p {
+  margin-bottom: 0;
+}

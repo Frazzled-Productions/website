@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AppGuidesList } from "../components/AppGuidesList";
 
 export const metadata: Metadata = {
   title: "Roast Conductor",
@@ -140,6 +141,8 @@ export default function RoastConductorPage() {
           your data is in the <Link href="/roast-conductor/privacy">privacy policy</Link>.
         </p>
       </div>
+
+      <AppGuidesList app="roast-conductor" />
     </>
   );
 }
