@@ -38,9 +38,9 @@ With the oven preheated to 180°C (160°C fan, gas mark 4), the Food Standards A
 
 Take your serving time and subtract:
 
-1. **15 minutes** to carve and plate;
-2. **30 minutes** to rest the turkey under loose foil (the US Department of Agriculture suggests at least 20 minutes for quality; a longer rest is fine and frees the oven);
-3. **the cooking time**.
+1. **15 minutes** to carve and plate
+2. **30 minutes** to rest the turkey under loose foil (the US Department of Agriculture suggests 20 minutes for quality; a longer rest is fine and frees the oven)
+3. **the cooking time**
 
 That is when the turkey goes in. Turn the oven on about 20 minutes before that so it is fully hot.
 
