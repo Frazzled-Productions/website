@@ -43,11 +43,17 @@ with the date each was checked, and a link to the guide index.
 
 ### Requirement: Guide page call to action
 A guide page SHALL end its body with a box linking to the app's page and, when the app has an App Store
-id, to the App Store with the guide's campaign token.
+id, to the App Store with the guide's campaign token. An app with no App Store id but a waitlist
+(Koinori) SHALL link to its waitlist instead, with the guide's campaign token as `ref`.
 
 #### Scenario: Loop Year before release
 - **WHEN** a Loop Year guide renders while Loop Year has no App Store id
 - **THEN** the box links to `/loop-year` and offers no App Store link
+
+#### Scenario: Koinori before release
+- **WHEN** a Koinori guide renders
+- **THEN** the box links to `/koinori` and to `https://koinori.com/?ref=<campaign>`, and offers no App
+  Store link
 
 ### Requirement: Guide page metadata
 A guide page's metadata SHALL use the front matter title and description, a canonical URL of the
@@ -59,7 +65,8 @@ guide's route, and Open Graph type `article` with the modified time from `update
 
 ### Requirement: Structured data
 Every guide page SHALL embed `Article` JSON-LD with the headline, description, `dateModified` equal to
-`updated`, `inLanguage` `en-GB` and Frazzled Productions as author and publisher, with `<` escaped. A
+`updated`, `inLanguage` `en-GB` and Frazzled Productions as author and publisher, with `<` escaped,
+and a `BreadcrumbList` of the studio, the app's page, the app's guide index and the guide. A
 guide with `howTo: true` SHALL also embed `HowTo`, whose steps come only from its `## Step N:` headings
 and the first paragraph under each.
 

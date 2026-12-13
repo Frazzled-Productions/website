@@ -4,7 +4,8 @@ The company website for [Frazzled Productions](https://frazzledproductions.com),
 
 It is a single-page synthwave-styled site introducing the studio and its projects, currently [Poké Memory](https://pokememory.com), plus pages for the Roast Conductor iPhone app
 (product, support, privacy policy and a sample recipe) under `/roast-conductor`, the Loop Year
-iPhone app (product, support and privacy policy) under `/loop-year`, and the website's own privacy notice at `/privacy`.
+iPhone app (product, support and privacy policy) under `/loop-year`, a short Koinori page with its
+guides under `/koinori`, and the website's own privacy notice at `/privacy`.
 
 ## Tech stack
 
@@ -71,7 +72,7 @@ app/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     AppGuidesList.tsx The "Guides" list on an app's product page (nothing while none is published)
     CursorGlow.tsx    Cursor-following glow, mounted site-wide in the layout
-    GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link, sources
+    GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
     GuideIndex.tsx    The list of one app's published guides, for its guides index page
     HorizonGrid.tsx   Animated horizon and light cycles behind the hero
     SupportButton.tsx Ko-fi donation button and its on-page modal
@@ -80,6 +81,13 @@ app/
   lib/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
+  koinori/
+    layout.tsx        Shared header, navigation and footer for the Koinori pages
+    page.tsx          Koinori product page (not out yet; links to the waitlist on koinori.com)
+    guides/
+      page.tsx        Koinori guides index (a 404 until a guide is published)
+      [slug]/
+        page.tsx      One published Koinori guide (drafts are 404s)
   loop-year/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
     page.tsx          Loop Year product page (coming to the App Store)
@@ -113,7 +121,8 @@ quietly go stale again.
 
 ## Guides
 
-Guides are markdown files in `content/roast-conductor/guides/` and `content/loop-year/guides/`, read
+Guides are markdown files in `content/roast-conductor/guides/`, `content/loop-year/guides/` and
+`content/koinori/guides/`, read
 and rendered at build by `app/lib/guides.ts` (the Worker cannot read files at request time), and served
 at `/<app>/guides/<slug>`. OpenSpec change `add-app-guides` has the rules; in short:
 
@@ -127,6 +136,11 @@ at `/<app>/guides/<slug>`. OpenSpec change `add-app-guides` has the rules; in sh
   its internal links and looks for em dashes.
 - **App Store link**: `https://apps.apple.com/app/apple-store/id<app id>?ct=<campaign>&mt=8`, with
   `pt=` once `APP_STORE_PROVIDER_TOKEN` in `app/lib/guides.ts` is set from App Store Connect.
+- **Waitlist link**: an app with no App Store id but a `waitlistUrl` in `APPS` (Koinori) gets
+  `<waitlistUrl>?ref=<campaign>` in the app box instead.
+- **Structured data**: every guide gets `Article` and `BreadcrumbList` JSON-LD; `HowTo` as above.
+- **Japanese examples** (Koinori guides): pitch accents come from UniDic only, never from memory,
+  and every guide carries a `review` note until a native speaker has checked each example.
 
 ## CI
 

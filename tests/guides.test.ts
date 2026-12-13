@@ -20,6 +20,7 @@ import {
   parseGuide,
   publishedGuides,
   renderMarkdown,
+  waitlistUrl,
   type GuideApp,
 } from '../app/lib/guides.ts';
 import { SITEMAP_PATHS } from '../app/sitemap.ts';
@@ -161,10 +162,28 @@ test('the App Store link carries the campaign token, and pt once it is set', () 
   assert.equal(appStoreUrl('loop-year', 'guide-colour-chart', '123456'), null);
 });
 
-test('every guide gets Article JSON-LD; HowTo only from its Step headings', () => {
+test('an app that is not out yet links to its waitlist with the campaign as ref', () => {
+  assert.equal(appStoreUrl('koinori', 'guide-pitch-pairs'), null);
+  assert.equal(waitlistUrl('koinori', 'guide-pitch-pairs'), 'https://koinori.com/?ref=guide-pitch-pairs');
+  assert.equal(waitlistUrl('roast-conductor', 'guide-roast-beef'), null);
+  assert.equal(waitlistUrl('loop-year', 'guide-colour-chart'), null);
+});
+
+test('every guide gets Article and BreadcrumbList JSON-LD; HowTo only from its Step headings', () => {
   const guide = parseGuide(guideText(), 'roast-conductor', 'a-test-guide');
   const data = guideJsonLd(guide) as { '@graph': Record<string, unknown>[] };
-  assert.equal(data['@graph'].length, 1);
+  assert.equal(data['@graph'].length, 2);
+  const crumbs = data['@graph'][1];
+  assert.equal(crumbs['@type'], 'BreadcrumbList');
+  assert.deepEqual(
+    (crumbs.itemListElement as { item: string }[]).map((entry) => entry.item),
+    [
+      'https://frazzledproductions.com',
+      'https://frazzledproductions.com/roast-conductor',
+      'https://frazzledproductions.com/roast-conductor/guides',
+      'https://frazzledproductions.com/roast-conductor/guides/a-test-guide',
+    ],
+  );
   const article = data['@graph'][0];
   assert.equal(article['@type'], 'Article');
   assert.equal(article.headline, 'A test guide');
@@ -178,8 +197,8 @@ test('every guide gets Article JSON-LD; HowTo only from its Step headings', () =
   ]);
   const howTo = parseGuide(guideText({ howTo: 'true' }, stepsBody), 'roast-conductor', 'a-test-guide');
   const graph = (guideJsonLd(howTo) as { '@graph': Record<string, unknown>[] })['@graph'];
-  assert.equal(graph[1]['@type'], 'HowTo');
-  assert.equal((graph[1].step as unknown[]).length, 2);
+  assert.equal(graph[2]['@type'], 'HowTo');
+  assert.equal((graph[2].step as unknown[]).length, 2);
   assert.ok(problemsOf(() => parseGuide(guideText({ howTo: 'true' }), 'roast-conductor', 'a-test-guide')).length > 0);
 });
 
@@ -203,8 +222,8 @@ test('content/ holds only guide folders for known apps, and every .md file in th
 });
 
 test('every guide has the required front matter and renders', () => {
-  // 7 Roast Conductor and 2 Loop Year guides; change this when a guide is added or removed.
-  assert.deepEqual(GUIDE_APPS.map((app) => loadGuides(app, repoRoot).length), [7, 2]);
+  // Roast Conductor, Loop Year and Koinori guide counts; change this when a guide is added or removed.
+  assert.deepEqual(GUIDE_APPS.map((app) => loadGuides(app, repoRoot).length), [7, 2, 0]);
   for (const guide of allGuides) {
     assert.ok(guide.html.length > 500, `${guide.route} rendered almost nothing`);
     assert.match(guide.html, /<h2>/, `${guide.route} has no h2`);
@@ -213,6 +232,7 @@ test('every guide has the required front matter and renders', () => {
     assert.doesNotMatch(guide.html, /\|---/, `${guide.route} has a table that did not render`);
     const data = JSON.stringify(guideJsonLd(guide));
     assert.match(data, /"@type":"Article"/);
+    assert.match(data, /"@type":"BreadcrumbList"/);
   }
 });
 

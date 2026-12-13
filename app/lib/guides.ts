@@ -14,16 +14,21 @@ import { parse as parseYaml } from 'yaml';
 export const SITE = 'https://frazzledproductions.com';
 
 /** The app sections that have guides, in the order they appear in the sitemap. */
-export const GUIDE_APPS = ['roast-conductor', 'loop-year'] as const;
+export const GUIDE_APPS = ['roast-conductor', 'loop-year', 'koinori'] as const;
 export type GuideApp = (typeof GUIDE_APPS)[number];
 
 /**
- * Each app's name, page and App Store id. Loop Year is not on the App Store yet: set its id
- * once it is live, and its guides gain the App Store link.
+ * Each app's name, page, App Store id and, for an app that is not out yet, its waitlist.
+ * Loop Year is not on the App Store yet: set its id once it is live, and its guides gain the
+ * App Store link. Koinori has no App Store id either; its guides point to the waitlist on
+ * koinori.com instead (the guide's own campaign token rides along as `ref`).
  */
-export const APPS: Record<GuideApp, { name: string; path: string; appStoreId: string | null }> = {
-  'roast-conductor': { name: 'Roast Conductor', path: '/roast-conductor', appStoreId: '6821368790' },
-  'loop-year': { name: 'Loop Year', path: '/loop-year', appStoreId: null },
+export type AppInfo = { name: string; path: string; appStoreId: string | null; waitlistUrl: string | null };
+
+export const APPS: Record<GuideApp, AppInfo> = {
+  'roast-conductor': { name: 'Roast Conductor', path: '/roast-conductor', appStoreId: '6821368790', waitlistUrl: null },
+  'loop-year': { name: 'Loop Year', path: '/loop-year', appStoreId: null, waitlistUrl: null },
+  koinori: { name: 'Koinori', path: '/koinori', appStoreId: null, waitlistUrl: 'https://koinori.com/' },
 };
 
 /**
@@ -287,10 +292,32 @@ export function appStoreUrl(app: GuideApp, campaign: string, providerToken: stri
   return `https://apps.apple.com/app/apple-store/id${id}?${params.toString()}`;
 }
 
-/** schema.org data for a guide page: always an Article, plus a HowTo for step-by-step guides. */
+/**
+ * The waitlist link for a guide, or null when the app has no waitlist. The guide's campaign
+ * token goes in `ref` so the waitlist site can tell which guide sent the visitor, if it reads it.
+ */
+export function waitlistUrl(app: GuideApp, campaign: string): string | null {
+  const base = APPS[app].waitlistUrl;
+  if (!base) return null;
+  const url = new URL(base);
+  url.searchParams.set('ref', campaign);
+  return url.toString();
+}
+
+/**
+ * schema.org data for a guide page: always an Article and a BreadcrumbList (studio, app, the
+ * app's guides, this guide), plus a HowTo for step-by-step guides.
+ */
 export function guideJsonLd(guide: Guide): Record<string, unknown> {
   const url = `${SITE}${guide.route}`;
   const studio = { '@type': 'Organization', name: 'Frazzled Productions', url: SITE };
+  const app = APPS[guide.app];
+  const crumbs: [string, string][] = [
+    ['Frazzled Productions', SITE],
+    [app.name, `${SITE}${app.path}`],
+    [`${app.name} guides`, `${SITE}${app.path}/guides`],
+    [guide.title, url],
+  ];
   const graph: Record<string, unknown>[] = [
     {
       '@type': 'Article',
@@ -302,6 +329,10 @@ export function guideJsonLd(guide: Guide): Record<string, unknown> {
       mainEntityOfPage: url,
       author: studio,
       publisher: studio,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })),
     },
   ];
   if (guide.howTo) {

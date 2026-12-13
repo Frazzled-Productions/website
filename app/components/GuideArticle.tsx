@@ -4,15 +4,17 @@ import {
   appStoreUrl,
   formatGuideDate,
   guideJsonLd,
+  waitlistUrl,
   type Guide,
 } from "../lib/guides";
 
-// One guide page, shared by /roast-conductor/guides/[slug] and /loop-year/guides/[slug].
+// One guide page, shared by the [slug] guide routes of every app section.
 // Rendered at build: the guide was read from content/ by app/lib/guides.ts, whose renderer
 // escapes any raw HTML, so the body is our own markdown turned into plain elements.
 export function GuideArticle({ guide }: { guide: Guide }) {
   const app = APPS[guide.app];
   const storeUrl = appStoreUrl(guide.app, guide.campaign);
+  const joinUrl = waitlistUrl(guide.app, guide.campaign);
   return (
     <article className="rc-prose">
       <script
@@ -49,6 +51,10 @@ export function GuideArticle({ guide }: { guide: Guide }) {
         {storeUrl ? (
           <p>
             <a href={storeUrl}>Get {app.name} on the App Store</a>
+          </p>
+        ) : joinUrl ? (
+          <p>
+            Not out yet. <a href={joinUrl}>Join the {app.name} waitlist</a> to hear when it is.
           </p>
         ) : (
           <p>Coming to the App Store.</p>

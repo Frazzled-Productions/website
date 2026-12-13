@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { APPS, formatGuideDate, type Guide, type GuideApp } from "../lib/guides";
 
-// The guide index for one app, shared by /roast-conductor/guides and /loop-year/guides.
+// The guide index for one app, shared by every app section's /guides page.
 // The page itself returns a 404 when there is nothing published, so this always has guides.
 export function GuideIndex({ app, guides }: { app: GuideApp; guides: Guide[] }) {
   const { name, path } = APPS[app];

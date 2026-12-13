@@ -21,6 +21,7 @@ export const SITEMAP_PATHS = [
   "/loop-year",
   "/loop-year/privacy",
   "/loop-year/support",
+  "/koinori",
 ] as const;
 
 /** Sitemap entries for the published guides and their indexes; drafts are never listed. */
