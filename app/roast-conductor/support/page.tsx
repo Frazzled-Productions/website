@@ -68,6 +68,7 @@ export default function RoastConductorSupportPage() {
         <li>tips, the Day before list, fridge and leftovers reminders</li>
         <li>sharing the plan as a picture, PDF or text</li>
         <li>the Christmas and Easter themes</li>
+        <li>joining a plan someone shares with you through Cook together</li>
       </ul>
       <p>
         The one-time unlock (£4.99 in the UK, $4.99 in the US) is for bigger and more personal meals:
@@ -83,6 +84,10 @@ export default function RoastConductorSupportPage() {
         <li>choosing when each course is served, moving any dish to the starter or pudding, and sharing jobs out among your helpers</li>
         <li>cooking for any number of guests, and a shopping list</li>
         <li>the Apple Watch app</li>
+        <li>
+          Cook together: sharing your plan live, so each helper&apos;s steps ring on
+          their own iPhone (joining someone else&apos;s plan is free)
+        </li>
       </ul>
       <p>
         It is a single purchase, not a subscription. Paid features we add later join
