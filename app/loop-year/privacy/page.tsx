@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Loop Year privacy policy",
   description:
-    "How the Loop Year iPhone app handles your data: no account, no tracking, blankets stay on your iPhone, weather comes from Apple Weather and Meteostat, and RevenueCat manages the one-time unlock.",
+    "How the Loop Year iPhone app handles your data: no account, no tracking, blankets stay on your iPhone, weather comes from Apple Weather and Meteostat, and RevenueCat, which the app contacts each time it opens, manages the price and the one-time unlock.",
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -18,17 +18,28 @@ export default function LoopYearPrivacyPage() {
       >
         Loop Year privacy policy
       </h1>
-      <p>Effective 3 November 2026</p>
+      <p>Effective 13 December 2026</p>
+      <p>
+        <strong>Changes:</strong> on 13 December 2026 we corrected how we
+        describe RevenueCat: the app contacts it each time it opens, whether or
+        not you buy anything; the ID it uses is random, not anonymous, and the
+        data is linked to your copy of the app. RevenueCat also receives the
+        identifier iOS gives the app on your device. We added our legal basis
+        for this and how long the data is kept if you never buy.
+      </p>
 
       <p className="text-lg">
         <strong>In short:</strong> Loop Year has no accounts, no adverts, no
-        analytics tools and no tracking. Your blankets stay on your iPhone. To
+        advertising tools and no tracking. Your blankets stay on your iPhone. To
         look up the weather, the app sends the place you chose to Apple Weather
         (and, for days before August 2021, nearby weather station numbers and
-        years to Meteostat, through Cloudflare). The record of your one-time
-        purchase is processed by our payment partner RevenueCat under an
-        anonymous ID, so the unlock works and can be restored. We never see your
-        location, and the app never asks for it.
+        years to Meteostat, through Cloudflare). Each time the app opens,
+        whether or not you buy anything, it contacts our payment partner
+        RevenueCat to load the price and check for an unlock. RevenueCat
+        receives a random ID created by the app and the technical details
+        below. If you buy the unlock, RevenueCat also processes your purchase
+        so the unlock works and can be restored, and counts how many unlocks
+        are sold. We never see your location, and the app never asks for it.
       </p>
 
       <h2>Who we are</h2>
@@ -152,32 +163,38 @@ export default function LoopYearPrivacyPage() {
         details.
       </p>
       <p>
-        To confirm the unlock and let you restore it, the app uses{" "}
+        To show the price, confirm the unlock and let you restore it, the app
+        uses{" "}
         <a href="https://www.revenuecat.com" target="_blank" rel="noopener noreferrer">
           RevenueCat
         </a>{" "}
-        (RevenueCat, Inc.), which processes the data on our behalf. RevenueCat
-        receives:
+        (RevenueCat, Inc.), which processes the data on our behalf. The app
+        contacts RevenueCat each time it opens, whether or not you buy anything.
+        RevenueCat receives:
       </p>
       <ul>
         <li>
-          an anonymous app user ID created by the app (it is not your name,
-          email or Apple Account)
+          a random app user ID created by the app (it is not your name, email
+          or Apple Account)
         </li>
         <li>
-          your purchase history for this app: what was bought, when, the price
-          and currency, and the App Store transaction record
+          if you buy the unlock, your purchase history for this app: what was
+          bought, when, the price and currency, and the App Store transaction
+          record
         </li>
         <li>
           technical details needed to deliver the service, such as the app
-          version, iOS version, device model, country and IP address
+          version, iOS version, device model, country and IP address, and the
+          identifier iOS gives the app on your device (not your advertising
+          identifier)
         </li>
       </ul>
       <p>
-        We use this to provide the unlock (to make the app work) and to see how
-        many unlocks are sold (analytics). It is not linked to your identity, is
-        not used for advertising and is not used to track you across other apps
-        or websites. Read{" "}
+        We use this to show the price, to provide the unlock (to make the app
+        work) and to count how many unlocks are sold. RevenueCat keeps this data
+        under the random ID, so it is linked to your copy of the app. It does
+        not include your name or email, is not used for advertising and is not
+        used to track you across other apps or websites. Read{" "}
         <a
           href="https://www.revenuecat.com/privacy"
           target="_blank"
@@ -191,16 +208,22 @@ export default function LoopYearPrivacyPage() {
       </p>
       <p>
         Our legal bases under UK and EU data protection law are performing our
-        contract with you (providing the unlock you bought) and our legitimate
-        interest in understanding sales of the app. We keep purchase records for
-        as long as they are needed to let you restore your purchase and to meet
-        our accounting obligations.
+        contract with you (providing the unlock you bought), our legitimate
+        interest in showing the price and restoring purchases, and our
+        legitimate interest in understanding sales of the app. We keep purchase
+        records for as long as they are needed to let you restore your purchase
+        and to meet our accounting obligations. If you never buy, RevenueCat may
+        keep the random ID and technical details for as long as we use
+        RevenueCat, unless you ask us to delete them sooner.
       </p>
 
       <h2>What we do not do</h2>
       <ul>
         <li>No accounts or sign-in.</li>
-        <li>No analytics or advertising tools in the app, and no tracking.</li>
+        <li>
+          No advertising tools in the app, and no tracking. RevenueCat only
+          counts how many unlocks are sold.
+        </li>
         <li>No selling or sharing of your data.</li>
         <li>
           No access to your location, contacts, photos, camera or microphone.
@@ -217,8 +240,8 @@ export default function LoopYearPrivacyPage() {
       <p>
         You have the right to ask for a copy of personal data we hold about you,
         to have it corrected or deleted, and to object to how it is used.
-        Because the purchase record is anonymous, we may need your help to find
-        it (for example, the date you bought the unlock). Email{" "}
+        Because the purchase record sits under a random ID, we may need your
+        help to find it (for example, the date you bought the unlock). Email{" "}
         <a href={`mailto:${contactEmail}`}>{contactEmail}</a> and we will respond
         within one month. If you are unhappy with how we use your data, email{" "}
         <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>. We will
