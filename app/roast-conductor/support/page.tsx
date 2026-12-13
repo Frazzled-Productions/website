@@ -93,8 +93,9 @@ export default function RoastConductorSupportPage() {
       <p>
         Every built-in timing comes from published UK guidance: food hygiene advice
         from the Food Standards Agency, and well-established UK cookery references for
-        times and temperatures. In the US edition, turkey and ham timings follow USDA
-        guidance. Joint times are worked out from the weight you enter.
+        times and temperatures. In the US edition (the US and Canada), turkey and ham
+        timings follow USDA guidance, and in Canada the leftovers advice follows
+        Health Canada. Joint times are worked out from the weight you enter.
       </p>
       <p>
         <strong>The times are a guide, not a promise.</strong> Ovens, joints and
@@ -246,9 +247,10 @@ export default function RoastConductorSupportPage() {
       <h3>Why does the app use °F and pounds (or °C and kilograms)?</h3>
       <p>
         Roast Conductor follows your device&apos;s region. With the region set to the
-        United States you get the US edition: °F, weights in pounds, US cuts and
-        names, conventional oven by default and a Thanksgiving menu. Everywhere else
-        you get the UK edition, in °C and kilograms. You can switch between °C and °F
+        United States, a US territory or Canada you get the US edition: °F, weights
+        in pounds, US cuts and names, conventional oven by default and a
+        Thanksgiving menu (on Canada&apos;s own Thanksgiving date in Canada).
+        Everywhere else you get the UK edition, in °C and kilograms. You can switch between °C and °F
         and change your oven type from the <strong>More</strong> button on the home
         screen. Weights follow the region, which you can change in the Settings app
         under <strong>General</strong>, then <strong>Language &amp; Region</strong>.
