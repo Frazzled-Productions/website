@@ -68,6 +68,7 @@ export default function RoastConductorSupportPage() {
         <li>tips, the Day before list, fridge and leftovers reminders</li>
         <li>sharing the plan as a picture, PDF or text</li>
         <li>the Christmas and Easter themes</li>
+        <li>joining a plan someone shares with you through Cook together</li>
       </ul>
       <p>
         The one-time unlock (£4.99 in the UK, $4.99 in the US) is for bigger and more personal meals:
@@ -83,6 +84,10 @@ export default function RoastConductorSupportPage() {
         <li>choosing when each course is served, moving any dish to the starter or pudding, and sharing jobs out among your helpers</li>
         <li>cooking for any number of guests, and a shopping list</li>
         <li>the Apple Watch app</li>
+        <li>
+          Cook together: sharing your plan live, so each helper&apos;s steps ring on
+          their own iPhone (joining someone else&apos;s plan is free)
+        </li>
       </ul>
       <p>
         It is a single purchase, not a subscription. Paid features we add later join
@@ -93,8 +98,9 @@ export default function RoastConductorSupportPage() {
       <p>
         Every built-in timing comes from published UK guidance: food hygiene advice
         from the Food Standards Agency, and well-established UK cookery references for
-        times and temperatures. In the US edition, turkey and ham timings follow USDA
-        guidance. Joint times are worked out from the weight you enter.
+        times and temperatures. In the US edition (the US and Canada), turkey and ham
+        timings follow USDA guidance, and in Canada the leftovers advice follows
+        Health Canada. Joint times are worked out from the weight you enter.
       </p>
       <p>
         <strong>The times are a guide, not a promise.</strong> Ovens, joints and
@@ -135,7 +141,7 @@ export default function RoastConductorSupportPage() {
         Yes. Try recipe links with our{" "}
         <Link href="/roast-conductor/sample-recipe">sample recipe</Link> for crisp
         roast potatoes. Copy the page&apos;s address, then in the menu editor add a
-        dish and choose <strong>From a recipe link</strong>. Roast Conductor reads the
+        dish and choose <strong>From a link</strong>. Roast Conductor reads the
         method and shows each step with its time and temperature for you to check
         before it joins your plan. Building dishes from recipe links is part of the
         one-time unlock.
@@ -246,9 +252,10 @@ export default function RoastConductorSupportPage() {
       <h3>Why does the app use °F and pounds (or °C and kilograms)?</h3>
       <p>
         Roast Conductor follows your device&apos;s region. With the region set to the
-        United States you get the US edition: °F, weights in pounds, US cuts and
-        names, conventional oven by default and a Thanksgiving menu. Everywhere else
-        you get the UK edition, in °C and kilograms. You can switch between °C and °F
+        United States, a US territory or Canada you get the US edition: °F, weights
+        in pounds, US cuts and names, conventional oven by default and a
+        Thanksgiving menu (on Canada&apos;s own Thanksgiving date in Canada).
+        Everywhere else you get the UK edition, in °C and kilograms. You can switch between °C and °F
         and change your oven type from the <strong>More</strong> button on the home
         screen. Weights follow the region, which you can change in the Settings app
         under <strong>General</strong>, then <strong>Language &amp; Region</strong>.

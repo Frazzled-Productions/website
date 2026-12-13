@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CompanyDisclosure } from "../components/CompanyDisclosure";
 
-// Shared frame for the Loop Year pages (product, support, privacy). App Store Connect
+// Shared frame for the Loop Year pages (product, support, privacy, terms). App Store Connect
 // links to support and privacy directly, so each one needs a way back to the other and to the studio home
 // page. Reuses the Roast Conductor
 // page styles (rc-nav-link, rc-prose) so the app pages look alike.
@@ -34,6 +34,9 @@ export default function LoopYearLayout({
           <Link href="/loop-year/privacy" className="rc-nav-link">
             Loop Year privacy policy
           </Link>
+          <Link href="/loop-year/terms" className="rc-nav-link">
+            Loop Year terms
+          </Link>
         </nav>
       </header>
 
@@ -42,7 +45,12 @@ export default function LoopYearLayout({
       <main className="max-w-3xl mx-auto px-6 py-16">{children}</main>
 
       <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
-        <CompanyDisclosure />
+        <CompanyDisclosure>
+          {" "}
+          <Link href="/privacy" className="underline transition-opacity hover:opacity-80">
+            Website privacy notice
+          </Link>
+        </CompanyDisclosure>
       </footer>
     </div>
   );

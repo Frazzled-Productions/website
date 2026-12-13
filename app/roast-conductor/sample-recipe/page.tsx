@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 // A recipe we wrote ourselves, so App Review and testers can try Roast Conductor's
-// "From a recipe link" import against a stable page we control. The visible method and
+// "From a link" import against a stable page we control. The visible method and
 // the schema.org JSON-LD are built from the same lists, so they cannot drift apart.
 
 const pageURL = "https://frazzledproductions.com/roast-conductor/sample-recipe";
@@ -79,7 +79,7 @@ export default function RoastConductorSampleRecipePage() {
         This is a sample recipe for trying recipe links in{" "}
         <Link href="/roast-conductor">Roast Conductor</Link>. Copy this page&apos;s
         address, then in the app add a dish and choose{" "}
-        <strong>From a recipe link</strong>. Roast Conductor reads the method,
+        <strong>From a link</strong>. Roast Conductor reads the method,
         turns it into timed steps for you to check, and fits them into your plan.
       </p>
       <p>

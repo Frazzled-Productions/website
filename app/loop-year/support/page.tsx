@@ -7,7 +7,9 @@ export const metadata: Metadata = {
     "Help with Loop Year: where the weather comes from, days with no record, restoring your purchase, the daily reminder and where your blankets are kept.",
 };
 
-const contactEmail = "hello@frazzledproductions.com";
+// The same address the app's Email us row uses (loop-year SupportEmail.swift; ops
+// email-and-domains.md: support@ is for the iOS apps and their support pages).
+const contactEmail = "support@frazzledproductions.com";
 
 export default function LoopYearSupportPage() {
   return (
@@ -37,7 +39,33 @@ export default function LoopYearSupportPage() {
         Apple Weather&apos;s records start in August 2021, so for days before
         that (a birth-year blanket, for example) Loop Year uses records from
         Meteostat, an open archive of weather station data, taken from a station
-        near your place.
+        near your place. Loop Year never makes up a temperature.
+      </p>
+      <p>
+        Older temperatures come from{" "}
+        <a href="https://meteostat.net" target="_blank" rel="noopener noreferrer">
+          Meteostat
+        </a>{" "}
+        and{" "}
+        <a
+          href="https://dev.meteostat.net/providers"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          its data providers
+        </a>
+        , under the{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CC BY 4.0 licence
+        </a>
+        . Loop Year changes them: it removes values that come only from weather
+        models and fills gaps from nearby stations. Row colours come from
+        Apple&apos;s weather data, which has been modified. The app shows these
+        credits alongside Apple Weather&apos;s attribution.
       </p>
 
       <h3>Why does a day say &ldquo;No record for this day&rdquo;?</h3>
@@ -61,6 +89,8 @@ export default function LoopYearSupportPage() {
         <strong>Blanket settings</strong>, then tap{" "}
         <strong>Restore purchases</strong>. Use the same Apple Account you bought
         the unlock with. The unlock is a single purchase, not a subscription.
+        Family Sharing is supported, so members of your family group get the
+        unlock too.
       </p>
 
       <h3>Can Loop Year remind me to do tonight&apos;s row?</h3>
@@ -76,7 +106,9 @@ export default function LoopYearSupportPage() {
       <p>
         No account is needed. Your blankets, colours and settings stay on your
         iPhone and are never sent to us. Deleting the app deletes them. The{" "}
-        <Link href="/loop-year/privacy">privacy policy</Link> has the details.
+        <Link href="/loop-year/privacy">privacy policy</Link> has the details,
+        including what the app sends to Apple, Meteostat and our payment partner
+        RevenueCat.
       </p>
 
       <h3>Which devices does it work on?</h3>
@@ -86,6 +118,8 @@ export default function LoopYearSupportPage() {
       <p>
         Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Loop Year is
         made by Frazzled Productions Ltd, an independent software studio in London.
+        The <Link href="/loop-year/terms">terms of use</Link> cover the licence
+        and the one-time unlock.
       </p>
     </article>
   );

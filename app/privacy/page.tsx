@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 const contactEmail = "hello@frazzledproductions.com";
+const privacyEmail = "privacy@frazzledproductions.com";
 
 // The privacy notice for this website only. Each app has its own policy
 // (/roast-conductor/privacy, /loop-year/privacy, pokememory.com, koinori.com).
@@ -37,7 +38,7 @@ export default function PrivacyPage() {
           >
             Website privacy notice
           </h1>
-          <p>Effective 19 November 2026</p>
+          <p>Effective 13 December 2026</p>
 
           <p className="text-lg">
             <strong>In short:</strong> this website has no accounts, no sign-up
@@ -145,8 +146,11 @@ export default function PrivacyPage() {
             You can ask for a copy of personal data we hold about you, or ask us
             to correct or delete it, or to stop using it. Email{" "}
             <a href={`mailto:${contactEmail}`}>{contactEmail}</a> and we will
-            respond within one month. You can also complain to the UK Information
-            Commissioner&apos;s Office at{" "}
+            respond within one month. If you are unhappy with how we use your
+            data, email <a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.
+            We will acknowledge your complaint within 30 days and try to resolve
+            it. You can also complain to the UK Information Commissioner&apos;s
+            Office at{" "}
             <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">
               ico.org.uk
             </a>

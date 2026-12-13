@@ -113,7 +113,8 @@ export default function LoopYearPage() {
         <p>
           Questions? See <Link href="/loop-year/support">support</Link>. How the app
           treats your data is in the{" "}
-          <Link href="/loop-year/privacy">privacy policy</Link>.
+          <Link href="/loop-year/privacy">privacy policy</Link>, and the licence
+          and unlock in the <Link href="/loop-year/terms">terms of use</Link>.
         </p>
       </div>
 
