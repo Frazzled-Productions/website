@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Roast Conductor | Frazzled Productions",
+  title: "Roast Conductor",
   description:
     "Plan a Sunday roast, Christmas dinner or Thanksgiving backwards from the time you want to eat, with one-oven clash fixes, alarms that ring through silent mode, widgets, Siri and an Apple Watch app.",
 };

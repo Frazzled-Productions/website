@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Loop Year privacy policy | Frazzled Productions",
+  title: "Loop Year privacy policy",
   description:
     "How the Loop Year iPhone app handles your data: no account, no tracking, blankets stay on your iPhone, weather comes from Apple Weather and Meteostat, and RevenueCat manages the one-time unlock.",
 };
