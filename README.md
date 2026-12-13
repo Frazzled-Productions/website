@@ -99,6 +99,8 @@ app/
       page.tsx        Loop Year privacy policy (linked from App Store Connect and the app)
     support/
       page.tsx        Loop Year support page and FAQ (the App Store support URL)
+    terms/
+      page.tsx        Loop Year terms of use (points to Apple's standard licence; the unlock; weather credits)
   privacy/
     page.tsx          Website privacy notice (analytics, tracked link events, Ko-fi), linked from the footer
   roast-conductor/

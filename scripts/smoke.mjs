@@ -25,6 +25,7 @@ const pages = [
   '/loop-year',
   '/loop-year/privacy',
   '/loop-year/support',
+  '/loop-year/terms',
 ];
 const expectations = pages.map((path) => [path, 200]);
 

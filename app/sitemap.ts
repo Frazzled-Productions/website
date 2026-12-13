@@ -20,6 +20,7 @@ export const SITEMAP_PATHS = [
   "/roast-conductor/support",
   "/loop-year",
   "/loop-year/privacy",
+  "/loop-year/terms",
   "/loop-year/support",
   "/koinori",
 ] as const;
