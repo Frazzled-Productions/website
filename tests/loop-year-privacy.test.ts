@@ -34,3 +34,11 @@ test('names Meteostat and Cloudflare and what a weather request carries (loop-ye
   assert.match(text, /Cloudflare/);
   assert.match(text, /the app&apos;s name/);
 });
+
+test('the support page uses the app\'s support address and credits Meteostat under CC BY 4.0', () => {
+  const support = readFileSync(new URL('../app/loop-year/support/page.tsx', import.meta.url), 'utf8');
+  assert.match(support, /support@frazzledproductions\.com/);
+  assert.doesNotMatch(support, /hello@frazzledproductions\.com/);
+  assert.match(support, /dev\.meteostat\.net\/providers/);
+  assert.match(support, /creativecommons\.org\/licenses\/by\/4\.0/);
+});
