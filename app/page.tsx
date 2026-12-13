@@ -2,6 +2,7 @@ import { Typewriter } from "./components/Typewriter";
 import { HorizonGrid } from "./components/HorizonGrid";
 import { TrackedLink } from "./components/TrackedLink";
 import { SupportButton } from "./components/SupportButton";
+import { CompanyDisclosure } from "./components/CompanyDisclosure";
 import Link from "next/link";
 
 export default function Home() {
@@ -48,8 +49,8 @@ export default function Home() {
         >
           Frazzled Productions is an independent software studio based in London.
           We build digital products (apps, tools, and platforms) with a focus on
-          craft and longevity. Currently shipping Poké Memory and Roast Conductor,
-          on iPhone and iPad.
+          craft and longevity. Currently shipping Roast Conductor on iPhone and
+          iPad, and Poké Memory on the web.
         </p>
       </section>
 
@@ -119,6 +120,34 @@ export default function Home() {
             that ring through silent mode.
           </p>
         </Link>
+        <Link
+          href="/loop-year"
+          className="project-card block p-8 rounded-lg mt-6"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3
+              className="text-2xl font-bold"
+              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+            >
+              Loop Year
+            </h3>
+            <span
+              className="text-xs tracking-widest px-3 py-1 rounded-full border"
+              style={{
+                fontFamily: "var(--font-orbitron)",
+                color: "var(--cyan)",
+                borderColor: "var(--cyan)",
+              }}
+            >
+              Coming soon
+            </span>
+          </div>
+          <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
+            An iPhone companion for crochet and knitted temperature blankets that
+            looks up each day&apos;s weather and tells you which colour tonight&apos;s
+            row should be.
+          </p>
+        </Link>
       </section>
 
       {kofiUrl && (
@@ -167,16 +196,12 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
-        <p
-          className="text-xs leading-relaxed"
-          style={{ color: "rgba(123, 47, 255, 0.5)" }}
-        >
-          FRAZZLED PRODUCTIONS LTD &nbsp;|&nbsp; Company No. 17258540 &nbsp;|&nbsp; 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ
-          &nbsp;|&nbsp;{" "}
+        <CompanyDisclosure>
+          {" "}
           <Link href="/privacy" className="underline transition-opacity hover:opacity-80">
             Privacy
           </Link>
-        </p>
+        </CompanyDisclosure>
       </footer>
 
     </main>

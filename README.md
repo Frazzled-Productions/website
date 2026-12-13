@@ -3,7 +3,8 @@
 The company website for [Frazzled Productions](https://frazzledproductions.com), an independent software studio based in London.
 
 It is a single-page synthwave-styled site introducing the studio and its projects, currently [Poké Memory](https://pokememory.com), plus pages for the Roast Conductor iPhone app
-(product, support, privacy policy and a sample recipe) under `/roast-conductor`, and the website's own privacy notice at `/privacy`.
+(product, support, privacy policy and a sample recipe) under `/roast-conductor`, the Loop Year
+iPhone app (product, support and privacy policy) under `/loop-year`, and the website's own privacy notice at `/privacy`.
 
 ## Tech stack
 
@@ -58,14 +59,16 @@ Environment variables (see `.env.example`):
 
 ```
 app/
-  layout.tsx          Root layout, fonts, metadata, cursor glow, and the Cloudflare Web Analytics beacon
+  layout.tsx          Root layout, fonts, metadata (title template, Open Graph), cursor glow, and the Cloudflare Web Analytics beacon
   page.tsx            Single-page content (hero, about, projects, support, contact)
   globals.css         Global styles and synthwave theme
   icon.svg            Monogram favicon (Next.js app icon convention)
+  sitemap.ts          /sitemap.xml, every page route (tests/sitemap.test.ts keeps it complete)
   api/
     event/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
   components/
+    CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     CursorGlow.tsx    Cursor-following glow, mounted site-wide in the layout
     HorizonGrid.tsx   Animated horizon and light cycles behind the hero
     SupportButton.tsx Ko-fi donation button and its on-page modal
@@ -75,6 +78,7 @@ app/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
   loop-year/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
+    page.tsx          Loop Year product page (coming to the App Store)
     privacy/
       page.tsx        Loop Year privacy policy (linked from App Store Connect and the app)
     support/

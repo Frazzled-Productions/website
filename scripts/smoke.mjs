@@ -3,7 +3,7 @@
 //
 //   node scripts/smoke.mjs <base-url> [--production]
 //
-// Requests every page and expects 200 (and 404 for /loop-year, which has no page), fails if
+// Requests every page and expects 200, fails if
 // any page still carries Vercel Analytics or any response sets a cookie, and with
 // --production also requires the home page's "Support the studio" button (KOFI_URL set at
 // build) and the Cloudflare Web Analytics beacon. Exits 1 on any failure.
@@ -22,10 +22,11 @@ const pages = [
   '/roast-conductor/privacy',
   '/roast-conductor/support',
   '/roast-conductor/sample-recipe',
+  '/loop-year',
   '/loop-year/privacy',
   '/loop-year/support',
 ];
-const expectations = [...pages.map((path) => [path, 200]), ['/loop-year', 404]];
+const expectations = pages.map((path) => [path, 200]);
 
 const failures = [];
 
