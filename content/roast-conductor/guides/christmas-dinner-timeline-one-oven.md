@@ -5,10 +5,10 @@ slug: christmas-dinner-timeline-one-oven
 route: /roast-conductor/guides/christmas-dinner-timeline-one-oven
 app: roast-conductor
 primaryKeyword: christmas dinner timeline
-secondaryKeywords: [christmas dinner timings, how to cook christmas dinner with one oven, christmas dinner schedule template, christmas dinner timings planner, what time to put turkey in oven]
+secondaryKeywords: [christmas dinner timings, how to cook christmas dinner with one oven, christmas dinner schedule template, christmas dinner timings planner, christmas dinner timings uk]
 campaign: guide-christmas-timeline
 status: draft
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - title: "GOV.UK (Food Standards Agency): Christmas food hygiene (updated 18 November 2026)"
     url: https://www.gov.uk/government/publications/christmas-food-hygiene/christmas-food-hygiene
@@ -37,7 +37,7 @@ Below is a complete timeline for a 5 kg turkey served at 2pm, worked backwards. 
 | When | Job |
 |---|---|
 | 22 December, by about 9pm | If the turkey is frozen, move it to the bottom shelf of the fridge (5°C or below), in a covered container that catches drips. The Agency allows around 10 to 12 hours per kg, so a 5 kg bird needs 50 to 60 hours. Do not start much before the morning of the 22nd: the Agency says to cook defrosted food within 24 hours. |
-| 24 December | Peel and prepare the vegetables, make the stuffing, the Yorkshire batter (covered, in the fridge) and anything else that keeps overnight. Clear fridge space for the cooked leftovers. |
+| 24 December | Peel and prepare the vegetables, make the stuffing, the Yorkshire batter (covered, in the fridge) and anything else that keeps overnight. Clear fridge space for the cooked leftovers. Our [Christmas Eve checklist](/roast-conductor/guides/christmas-eve-prep-checklist) has the full list. |
 
 ## Christmas Day
 
@@ -61,7 +61,9 @@ The cooking times for the sides below are typical recipe times, used as an examp
 | 13:50 | Oven off | Potatoes, pigs in blankets and stuffing out; Yorkshires out when risen and crisp. Drain the greens. |
 | **14:00** | | **Eat.** |
 
-If your oven holds only two shelves, cook the pigs in blankets and stuffing alongside the turkey for its last stretch instead, and check them the same way before they come out.
+If your oven holds only two shelves, cook the pigs in blankets and stuffing alongside the turkey for its last stretch instead, and check them the same way before they come out. Why the potatoes and Yorkshires share 200°C fan at the end is explained in [roast potatoes and Yorkshire puddings in one oven](/roast-conductor/guides/roast-potatoes-and-yorkshire-puddings-one-oven).
+
+Serving at a different time, or cooking a different size of bird? [What time to put the turkey in](/roast-conductor/guides/what-time-to-put-the-turkey-in) has the oven and freezer times for 3 kg to 9 kg, and a crown has its own [cooking times](/roast-conductor/guides/turkey-crown-cooking-times).
 
 ## Checking the turkey
 

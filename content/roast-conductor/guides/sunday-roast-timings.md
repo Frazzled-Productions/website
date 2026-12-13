@@ -5,10 +5,10 @@ slug: sunday-roast-timings
 route: /roast-conductor/guides/sunday-roast-timings
 app: roast-conductor
 primaryKeyword: sunday roast timings
-secondaryKeywords: [roast dinner timings, how to time a roast dinner, yorkshire pudding and roast potatoes same oven, roast dinner timer]
+secondaryKeywords: [roast dinner timings, how to time a roast dinner, roast dinner time plan, roast dinner timings calculator, roast dinner timer]
 campaign: guide-sunday-roast
 status: draft
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - title: "Simply Beef & Lamb (AHDB): How to roast beef"
     url: https://www.simplybeefandlamb.co.uk/how-to-cook-beef/how-to-cook-roast-beef/
@@ -47,7 +47,7 @@ Simply Beef & Lamb's time for medium beef is 25 minutes per 450 g plus 25 minute
 | 13:28 | Oven off | Potatoes and Yorkshires out. |
 | **13:30** | | **Eat.** |
 
-The side times are typical recipe times shown as an example; use your recipe's times and the shape still works. The beef's rest here is 25 minutes, just over Simply Beef & Lamb's 20-minute minimum. For a bigger joint, rest it longer and start the potatoes and Yorkshires earlier.
+The side times are typical recipe times shown as an example; use your recipe's times and the shape still works. For the potatoes and Yorkshires in more detail, including make-ahead options, see [roast potatoes and Yorkshire puddings in one oven](/roast-conductor/guides/roast-potatoes-and-yorkshire-puddings-one-oven). The beef's rest here is 25 minutes, just over Simply Beef & Lamb's 20-minute minimum. For a bigger joint, rest it longer and start the potatoes and Yorkshires earlier.
 
 ## Pork and chicken: cooked through
 
