@@ -1,0 +1,174 @@
+// Characterisation tests for the two repo checks in scripts/: the Node version drift check
+// (`npm run check:node-version`) and the README structure check (`npm run check:structure`, part of
+// `npm run lint`). Each test builds a small throwaway repo in a temp folder and runs the real script
+// against it, so the repo's own files never decide the result. Spec:
+// openspec/specs/site-tooling-checks/spec.md. Run with `npm test`.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const scripts = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts');
+
+type Files = Record<string, string>;
+
+/** Writes `files` into a fresh temp folder, copies `script` into its scripts/, runs it there. */
+function run(script: string, files: Files) {
+  const root = mkdtempSync(join(tmpdir(), 'website-check-'));
+  try {
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), content);
+    }
+    mkdirSync(join(root, 'scripts'), { recursive: true });
+    copyFileSync(join(scripts, script), join(root, 'scripts', script));
+    const result = spawnSync(process.execPath, [join('scripts', script)], { cwd: root, encoding: 'utf8' });
+    return { status: result.status, out: result.stdout, err: result.stderr };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+// --- check-node-version-drift.mjs ---------------------------------------------------------------
+
+function nodeRepo(overrides: Partial<{ nvmrc: string; engines: string | null; types: string | null; workflow: string; readme: string }> = {}): Files {
+  const o = { nvmrc: '24\n', engines: '24.x', types: '^24', workflow: 'steps:\n  - uses: actions/setup-node@v4\n    with:\n      node-version-file: .nvmrc\n', readme: 'Needs Node.js 24.\n', ...overrides };
+  const pkg: Record<string, unknown> = { name: 'x' };
+  if (o.engines !== null) pkg.engines = { node: o.engines };
+  if (o.types !== null) pkg.devDependencies = { '@types/node': o.types };
+  return {
+    '.nvmrc': o.nvmrc,
+    'package.json': JSON.stringify(pkg),
+    '.github/workflows/ci.yml': o.workflow,
+    'README.md': o.readme,
+  };
+}
+
+const drift = (files: Files) => run('check-node-version-drift.mjs', files);
+
+test('drift: everything agreeing with .nvmrc passes and says so', () => {
+  const r = drift(nodeRepo());
+  assert.equal(r.status, 0);
+  assert.equal(r.out.trim(), 'Node major 24 is stated consistently in .nvmrc, package.json, the workflows and README.md.');
+});
+
+test('drift: .nvmrc must be a bare major, and nothing else is checked when it is not', () => {
+  for (const nvmrc of ['v24', '24.1', 'lts/*', '']) {
+    const r = drift(nodeRepo({ nvmrc, engines: 'wrong' }));
+    assert.equal(r.status, 1, nvmrc);
+    assert.equal(r.err.trim(), `.nvmrc must hold a bare major version, found "${nvmrc.trim()}".`);
+  }
+});
+
+test('drift: engines.node must be exactly "<major>.x"', () => {
+  for (const engines of ['>=24', '24', '22.x', null]) {
+    const r = drift(nodeRepo({ engines }));
+    assert.equal(r.status, 1, String(engines));
+    assert.match(r.err, /package\.json engines\.node is .*, expected "24\.x" to match \.nvmrc\./);
+  }
+});
+
+test('drift: @types/node must be exactly "^<major>"', () => {
+  for (const types of ['~24', '24', '^22', null]) {
+    const r = drift(nodeRepo({ types }));
+    assert.equal(r.status, 1, String(types));
+    assert.match(r.err, /devDependencies\["@types\/node"\] is .*, expected "\^24" to match \.nvmrc\./);
+  }
+});
+
+test('drift: any node-version: line in a .yml or .yaml workflow fails, with its line number', () => {
+  const r = drift({
+    ...nodeRepo({ workflow: 'a: 1\n      node-version: 24\n' }),
+    '.github/workflows/other.yaml': '# node-version: in a comment still counts\n',
+    '.github/workflows/notes.txt': 'node-version: 20\n',
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.err, /\.github\/workflows\/ci\.yml:2 hardcodes a node-version literal; use "node-version-file: \.nvmrc" instead\./);
+  assert.match(r.err, /\.github\/workflows\/other\.yaml:1 hardcodes a node-version literal/);
+  assert.doesNotMatch(r.err, /notes\.txt/);
+});
+
+test('drift: the README must say "Node.js <major>", and every such mention must match', () => {
+  let r = drift(nodeRepo({ readme: 'Uses Node 24.\n' }));
+  assert.equal(r.status, 1);
+  assert.match(r.err, /README\.md does not state the required major \(expected prose reading "Node\.js <major>"\)\./);
+
+  r = drift(nodeRepo({ readme: 'Node.js 24 here, Node.js 20 there.\n' }));
+  assert.equal(r.status, 1);
+  assert.match(r.err, /README\.md says Node\.js 20, expected 24 to match \.nvmrc\./);
+});
+
+test('drift: every problem is listed at once, under one heading and one closing line', () => {
+  const r = drift(nodeRepo({ engines: '22.x', types: '^22', readme: 'Node.js 22\n' }));
+  assert.equal(r.status, 1);
+  const lines = r.err.trim().split('\n');
+  assert.equal(lines[0], 'Node version drift detected:');
+  assert.equal(lines.length, 5);
+  assert.equal(lines[4], '.nvmrc is the home of record, so change the files listed above to agree with it.');
+});
+
+// --- check-readme-structure.mjs -----------------------------------------------------------------
+
+function readmeWith(tree: string) {
+  return `# Site\n\n## Project structure\n\n\`\`\`\n${tree}\n\`\`\`\n\n## Next\n`;
+}
+
+const structure = (files: Files) => run('check-readme-structure.mjs', files);
+
+test('structure: a tree matching app/ passes', () => {
+  const r = structure({
+    'README.md': readmeWith('app/\n  page.tsx   the home page\n  components/\n    Button.tsx\nREADME.md'),
+    'app/page.tsx': '',
+    'app/components/Button.tsx': '',
+  });
+  assert.equal(r.status, 0, r.err);
+  assert.equal(r.out.trim(), 'README "Project structure" block matches app/.');
+});
+
+test('structure: a named path that is missing fails', () => {
+  const r = structure({
+    'README.md': readmeWith('app/\n  page.tsx\n  gone.tsx\npublic/'),
+    'app/page.tsx': '',
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.err, /- app\/gone\.tsx is in the README tree but does not exist/);
+  assert.match(r.err, /- public\/ is in the README tree but does not exist/);
+});
+
+test('structure: a file under app/ the tree leaves out fails, and only app/ is walked', () => {
+  const r = structure({
+    'README.md': readmeWith('app/\n  page.tsx'),
+    'app/page.tsx': '',
+    'app/new/thing.tsx': '',
+    'lib/unlisted.ts': '',
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.err, /- app\/new exists but is missing from the README tree/);
+  assert.match(r.err, /- app\/new\/thing\.tsx exists but is missing from the README tree/);
+  assert.doesNotMatch(r.err, /lib\/unlisted/);
+});
+
+test('structure: a trailing slash must match whether the path is a folder', () => {
+  const r = structure({
+    'README.md': readmeWith('app/\n  page.tsx/\n  components'),
+    'app/page.tsx': '',
+    'app/components/A.tsx': '',
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.err, /app\/page\.tsx has a trailing slash in the README tree but is a file/);
+  assert.match(r.err, /app\/components is a directory, so it needs a trailing slash in the README tree/);
+});
+
+test('structure: an odd indent or a missing section throws rather than passing', () => {
+  let r = structure({ 'README.md': readmeWith('app/\n   page.tsx'), 'app/page.tsx': '' });
+  assert.equal(r.status, 1);
+  assert.match(r.err, /Tree line is not indented by a multiple of two spaces/);
+
+  r = structure({ 'README.md': '# Site\n\n## Structure\n', 'app/page.tsx': '' });
+  assert.equal(r.status, 1);
+  assert.match(r.err, /Could not find a fenced block under "## Project structure" in README\.md/);
+});
