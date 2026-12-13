@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Roast Conductor privacy policy",
@@ -270,7 +271,10 @@ export default function RoastConductorPrivacyPage() {
       <p>
         This policy covers the Roast Conductor app. The Frazzled Productions website
         counts page visits with Cloudflare Web Analytics, which does not collect
-        personal data.
+        personal data, and keeps a daily total of clicks on two of its links.
+        The{" "}
+        <Link href="/privacy">website privacy notice</Link> explains how the
+        website handles your data.
       </p>
     </article>
   );

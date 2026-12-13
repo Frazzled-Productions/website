@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Loop Year privacy policy",
@@ -268,8 +269,11 @@ export default function LoopYearPrivacyPage() {
       <h2>This website</h2>
       <p>
         This policy covers the Loop Year app. The Frazzled Productions website
-        counts page visits with Cloudflare Web Analytics, which does not
-        collect personal data.
+        counts page visits with Cloudflare Web Analytics, which does not collect
+        personal data, and keeps a daily total of clicks on two of its links.
+        The{" "}
+        <Link href="/privacy">website privacy notice</Link> explains how the
+        website handles your data.
       </p>
     </article>
   );

@@ -35,7 +35,12 @@ export default function RoastConductorLayout({
       <main className="max-w-3xl mx-auto px-6 py-16">{children}</main>
 
       <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
-        <CompanyDisclosure />
+        <CompanyDisclosure>
+          {" "}
+          <Link href="/privacy" className="underline transition-opacity hover:opacity-80">
+            Website privacy notice
+          </Link>
+        </CompanyDisclosure>
       </footer>
     </div>
   );
