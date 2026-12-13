@@ -223,7 +223,7 @@ test('content/ holds only guide folders for known apps, and every .md file in th
 
 test('every guide has the required front matter and renders', () => {
   // Roast Conductor, Loop Year and Koinori guide counts; change this when a guide is added or removed.
-  assert.deepEqual(GUIDE_APPS.map((app) => loadGuides(app, repoRoot).length), [11, 2, 6]);
+  assert.deepEqual(GUIDE_APPS.map((app) => loadGuides(app, repoRoot).length), [11, 6, 6]);
   for (const guide of allGuides) {
     assert.ok(guide.html.length > 500, `${guide.route} rendered almost nothing`);
     assert.match(guide.html, /<h2>/, `${guide.route} has no h2`);

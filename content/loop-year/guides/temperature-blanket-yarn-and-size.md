@@ -9,7 +9,7 @@ secondaryKeywords: [yarn for temperature blanket, temperature blanket size, how 
 campaign: guide-blanket-yarn
 howTo: true
 status: draft
-updated: 2026-12-12
+updated: 2026-12-13
 sources: []
 source-note: "No outside figures are used: every number is arithmetic from the reader's own swatch, and the worked example's inputs are labelled as examples."
 ---
@@ -61,7 +61,7 @@ If your number comes out far too long, you have choices before 1 January rather 
 - a **shorter stitch**, so each row takes less height
 - **thinner yarn**, or a smaller hook or needles
 - a **wider blanket**, worked across the shorter side
-- **fewer rows**, such as a row every other day, if you would rather keep your stitch and yarn
+- **fewer rows**, such as a row every other day, if you would rather keep your stitch and yarn (our guide to [rows per day](/loop-year/guides/temperature-blanket-rows-per-day) compares the options)
 
 ## Step 6: borders and fringes
 

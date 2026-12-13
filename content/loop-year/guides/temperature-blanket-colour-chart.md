@@ -5,10 +5,10 @@ slug: temperature-blanket-colour-chart
 route: /loop-year/guides/temperature-blanket-colour-chart
 app: loop-year
 primaryKeyword: temperature blanket colour chart
-secondaryKeywords: [temperature blanket color chart, temperature blanket colours uk, temperature blanket ranges celsius, temperature blanket color chart celsius, temperature blanket 2027]
+secondaryKeywords: [temperature blanket color chart, temperature blanket colours uk, temperature blanket colour chart uk, temperature blanket ranges celsius, temperature blanket color chart celsius, how many colours for a temperature blanket]
 campaign: guide-colour-chart
 status: draft
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - title: "Met Office: Record high temperatures verified (40.3°C at Coningsby)"
     url: https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2022/record-high-temperatures-verified
@@ -20,7 +20,7 @@ sources:
 
 # Temperature blanket colour chart: °C and °F ranges, and how to choose yours
 
-A temperature blanket is a year-long crochet or knitting project: one row for each day, in a colour picked by that day's temperature where you live. The colour chart is the first decision and the one you live with for twelve months, so it is worth ten minutes before 1 January.
+A temperature blanket is a year-long crochet or knitting project: one row for each day, in a colour picked by that day's temperature where you live. The colour chart is the first decision and the one you live with for twelve months, so it is worth ten minutes before 1 January. (Starting a 2027 blanket? The [2027 checklist](/loop-year/guides/2027-temperature-blanket) covers the other decisions.)
 
 Below are three ready-made charts and a simple way to adjust one to your own weather.
 
@@ -91,7 +91,7 @@ The charts above suit a temperate climate. If you live somewhere colder or hotte
 
 ## Things that catch people out
 
-- **Starting late.** Missing a week is fine: look the temperatures up and catch up. Keep a list so you know which day you are on.
+- **Starting late.** Missing a week is fine: look the temperatures up and catch up. Keep a list so you know which day you are on. Our [catch-up guide](/loop-year/guides/temperature-blanket-catch-up) says where to find past temperatures.
 - **Missing data.** Weather records occasionally have gaps. Decide now what you will do (repeat the day before, or pick by hand) so you are not stuck in March.
 - **Changing your mind mid-year.** Adding a colour for a heatwave is fine if you only use it from then on; recolouring past rows is not.
 
