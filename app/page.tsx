@@ -115,9 +115,9 @@ export default function Home() {
             </span>
           </div>
           <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            An iPhone app that plans a Sunday roast or Christmas dinner backwards
-            from the time you want to eat, with one-oven clash warnings and alarms
-            that ring through silent mode.
+            An iPhone and iPad app that plans a Sunday roast or Christmas dinner
+            backwards from the time you want to eat, with one-oven clash warnings and
+            alarms that ring through silent mode.
           </p>
         </Link>
         <Link
