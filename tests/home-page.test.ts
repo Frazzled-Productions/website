@@ -17,3 +17,23 @@ test('the Roast Conductor card says iPhone and iPad, as its own page does (#72)'
 test('the About sentence names what ships where (#117)', () => {
   assert.match(text, /Currently shipping Roast Conductor on iPhone and iPad, and Poké Memory on the web\./);
 });
+
+// --- The Koinori card (#113) ---------------------------------------------------------------------
+
+const koinori = (() => {
+  const start = text.indexOf('href="https://koinori.com/');
+  return start < 0 ? '' : text.slice(start, text.indexOf('</a>', start));
+})();
+
+test('the Koinori card links to the waitlist on koinori.com, badged Waitlist (#113)', () => {
+  assert.match(text, /href="https:\/\/koinori\.com\/\?ref=studio-home" target="_blank" rel="noopener noreferrer"/);
+  assert.match(koinori, /> Koinori </);
+  assert.match(koinori, /> Waitlist </);
+  assert.match(koinori, /Not out yet: join the waitlist\./);
+});
+
+test('the Koinori card names no price, launch date, vendor or Japanese text (#113)', () => {
+  assert.ok(koinori.length > 0, 'the card is on the page');
+  assert.doesNotMatch(koinori, /[£$€¥]|\bfree\b|\d{4}|launch|January|February|March|spring|OpenRouter|OpenAI|Anthropic|Gemini/i);
+  assert.doesNotMatch(koinori, /[぀-ヿ㐀-鿿]/, 'no kana or kanji');
+});

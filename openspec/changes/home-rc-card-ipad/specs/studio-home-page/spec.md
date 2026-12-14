@@ -13,7 +13,7 @@ Source: `app/page.tsx:45-55` (since #120)
 
 ### Requirement: Project cards
 
-The Projects section SHALL list three cards, each with a name, a badge and a short description: Poké Memory ("Live", opens `https://pokememory.com` in a new tab with `noopener noreferrer` and fires `pokememory_click`), Roast Conductor ("Live", links to `/roast-conductor`, "An iPhone and iPad app", #72) and Loop Year ("Coming soon", links to `/loop-year`).
+The Projects section SHALL list these cards, then Koinori ("Koinori waitlist card"), each with a name, a badge and a short description: Poké Memory ("Live", opens `https://pokememory.com` in a new tab with `noopener noreferrer` and fires `pokememory_click`), Roast Conductor ("Live", links to `/roast-conductor`, "An iPhone and iPad app", #72) and Loop Year ("Coming soon", links to `/loop-year`).
 
 Source: `app/page.tsx` (Projects), `app/components/TrackedLink.tsx:19-30`
 
