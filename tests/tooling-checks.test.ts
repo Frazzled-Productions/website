@@ -172,3 +172,16 @@ test('structure: an odd indent or a missing section throws rather than passing',
   assert.equal(r.status, 1);
   assert.match(r.err, /Could not find a fenced block under "## Project structure" in README\.md/);
 });
+
+// --- Where the drift check runs (issues #12, #78) -------------------------------------------------
+
+test('ci: the ci job runs the drift check before npm ci, on the Node major from .nvmrc', async () => {
+  const { readFileSync } = await import('node:fs');
+  const workflow = readFileSync(join(scripts, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
+  const job = workflow.slice(workflow.indexOf('\n  ci:'), workflow.indexOf('\n  test:'));
+  assert.match(job, /node-version-file: \.nvmrc/);
+  const check = job.indexOf('run: npm run check:node-version');
+  const install = job.indexOf('run: npm ci');
+  assert.ok(check > 0, 'the ci job runs npm run check:node-version');
+  assert.ok(install > check, 'the drift check runs before npm ci');
+});
