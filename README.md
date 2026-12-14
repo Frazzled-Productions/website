@@ -81,6 +81,7 @@ app/
   lib/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
+    horizon-cycle.ts  The hero's light cycle: where each one enters, allowing for the grid's drift
   koinori/
     layout.tsx        Shared header, navigation and footer for the Koinori pages
     page.tsx          Koinori product page (not out yet; links to the waitlist on koinori.com)
