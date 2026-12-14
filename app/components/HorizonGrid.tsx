@@ -1,26 +1,9 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-const GRID = 40;
-const SCROLL_MS = 1500;
-const DR = GRID / SCROLL_MS; // canvas px per ms
+import { DR, GRID, buildCycle, isOffCanvas, type Cycle } from '../lib/horizon-cycle';
+
 const SPEED = 2.5; // cycle base px per frame
-
-type Pt = { x: number; y: number };
-type Cycle = { pos: Pt; waypoints: Pt[]; wpIdx: number; trail: Pt[] };
-
-function buildCycle(w: number, h: number): Cycle {
-  const fromRight = Math.random() > 0.5;
-  const rawY = h * 0.3 + Math.random() * h * 0.4;
-  // Entry Y must be a pure multiple of GRID - no phase offset.
-  // drawnY = entryY + drift = (n*GRID) + drift, which equals grid line n + floor(drift/GRID).
-  const entryY = Math.round(rawY / GRID) * GRID;
-  const turnX = Math.round((w * 0.25 + Math.random() * w * 0.5) / GRID) * GRID;
-  const entry: Pt = fromRight ? { x: w + 20, y: entryY } : { x: -20, y: entryY };
-  const turn: Pt = { x: turnX, y: entryY };
-  const exitPt: Pt = { x: turnX, y: entryY - 800 };
-  return { pos: { ...entry }, waypoints: [entry, turn, exitPt], wpIdx: 1, trail: [{ ...entry }] };
-}
 
 export function HorizonGrid() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -47,7 +30,7 @@ export function HorizonGrid() {
 
     function spawnCycle() {
       if (!canvas) return;
-      cycle = buildCycle(canvas.width, canvas.height);
+      cycle = buildCycle(canvas.width, canvas.height, (performance.now() - startMs) * DR);
     }
 
     function scheduleCycle(delay: number) {
@@ -89,7 +72,7 @@ export function HorizonGrid() {
         const { pos, waypoints, trail } = cycle;
         const drawnY = pos.y + drift;
 
-        if (drawnY < -20 || drawnY > canvas.height + 20) {
+        if (isOffCanvas(drawnY, canvas.height)) {
           cycle = null;
           if (hasMouse) scheduleCycle(8000 + Math.random() * 6000);
         } else {
