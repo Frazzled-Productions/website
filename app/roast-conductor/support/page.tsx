@@ -245,8 +245,9 @@ export default function RoastConductorSupportPage() {
         Activities, so there is no Lock Screen view of what is next; keep the app
         open on the cook screen, or check the alarms as they ring. Your purchase works
         on both if you use the same Apple Account (tap{" "}
-        <strong>Restore purchases</strong> on the second device), but menus are not
-        synced between devices.
+        <strong>Restore purchases</strong> on the second device). Your menus, your own
+        dishes and your kitchen settings sync between your iPhone and iPad through your
+        own iCloud when both are signed in to the same iCloud account.
       </p>
 
       <h3>Why does the app use °F and pounds (or °C and kilograms)?</h3>
@@ -263,12 +264,13 @@ export default function RoastConductorSupportPage() {
 
       <h3>My menus have disappeared. What do I do?</h3>
       <p>
-        Your menus are saved only on the iPhone or iPad you made them on, and are not
-        synced between devices. On a new device they come across only if you set it
-        up from an iCloud or computer backup of the old one. If menus have gone from
-        the same device, make sure Roast Conductor is up to date in the App Store,
-        then email us before deleting the app, as deleting it removes your menus for
-        good.
+        Your menus are saved on your device and, when it is signed in to iCloud, in
+        your own iCloud, so they appear on your other iPhone or iPad signed in to the
+        same iCloud account, and on a new one once you sign in. Without iCloud they
+        stay on the device you made them on, and reach a new device only if you set
+        it up from an iCloud or computer backup of the old one. If menus have gone,
+        make sure Roast Conductor is up to date in the App Store and that you are
+        signed in to iCloud, then email us before deleting the app.
       </p>
 
       <h2>Contact</h2>
