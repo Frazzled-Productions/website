@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 
 import { DR, GRID, buildCycle, isOffCanvas, type Cycle } from '../lib/horizon-cycle';
+import { REDUCED_MOTION_QUERY } from '../lib/reduced-motion';
 
 const SPEED = 2.5; // cycle base px per frame
 
@@ -20,7 +21,8 @@ export function HorizonGrid() {
       canvas.height = canvas.offsetHeight;
     }
     resize();
-    window.addEventListener('resize', resize);
+    // Reduced motion (#68): one still frame of the grid, redrawn on resize, and no light cycle.
+    const reduceMotion = window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
     const startMs = performance.now();
     let animId = 0;
@@ -37,7 +39,7 @@ export function HorizonGrid() {
       scheduleId = setTimeout(spawnCycle, delay);
     }
 
-    if (hasMouse) scheduleCycle(3000);
+    if (hasMouse && !reduceMotion) scheduleCycle(3000);
 
     function draw(timestamp: number) {
       if (!canvas || !ctx) return;
@@ -129,15 +131,24 @@ export function HorizonGrid() {
         ctx.shadowBlur = 0;
       }
 
-      animId = requestAnimationFrame(draw);
+      if (!reduceMotion) animId = requestAnimationFrame(draw);
     }
 
-    animId = requestAnimationFrame(draw);
+    function onResize() {
+      resize();
+      if (reduceMotion) {
+        cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(() => draw(startMs));
+      }
+    }
+    window.addEventListener('resize', onResize);
+
+    animId = requestAnimationFrame(reduceMotion ? () => draw(startMs) : draw);
 
     return () => {
       cancelAnimationFrame(animId);
       clearTimeout(scheduleId);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 

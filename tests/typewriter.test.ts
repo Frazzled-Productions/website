@@ -15,7 +15,7 @@ test('the whole tagline is rendered for screen readers, crawlers and no-JavaScri
 });
 
 test('only the animated copy is hidden from assistive technology (#70)', () => {
-  assert.match(text, /<span aria-hidden="true"> \{displayed\}/);
+  assert.match(text, /<span aria-hidden="true"> \{reduceMotion \? text : displayed\}/);
 });
 
 test('the effect clears both the delay and the interval when it ends (#71)', () => {
