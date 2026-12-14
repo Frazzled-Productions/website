@@ -19,6 +19,9 @@ cutover) cannot read `.nvmrc`; nothing else should. Workflows take it via
 `node-version-file: .nvmrc`, never a `node-version:` literal, and `npm run check:node-version` fails
 if any of those drift apart (issue #14). CI runs that check before `npm ci` (issues #12, #78).
 
+App Store pages: the routes in `required-routes.json` are linked from the shipped apps (privacy, support,
+terms). `npm run lint` fails if one has no page. Renaming one needs a redirect and Fraser's approval (#30).
+
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 
