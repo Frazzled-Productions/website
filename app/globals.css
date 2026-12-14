@@ -296,3 +296,14 @@ body::after {
 .rc-prose blockquote p {
   margin-bottom: 0;
 }
+
+/* Reduced motion (#68): when the system asks for it, the looping effects hold still. The typing
+   and the grid stop in their own components (Typewriter.tsx, HorizonGrid.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .neon-flicker,
+  .gradient-text,
+  .project-card,
+  .animate-pulse {
+    animation: none;
+  }
+}
