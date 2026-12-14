@@ -148,6 +148,38 @@ export default function Home() {
             row should be.
           </p>
         </Link>
+
+        {/* Koinori is not out yet: the card goes to the waitlist on koinori.com (#113). A plain
+            link, not TrackedLink: the privacy notice counts clicks on two links only. */}
+        <a
+          href="https://koinori.com/?ref=studio-home"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="project-card block p-8 rounded-lg mt-6"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <h3
+              className="text-2xl font-bold"
+              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+            >
+              Koinori
+            </h3>
+            <span
+              className="text-xs tracking-widest px-3 py-1 rounded-full border"
+              style={{
+                fontFamily: "var(--font-orbitron)",
+                color: "var(--cyan)",
+                borderColor: "var(--cyan)",
+              }}
+            >
+              Waitlist
+            </span>
+          </div>
+          <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
+            A Japanese course for iPhone that hears your pitch accent: say a word and
+            it draws your pitch over a reference. Not out yet: join the waitlist.
+          </p>
+        </a>
       </section>
 
       {kofiUrl && (
