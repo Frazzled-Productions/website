@@ -185,3 +185,41 @@ test('ci: the ci job runs the drift check before npm ci, on the Node major from 
   assert.ok(check > 0, 'the ci job runs npm run check:node-version');
   assert.ok(install > check, 'the drift check runs before npm ci');
 });
+
+// --- check-required-routes.mjs (#30) --------------------------------------------------------------
+
+function routesRepo(routes: unknown, pages: string[]): Files {
+  const files: Files = { 'required-routes.json': JSON.stringify({ routes }) };
+  for (const page of pages) files[page] = 'export default function Page() { return null; }\n';
+  return files;
+}
+
+test('routes: every listed page present passes', () => {
+  const r = run('check-required-routes.mjs', routesRepo(['/loop-year/privacy', '/loop-year/support'],
+    ['app/loop-year/privacy/page.tsx', 'app/loop-year/support/page.tsx']));
+  assert.equal(r.status, 0, r.err);
+  assert.match(r.out, /All 2 App Store pages exist\./);
+});
+
+test('routes: a renamed page fails and names it', () => {
+  const r = run('check-required-routes.mjs', routesRepo(['/loop-year/privacy', '/loop-year/support'],
+    ['app/loop-year/privacy-policy/page.tsx', 'app/loop-year/support/page.tsx']));
+  assert.equal(r.status, 1);
+  assert.match(r.err, /\/loop-year\/privacy has no page/);
+  assert.doesNotMatch(r.err, /\/loop-year\/support has no page/);
+});
+
+test('routes: an empty or malformed list fails', () => {
+  assert.equal(run('check-required-routes.mjs', routesRepo([], [])).status, 1);
+  const r = run('check-required-routes.mjs', routesRepo(['loop-year/privacy'], ['app/loop-year/privacy/page.tsx']));
+  assert.equal(r.status, 1);
+  assert.match(r.err, /is not a route/);
+});
+
+test('routes: the real list names every App Store page and they all exist', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const root = join(scripts, '..');
+  const { routes } = JSON.parse(readFileSync(join(root, 'required-routes.json'), 'utf8'));
+  assert.deepEqual(routes, ['/roast-conductor/privacy', '/roast-conductor/support', '/loop-year/privacy', '/loop-year/support', '/loop-year/terms']);
+  for (const route of routes) assert.ok(existsSync(join(root, 'app', route, 'page.tsx')), route);
+});

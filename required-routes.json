@@ -1,0 +1,10 @@
+{
+  "why": "App Store Connect links to these pages from the shipped apps (privacy policy, support and terms URLs). Apple rejects or pulls an app whose links are dead. Renaming one needs a redirect and Fraser's approval (issue #30).",
+  "routes": [
+    "/roast-conductor/privacy",
+    "/roast-conductor/support",
+    "/loop-year/privacy",
+    "/loop-year/support",
+    "/loop-year/terms"
+  ]
+}
