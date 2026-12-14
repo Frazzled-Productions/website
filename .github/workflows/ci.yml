@@ -18,15 +18,18 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: 'npm'
+      # Before the install, so a workflow, engines or @types/node that contradicts .nvmrc fails
+      # fast (issues #12, #78; scripts/check-node-version-drift.mjs needs no dependencies).
+      - run: npm run check:node-version
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
 
-  # Separate job so the tests run on the repo's Node major from .nvmrc: they rely on Node's
-  # built-in TypeScript type stripping, which Node 20 in the job above does not have.
+  # The tests rely on Node's built-in TypeScript type stripping, so they need the Node major from
+  # .nvmrc (24), as the job above now uses too.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

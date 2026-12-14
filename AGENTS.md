@@ -17,8 +17,7 @@ Node major: `.nvmrc` is the home of record, chosen to match `poke-memory` and th
 workflow's own documented example. `package.json` `engines` restates it only because npm (and Vercel, until the
 cutover) cannot read `.nvmrc`; nothing else should. Workflows take it via
 `node-version-file: .nvmrc`, never a `node-version:` literal, and `npm run check:node-version` fails
-if any of those drift apart (issue #14). One literal is still outstanding in
-`.github/workflows/ci.yml`, which that check reports and `docs/plans/14-question.md` explains.
+if any of those drift apart (issue #14). CI runs that check before `npm ci` (issues #12, #78).
 
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know

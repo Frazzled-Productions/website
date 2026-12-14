@@ -17,6 +17,10 @@ updates:
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # @types/node follows the Node major in .nvmrc (^24 for Node 24), which the drift check
+      # enforces (issue #78). Raise both together, by hand, when the site moves to a new Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-patch:
         applies-to: version-updates
