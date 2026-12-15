@@ -19,19 +19,20 @@ export default function LoopYearPrivacyPage() {
       >
         Loop Year privacy policy
       </h1>
-      <p>Effective 13 December 2026</p>
+      <p>Effective 15 December 2026</p>
       <p>
         <strong>Changes:</strong> on 13 December 2026 we corrected how we
         describe RevenueCat: the app contacts it each time it opens, whether or
         not you buy anything; the ID it uses is random, not anonymous, and the
         data is linked to your copy of the app. RevenueCat also receives the
         identifier iOS gives the app on your device. We added our legal basis
-        for this and how long the data is kept if you never buy.
+        for this and how long the data is kept if you never buy. On 15 December
+        2026 we added Apple Ads attribution through RevenueCat.
       </p>
 
       <p className="text-lg">
-        <strong>In short:</strong> Loop Year has no accounts, no adverts, no
-        advertising tools and no tracking. Your blankets stay on your iPhone. To
+        <strong>In short:</strong> Loop Year has no accounts, no adverts in the
+        app and no tracking. Your blankets stay on your iPhone. To
         look up the weather, the app sends the place you chose to Apple Weather
         (and, for days before August 2021, nearby weather station numbers and
         years to Meteostat, through Cloudflare). Each time the app opens,
@@ -194,8 +195,14 @@ export default function LoopYearPrivacyPage() {
         We use this to show the price, to provide the unlock (to make the app
         work) and to count how many unlocks are sold. RevenueCat keeps this data
         under the random ID, so it is linked to your copy of the app. It does
-        not include your name or email, is not used for advertising and is not
-        used to track you across other apps or websites. Read{" "}
+        not include your name or email, is not used to show you adverts and is
+        not used to track you across other apps or websites. If you download the
+        app after tapping one of our Apple Ads adverts, the app passes
+        Apple&apos;s attribution token to RevenueCat, which asks Apple which of
+        our adverts led to the download, so we can see which adverts bring in
+        downloads and unlocks (Apple Ads attribution); this is linked to the
+        random ID above and is never used to track you across other
+        companies&apos; apps or websites. Read{" "}
         <a
           href="https://www.revenuecat.com/privacy"
           target="_blank"
@@ -222,8 +229,9 @@ export default function LoopYearPrivacyPage() {
       <ul>
         <li>No accounts or sign-in.</li>
         <li>
-          No advertising tools in the app, and no tracking. RevenueCat only
-          counts how many unlocks are sold.
+          No adverts in the app, and no tracking. RevenueCat counts how many
+          unlocks are sold and, for people who came from one of our Apple Ads
+          adverts, which advert they came from.
         </li>
         <li>No selling or sharing of your data.</li>
         <li>

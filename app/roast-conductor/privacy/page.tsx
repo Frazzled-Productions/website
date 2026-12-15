@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Roast Conductor privacy policy",
   description:
-    "How the Roast Conductor app for iPhone, iPad and Apple Watch handles your data: no account, no tracking, menus stay on your devices unless you share one with Cook together, and RevenueCat, which the app contacts each time it opens, manages the price and the one-time unlock.",
+    "How the Roast Conductor app for iPhone, iPad and Apple Watch handles your data: no account, no tracking, menus stay on your devices and, if iCloud is on, sync through your own iCloud account, and RevenueCat, which the app contacts each time it opens, manages the price and the one-time unlock.",
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -19,7 +19,7 @@ export default function RoastConductorPrivacyPage() {
       >
         Roast Conductor privacy policy
       </h1>
-      <p>Effective 3 November 2026</p>
+      <p>Effective 15 December 2026</p>
       <p>
         <strong>Changes:</strong> on 11 October 2026 we added how the app handles
         reminders, widgets, the Apple Watch app and your region. None of these sends
@@ -33,19 +33,23 @@ export default function RoastConductorPrivacyPage() {
         corrected how we describe RevenueCat: the app contacts it each time it opens,
         whether or not you buy anything; the ID it uses is random, and the data is
         linked to your copy of the app. We also added our legal basis for this and
-        how long the data is kept if you never buy.
+        how long the data is kept if you never buy. On 15 December 2026 we corrected
+        where your menus are kept: on your devices and, if iCloud is on, in your own
+        iCloud account, so they sync between your devices. We
+        also added Apple Ads attribution through RevenueCat.
       </p>
 
       <p className="text-lg">
-        <strong>In short:</strong> Roast Conductor has no accounts, no adverts, no
-        advertising tools and no tracking. Our payment partner RevenueCat counts how
-        many unlocks are sold. Your menus and plans stay on your devices. If
+        <strong>In short:</strong> Roast Conductor has no accounts, no adverts in the
+        app and no tracking. Our payment partner RevenueCat counts how many unlocks are
+        sold. Your menus and plans stay on your devices and, if iCloud is on, sync
+        through your own iCloud account. Frazzled Productions never sees them. If
         you choose Cook together, the menu you share is kept in your iCloud account and
         shared, through Apple&apos;s iCloud, with the people you invite. We never see
         it. Nothing you make in the app is sent to us. Apart from fetching a recipe page
-        when you paste its link, and a menu you choose to share with Cook together
-        (which goes only to your own iCloud), the app sends data off your device for
-        one reason. Each time the app opens, whether or not you buy anything, it
+        when you paste its link, iCloud sync and a menu you choose to share with Cook
+        together (both of which go only to your own iCloud), the app sends data off your
+        device for one reason. Each time the app opens, whether or not you buy anything, it
         contacts our payment partner RevenueCat to load the price and check for an
         unlock. RevenueCat receives a random ID created by the app and the technical
         details below. If you buy the unlock, RevenueCat also processes your purchase
@@ -63,8 +67,9 @@ export default function RoastConductorPrivacyPage() {
 
       <h2>What stays on your devices</h2>
       <p>
-        Everything you make in the app is stored only on your iPhone or iPad, except a
-        menu you share with Cook together, described below, and is never sent to us:
+        Everything you make in the app stays on your iPhone or iPad and, if iCloud is
+        on, syncs through your own iCloud account, as described below. Frazzled
+        Productions never sees it and it is never sent to us:
       </p>
       <ul>
         <li>your menus, dishes, steps, serving times, plans and any helpers&apos; names you add</li>
@@ -99,12 +104,26 @@ export default function RoastConductorPrivacyPage() {
       </p>
       <p>
         We do not run any servers for the app and you do not create an account.
-        Deleting the app deletes this data, apart from a small copy of your next
-        dinner and any cook in progress that the widget and Apple Watch app keep in
-        your device&apos;s keychain (iOS&apos;s secure storage), which iOS does not
-        remove when an app is deleted. It never leaves your devices. If you back up
+        Deleting the app deletes this data from that device, apart from a small copy of
+        your next dinner and any cook in progress that the widget and Apple Watch app
+        keep in your device&apos;s keychain (iOS&apos;s secure storage), which iOS does not
+        remove when an app is deleted; that copy never leaves your devices. What iCloud
+        sync keeps in your iCloud account stays there until you delete it in your
+        iCloud settings. If you back up
         your iPhone or iPad to iCloud or a computer, Apple includes app data in that
         backup under Apple&apos;s own terms.
+      </p>
+
+      <h2>iCloud sync</h2>
+      <p>
+        If your iPhone or iPad is signed in to iCloud, Roast Conductor keeps your
+        menus, Your dishes and Your kitchen settings in your own iCloud account using
+        Apple&apos;s CloudKit and iCloud key-value storage, so they appear on your other
+        devices signed in to the same account. There is no setting and nothing to buy.
+        The contents of your menus and dishes are stored in iCloud&apos;s encrypted
+        fields. We run no server for this and cannot read it; Apple stores it under its
+        own terms and privacy policy. If you are not signed in to iCloud, your menus
+        stay on that device only.
       </p>
 
       <h2>Cooking together (iCloud sharing)</h2>
@@ -167,8 +186,13 @@ export default function RoastConductorPrivacyPage() {
         We use this to show the price, to provide the unlock (to make the app work)
         and to count how many unlocks are sold. RevenueCat keeps this data under the
         random ID, so it is linked to your copy of the app. It does not include your
-        name or email, is not used for advertising and is not used to track you across
-        other apps or websites.
+        name or email, is not used to show you adverts and is not used to track you
+        across other apps or websites.
+        If you download the app after tapping one of our Apple Ads adverts, the app
+        passes Apple&apos;s attribution token to RevenueCat, which asks Apple which of our
+        adverts led to the download, so we can see which adverts bring in downloads and
+        unlocks (Apple Ads attribution); this is linked to the random ID above and is
+        never used to track you across other companies&apos; apps or websites.
         Read{" "}
         <a
           href="https://www.revenuecat.com/privacy"
@@ -218,8 +242,9 @@ export default function RoastConductorPrivacyPage() {
       <ul>
         <li>No accounts or sign-in (Cook together uses your own iCloud account).</li>
         <li>
-          No advertising tools in the app, and no tracking. RevenueCat only counts how
-          many unlocks are sold.
+          No adverts in the app, and no tracking. RevenueCat counts how many unlocks
+          are sold and, for people who came from one of our Apple Ads adverts, which
+          advert they came from.
         </li>
         <li>
           We never sell your data, and we share it only with the people you choose and
