@@ -211,9 +211,11 @@ export default function RoastConductorSupportPage() {
       <h3>Does Roast Conductor need an account or collect my data?</h3>
       <p>
         No account is needed. Your menus and plans stay on your iPhone or iPad (and
-        your Apple Watch, if you use it), unless you share a menu with Cook together,
-        which keeps it in your iCloud and shares it with the people you invite. Apart
-        from fetching a recipe page when you paste its link, and Cook together, the
+        your Apple Watch, if you use it) and, if iCloud is on, sync through your own
+        iCloud account; Frazzled Productions never sees them. If you share a menu with
+        Cook together, it is kept in your iCloud and shared with the people you invite.
+        Apart from fetching a recipe page when you paste its link, iCloud and Cook
+        together, the
         app sends data off your devices for one reason: each time it opens, whether
         or not you buy anything, it contacts our payment partner RevenueCat to load
         the price and check for an unlock.

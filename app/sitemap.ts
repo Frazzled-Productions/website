@@ -18,6 +18,7 @@ export const SITEMAP_PATHS = [
   "/roast-conductor/privacy",
   "/roast-conductor/sample-recipe",
   "/roast-conductor/support",
+  "/roast-conductor/terms",
   "/loop-year",
   "/loop-year/privacy",
   "/loop-year/terms",
