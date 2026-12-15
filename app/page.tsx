@@ -1,6 +1,5 @@
 import { Typewriter } from "./components/Typewriter";
 import { HorizonGrid } from "./components/HorizonGrid";
-import { TrackedLink } from "./components/TrackedLink";
 import { SupportButton } from "./components/SupportButton";
 import { CompanyDisclosure } from "./components/CompanyDisclosure";
 import Link from "next/link";
@@ -50,7 +49,7 @@ export default function Home() {
           Frazzled Productions is an independent software studio based in London.
           We build digital products (apps, tools, and platforms) with a focus on
           craft and longevity. Currently shipping Roast Conductor on iPhone and
-          iPad, and Poké Memory on the web.
+          iPad.
         </p>
       </section>
 
@@ -64,37 +63,9 @@ export default function Home() {
         >
           Projects
         </h2>
-        <TrackedLink
-          href="https://pokememory.com"
-          event="pokememory_click"
-          className="project-card block p-8 rounded-lg"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <h3
-              className="text-2xl font-bold"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
-            >
-              Poké Memory
-            </h3>
-            <span
-              className="text-xs tracking-widest px-3 py-1 rounded-full border"
-              style={{
-                fontFamily: "var(--font-orbitron)",
-                color: "var(--cyan)",
-                borderColor: "var(--cyan)",
-              }}
-            >
-              Live
-            </span>
-          </div>
-          <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            A spaced repetition app for Pokémon fans. Learn and remember Pokémon
-            details using science-backed memory techniques.
-          </p>
-        </TrackedLink>
         <Link
           href="/roast-conductor"
-          className="project-card block p-8 rounded-lg mt-6"
+          className="project-card block p-8 rounded-lg"
         >
           <div className="flex items-center justify-between mb-4">
             <h3
@@ -180,6 +151,15 @@ export default function Home() {
             it draws your pitch over a reference. Not out yet: join the waitlist.
           </p>
         </a>
+
+        {/* Fan projects have their own page, away from the Ko-fi Support section (#119). */}
+        <p className="mt-8" style={{ color: "var(--text-muted)" }}>
+          We also make free fan projects. See{" "}
+          <Link href="/fan-projects" className="underline transition-opacity hover:opacity-80">
+            fan projects
+          </Link>
+          .
+        </p>
       </section>
 
       {kofiUrl && (

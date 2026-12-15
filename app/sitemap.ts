@@ -13,6 +13,7 @@ const SITE = "https://frazzledproductions.com";
 
 export const SITEMAP_PATHS = [
   "/",
+  "/fan-projects",
   "/privacy",
   "/roast-conductor",
   "/roast-conductor/privacy",
