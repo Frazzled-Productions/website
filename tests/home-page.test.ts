@@ -14,8 +14,23 @@ test('the Roast Conductor card says iPhone and iPad, as its own page does (#72)'
   assert.doesNotMatch(text, /An iPhone app that plans/);
 });
 
-test('the About sentence names what ships where (#117)', () => {
-  assert.match(text, /Currently shipping Roast Conductor on iPhone and iPad, and Poké Memory on the web\./);
+test('the About sentence names what ships where (#117, #119)', () => {
+  assert.match(text, /Currently shipping Roast Conductor on iPhone and iPad\./);
+});
+
+// --- Fan projects (#119, Fraser 14 Dec 2026) -------------------------------------------------
+
+const fan = readFileSync(new URL('../app/fan-projects/page.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+
+test('the home page carries no Poké Memory card or Pokémon name, and links the fan projects page (#119)', () => {
+  assert.doesNotMatch(text, /pokememory|Poké|Pokémon/i);
+  assert.match(text, /<Link href="\/fan-projects"/);
+});
+
+test('the fan projects page has the Poké Memory card and nothing from Ko-fi (#119)', () => {
+  assert.match(fan, /href="https:\/\/pokememory\.com" event="pokememory_click"/);
+  assert.match(fan, /> Poké Memory </);
+  assert.doesNotMatch(fan, /SupportButton|kofi|ko-fi|KOFI_URL/i);
 });
 
 // --- The Koinori card (#113) ---------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 The company website for [Frazzled Productions](https://frazzledproductions.com), an independent software studio based in London.
 
-It is a single-page synthwave-styled site introducing the studio and its projects, currently [Poké Memory](https://pokememory.com), plus pages for the Roast Conductor iPhone app
+It is a single-page synthwave-styled site introducing the studio and its projects, a fan projects page for [Poké Memory](https://pokememory.com) (kept apart from the Ko-fi Support section), plus pages for the Roast Conductor iPhone app
 (product, support, privacy policy, terms of use and a sample recipe) under `/roast-conductor`, the Loop Year
 iPhone app (product, support and privacy policy) under `/loop-year`, a short Koinori page with its
 guides under `/koinori`, and the website's own privacy notice at `/privacy`.
@@ -68,6 +68,8 @@ app/
   api/
     event/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
+  fan-projects/
+    page.tsx          Fan projects page (Poké Memory card; no Ko-fi, website #119)
   components/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     AppGuidesList.tsx The "Guides" list on an app's product page (nothing while none is published)
