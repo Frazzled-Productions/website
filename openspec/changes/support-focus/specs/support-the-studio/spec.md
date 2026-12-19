@@ -1,9 +1,4 @@
-## RENAMED Requirements
-
-- FROM: `### Requirement: Baseline - keyboard focus is neither contained nor returned`
-- TO: `### Requirement: Keyboard focus stays in the modal and returns on dismissal`
-
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Keyboard focus stays in the modal and returns on dismissal
 
@@ -24,6 +19,11 @@ The parent SHALL leave keyboard events in the cross-origin iframe to the embedde
 - **THEN** focus returns to the support button
 
 ## REMOVED Requirements
+
+### Requirement: Baseline - keyboard focus is neither contained nor returned
+
+**Reason**: Keyboard users could reach the page behind the modal and lost focus on dismissal (#60).
+**Migration**: Keep focus inside the modal while open and return it to the support button on dismissal.
 
 ### Requirement: Baseline - the pill stays active behind the open modal
 
