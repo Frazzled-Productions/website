@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { sendEvent } from '../lib/events';
 
 type SupportButtonProps = {
@@ -15,13 +15,20 @@ type SupportButtonProps = {
  */
 export function SupportButton({ kofiUrl }: SupportButtonProps) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const fallbackRef = useRef<HTMLAnchorElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Ko-fi's embeddable donation panel for the same page.
   const embedUrl = `${kofiUrl.replace(/\/$/, '')}/?hidefeed=true&widget=true&embed=true&preview=true`;
 
-  useEffect(() => {
-    if (!open) return;
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const trigger = triggerRef.current;
+    if (!open || !dialog) return;
+
+    dialog.showModal();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
@@ -33,6 +40,8 @@ export function SupportButton({ kofiUrl }: SupportButtonProps) {
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      dialog.close();
+      trigger?.focus();
     };
   }, [open]);
 
@@ -45,6 +54,7 @@ export function SupportButton({ kofiUrl }: SupportButtonProps) {
     <>
       <button
         type="button"
+        ref={triggerRef}
         onClick={handleOpen}
         className="kofi-button text-base font-medium"
       >
@@ -54,9 +64,24 @@ export function SupportButton({ kofiUrl }: SupportButtonProps) {
       </button>
 
       {open && (
-        <div
+        <dialog
+          ref={dialogRef}
           className="kofi-modal-backdrop"
-          role="dialog"
+          onCancel={(event) => {
+            // Only parent-document Escape closes the panel via the listener above.
+            event.preventDefault();
+          }}
+          onKeyDown={(event) => {
+            // Keep the two ends connected. The browser handles Tab through Ko-fi.
+            if (event.key !== 'Tab') return;
+            if (event.shiftKey && event.target === closeRef.current) {
+              event.preventDefault();
+              fallbackRef.current?.focus();
+            } else if (!event.shiftKey && event.target === fallbackRef.current) {
+              event.preventDefault();
+              closeRef.current?.focus();
+            }
+          }}
           aria-modal="true"
           aria-label="Support Frazzled Productions"
           onClick={() => setOpen(false)}
@@ -77,6 +102,7 @@ export function SupportButton({ kofiUrl }: SupportButtonProps) {
               className="kofi-modal-iframe"
             />
             <a
+              ref={fallbackRef}
               href={kofiUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -85,7 +111,7 @@ export function SupportButton({ kofiUrl }: SupportButtonProps) {
               Trouble loading? Open Ko-fi in a new tab
             </a>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );
