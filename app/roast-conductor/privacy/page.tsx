@@ -241,7 +241,7 @@ export default function RoastConductorPrivacyPage() {
 
       <h2>Product Analytics (PostHog EU Cloud)</h2>
       <p>
-        To understand how people use Roast Conductor, the app sends events to
+        When analytics is on, Roast Conductor sends events to
         PostHog EU Cloud (eu.i.posthog.com), hosted in the EU. These tell us
         how far you get through setup, whether you complete an action such as
         finishing a cook, which screen you leave the app on and when you see
@@ -255,19 +255,44 @@ export default function RoastConductorPrivacyPage() {
         (ATT) prompt.
       </p>
       <p>
-        When available, the app uses RevenueCat&apos;s anonymous App User ID
-        for these events. This random ID links them to your copy of the app.
-        When the purchase integration is enabled, RevenueCat sends verified
-        App Store purchases and changes to your unlock status directly from
-        its servers to PostHog EU Cloud under the same ID. Matching these
-        events helps us understand what encourages people to upgrade.
+        <strong>Anonymous Analytics</strong> starts on or off depending on
+        your App Store region. If that is unavailable, the app uses your
+        device region. Your saved choice takes priority.
+      </p>
+      <ul>
+        <li>
+          <strong>EU and EEA.</strong> In all 30 countries of the European
+          Economic Area, analytics is off by default. The same applies if
+          your region is unknown. The app sends no analytics events unless
+          you choose Allow when prompted or switch analytics on in Settings.
+        </li>
+        <li>
+          <strong>UK, United States and all other known regions.</strong>{" "}
+          Analytics is on by default. In the UK we rely on the statistical
+          purposes exception under the Data (Use and Access) Act 2025.
+          We use aggregate statistics to improve the app. We do not use
+          analytics for advertising or profiling.
+        </li>
+      </ul>
+      <p>
+        You can change your choice at any time in Your kitchen settings.
+        Turning off Anonymous Analytics immediately stops in-app event
+        collection and cancels pending uploads. It cannot recall events
+        already received.
       </p>
       <p>
-        <strong>Anonymous Analytics</strong> is on by default. You can turn
-        it off at any time in Settings in Your kitchen. The app immediately stops
-        recording new analytics events. This does not delete earlier events
-        or stop the separate purchase and unlock updates that RevenueCat
-        sends for App Store transactions.
+        <strong>Purchases and subscriptions.</strong> RevenueCat sends
+        verified App Store purchase and subscription events directly from
+        its servers to PostHog EU Cloud (eu.i.posthog.com). The only user
+        identifier is RevenueCat&apos;s anonymous App User ID. These events
+        contain no names, email addresses or advertising identifiers.
+        When in-app analytics is on, the same random ID links app activity
+        to purchases so we can see which features help people upgrade.
+      </p>
+      <p>
+        Even when in-app analytics is off, RevenueCat continues to send
+        these separate events so we can understand billing and changes
+        to access to paid features.
       </p>
 
       <h2>What we do not do</h2>
