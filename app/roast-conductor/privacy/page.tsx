@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Roast Conductor privacy policy",
   description:
-    "How the Roast Conductor app for iPhone, iPad and Apple Watch handles your data: no account, no tracking, menus stay on your devices and, if iCloud is on, sync through your own iCloud account, and RevenueCat, which the app contacts each time it opens, manages the price and the one-time unlock.",
+    "How Roast Conductor handles your data, how RevenueCat manages purchases and how to turn off in-app product analytics in Settings.",
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -19,7 +19,7 @@ export default function RoastConductorPrivacyPage() {
       >
         Roast Conductor privacy policy
       </h1>
-      <p>Effective 15 December 2026</p>
+      <p>Last updated and effective 20 December 2026</p>
       <p>
         <strong>Changes:</strong> on 11 October 2026 we added how the app handles
         reminders, widgets, the Apple Watch app and your region. None of these sends
@@ -37,19 +37,20 @@ export default function RoastConductorPrivacyPage() {
         where your menus are kept: on your devices and, if iCloud is on, in your own
         iCloud account, so they sync between your devices. We
         also added Apple Ads attribution through RevenueCat.
+        On 20 December 2026 we added how PostHog links app use to purchases
+        and how to turn off analytics in the app.
       </p>
 
       <p className="text-lg">
         <strong>In short:</strong> Roast Conductor has no accounts, no adverts in the
-        app and no tracking. Our payment partner RevenueCat counts how many unlocks are
+        app and no cross-app tracking. You can turn off in-app analytics
+        in Settings. Our payment partner RevenueCat counts how many unlocks are
         sold. Your menus and plans stay on your devices and, if iCloud is on, sync
         through your own iCloud account. Frazzled Productions never sees them. If
         you choose Cook together, the menu you share is kept in your iCloud account and
         shared, through Apple&apos;s iCloud, with the people you invite. We never see
-        it. Nothing you make in the app is sent to us. Apart from fetching a recipe page
-        when you paste its link, iCloud sync and a menu you choose to share with Cook
-        together (both of which go only to your own iCloud), the app sends data off your
-        device for one reason. Each time the app opens, whether or not you buy anything, it
+        it. Nothing you make in the app is sent to us.
+        Each time the app opens, whether or not you buy anything, it
         contacts our payment partner RevenueCat to load the price and check for an
         unlock. RevenueCat receives a random ID created by the app and the technical
         details below. If you buy the unlock, RevenueCat also processes your purchase
@@ -238,11 +239,42 @@ export default function RoastConductorPrivacyPage() {
         </li>
       </ul>
 
+      <h2>Product Analytics (PostHog EU Cloud)</h2>
+      <p>
+        To understand how people use Roast Conductor, the app sends events to
+        PostHog EU Cloud (eu.i.posthog.com), hosted in the EU. These tell us
+        how far you get through setup, whether you complete an action such as
+        finishing a cook, which screen you leave the app on and when you see
+        the screen offering the paid unlock.
+      </p>
+      <p>
+        IP addresses are anonymised. Events exclude personal content such as
+        names, email addresses, notes, recipes, dishes or menu names.
+        We use no advertising identifiers (IDFA) and do not track you across
+        apps or websites, so you will not see an App Tracking Transparency
+        (ATT) prompt.
+      </p>
+      <p>
+        When available, the app uses RevenueCat&apos;s anonymous App User ID
+        for these events. This random ID links them to your copy of the app.
+        When the purchase integration is enabled, RevenueCat sends verified
+        App Store purchases and changes to your unlock status directly from
+        its servers to PostHog EU Cloud under the same ID. Matching these
+        events helps us understand what encourages people to upgrade.
+      </p>
+      <p>
+        <strong>Anonymous Analytics</strong> is on by default. You can turn
+        it off at any time in Settings in Your kitchen. The app immediately stops
+        recording new analytics events. This does not delete earlier events
+        or stop the separate purchase and unlock updates that RevenueCat
+        sends for App Store transactions.
+      </p>
+
       <h2>What we do not do</h2>
       <ul>
         <li>No accounts or sign-in (Cook together uses your own iCloud account).</li>
         <li>
-          No adverts in the app, and no tracking. RevenueCat counts how many unlocks
+          No adverts in the app, and no cross-app tracking. RevenueCat counts how many unlocks
           are sold and, for people who came from one of our Apple Ads adverts, which
           advert they came from.
         </li>
