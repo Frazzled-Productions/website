@@ -93,6 +93,17 @@ function isString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function asString(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function isSafeUrl(href: string, allowMailto: boolean): boolean {
+  if (/[\u0000-\u001f\u007f]/.test(href)) return false;
+  if (href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\')) return true;
+  if (href.startsWith('#')) return true;
+  return allowMailto ? /^(?:https?:\/\/|mailto:)/i.test(href) : /^https?:\/\//i.test(href);
+}
+
 /** Splits `---` front matter from the body. */
 export function splitFrontMatter(text: string): { data: unknown; body: string } | null {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -114,6 +125,14 @@ const markdown = new Marked({
     // Guides are text, not markup: raw HTML is shown as text, never passed through.
     html({ text }: Tokens.HTML | Tokens.Tag) {
       return escapeHtml(text);
+    },
+    link(token: Tokens.Link) {
+      if (!isSafeUrl(token.href, true)) return this.parser.parseInline(token.tokens);
+      return false;
+    },
+    image(token: Tokens.Image) {
+      if (!isSafeUrl(token.href, false)) return escapeHtml(token.text);
+      return false;
     },
   },
 });
@@ -176,9 +195,17 @@ export function howToSteps(body: string): HowToStep[] {
  * front matter cannot claim a different route. Throws GuideError listing every problem.
  */
 export function parseGuide(text: string, app: GuideApp, fileSlug: string, file = `${app}/${fileSlug}.md`): Guide {
-  const split = splitFrontMatter(text);
+  let split: { data: unknown; body: string } | null;
+  try {
+    split = splitFrontMatter(text);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new GuideError(file, [`invalid front matter YAML: ${reason}`]);
+  }
   if (!split) throw new GuideError(file, ['no front matter between --- lines']);
-  const data = (split.data ?? {}) as Record<string, unknown>;
+  const data = (
+    split.data && typeof split.data === 'object' && !Array.isArray(split.data) ? split.data : {}
+  ) as Record<string, unknown>;
   const problems: string[] = [];
 
   for (const field of ['title', 'description', 'slug', 'route', 'app', 'primaryKeyword', 'campaign', 'status', 'updated']) {
@@ -188,25 +215,25 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
     problems.push('front matter needs secondaryKeywords (a list of strings)');
   }
 
-  const slug = String(data.slug ?? '');
+  const slug = asString(data.slug);
   if (isString(data.slug) && slug !== fileSlug) problems.push(`slug "${slug}" does not match the file name "${fileSlug}"`);
   if (!SLUG.test(fileSlug)) problems.push(`file name "${fileSlug}" is not a lower-case slug`);
-  if (isString(data.app) && data.app !== app) problems.push(`app "${String(data.app)}" does not match the folder "${app}"`);
+  if (isString(data.app) && data.app !== app) problems.push(`app "${data.app}" does not match the folder "${app}"`);
   const route = `/${app}/guides/${fileSlug}`;
   if (isString(data.route) && data.route !== route) problems.push(`route must be ${route}`);
 
   const status = data.status;
   if (isString(status) && status !== 'draft' && status !== 'published') problems.push('status must be draft or published');
 
-  const updated = String(data.updated ?? '');
+  const updated = asString(data.updated);
   if (isString(data.updated) && !isRealDate(updated)) problems.push('updated must be a YYYY-MM-DD date');
 
-  const campaign = String(data.campaign ?? '');
+  const campaign = asString(data.campaign);
   if (isString(data.campaign) && (campaign.length > MAX_CAMPAIGN || !CAMPAIGN.test(campaign))) {
     problems.push(`campaign "${campaign}" must be 1 to 30 letters, digits, ".", "_", "~" or "-"`);
   }
 
-  const description = String(data.description ?? '');
+  const description = asString(data.description);
   if (description.length > MAX_DESCRIPTION) problems.push(`description is ${description.length} characters; keep it to ${MAX_DESCRIPTION}`);
 
   const sources: GuideSource[] = [];
@@ -215,12 +242,12 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
   } else {
     if (data.sources.length === 0 && !isString(data['source-note'])) problems.push('an empty sources list needs a source-note');
     data.sources.forEach((entry, index) => {
-      const source = (entry ?? {}) as Record<string, unknown>;
-      const checked = String(source.checked ?? '');
+      const source = (entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {}) as Record<string, unknown>;
+      const checked = asString(source.checked);
       if (!isString(source.title)) problems.push(`source ${index + 1} needs a title`);
-      if (!isString(source.url) || !/^https:\/\/\S+$/.test(String(source.url))) problems.push(`source ${index + 1} needs an https url`);
+      if (!isString(source.url) || !/^https:\/\/\S+$/.test(source.url)) problems.push(`source ${index + 1} needs an https url`);
       if (!isRealDate(checked)) problems.push(`source ${index + 1} needs a checked date (YYYY-MM-DD)`);
-      sources.push({ title: String(source.title ?? ''), url: String(source.url ?? ''), checked });
+      sources.push({ title: asString(source.title), url: asString(source.url), checked });
     });
   }
 
@@ -228,8 +255,8 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
   if (data.review !== undefined && !isString(data.review)) problems.push('review must be text');
 
   // The page renders the title as the h1, so the body's own h1 must match and is dropped.
-  const lines = split.body.replace(/^\s*\n/, '').split('\n');
-  const title = String(data.title ?? '');
+  const lines = split.body.replace(/\r\n/g, '\n').replace(/^\s*\n/, '').split('\n');
+  const title = asString(data.title);
   if (lines[0] !== `# ${title}`) problems.push('the body must open with "# " and the exact title');
   if (lines.slice(1).some((line) => /^# /.test(line))) problems.push('the body may have only one "# " heading');
   const body = lines.slice(1).join('\n').trim() + '\n';
