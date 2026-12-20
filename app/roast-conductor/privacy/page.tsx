@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Roast Conductor privacy policy",
   description:
-    "How the Roast Conductor app for iPhone, iPad and Apple Watch handles your data: no account, no tracking, menus stay on your devices and, if iCloud is on, sync through your own iCloud account, and RevenueCat, which the app contacts each time it opens, manages the price and the one-time unlock.",
+    "How Roast Conductor handles your data, how RevenueCat manages purchases and how to turn off in-app product analytics in Settings.",
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -19,7 +19,7 @@ export default function RoastConductorPrivacyPage() {
       >
         Roast Conductor privacy policy
       </h1>
-      <p>Effective 15 December 2026</p>
+      <p>Last updated and effective 20 December 2026</p>
       <p>
         <strong>Changes:</strong> on 11 October 2026 we added how the app handles
         reminders, widgets, the Apple Watch app and your region. None of these sends
@@ -37,19 +37,20 @@ export default function RoastConductorPrivacyPage() {
         where your menus are kept: on your devices and, if iCloud is on, in your own
         iCloud account, so they sync between your devices. We
         also added Apple Ads attribution through RevenueCat.
+        On 20 December 2026 we added how PostHog links app use to purchases
+        and how to turn off analytics in the app.
       </p>
 
       <p className="text-lg">
         <strong>In short:</strong> Roast Conductor has no accounts, no adverts in the
-        app and no tracking. Our payment partner RevenueCat counts how many unlocks are
+        app and no cross-app tracking. You can turn off in-app analytics
+        in Settings. Our payment partner RevenueCat counts how many unlocks are
         sold. Your menus and plans stay on your devices and, if iCloud is on, sync
         through your own iCloud account. Frazzled Productions never sees them. If
         you choose Cook together, the menu you share is kept in your iCloud account and
         shared, through Apple&apos;s iCloud, with the people you invite. We never see
-        it. Nothing you make in the app is sent to us. Apart from fetching a recipe page
-        when you paste its link, iCloud sync and a menu you choose to share with Cook
-        together (both of which go only to your own iCloud), the app sends data off your
-        device for one reason. Each time the app opens, whether or not you buy anything, it
+        it. Nothing you make in the app is sent to us.
+        Each time the app opens, whether or not you buy anything, it
         contacts our payment partner RevenueCat to load the price and check for an
         unlock. RevenueCat receives a random ID created by the app and the technical
         details below. If you buy the unlock, RevenueCat also processes your purchase
@@ -238,11 +239,67 @@ export default function RoastConductorPrivacyPage() {
         </li>
       </ul>
 
+      <h2>Product Analytics (PostHog EU Cloud)</h2>
+      <p>
+        When analytics is on, Roast Conductor sends events to
+        PostHog EU Cloud (eu.i.posthog.com), hosted in the EU. These tell us
+        how far you get through setup, whether you complete an action such as
+        finishing a cook, which screen you leave the app on and when you see
+        the screen offering the paid unlock.
+      </p>
+      <p>
+        IP addresses are anonymised. Events exclude personal content such as
+        names, email addresses, notes, recipes, dishes or menu names.
+        We use no advertising identifiers (IDFA) and do not track you across
+        apps or websites, so you will not see an App Tracking Transparency
+        (ATT) prompt.
+      </p>
+      <p>
+        <strong>Anonymous Analytics</strong> starts on or off depending on
+        your App Store region. If that is unavailable, the app uses your
+        device region. Your saved choice takes priority.
+      </p>
+      <ul>
+        <li>
+          <strong>EU and EEA.</strong> In all 30 countries of the European
+          Economic Area, analytics is off by default. The same applies if
+          your region is unknown. The app sends no analytics events unless
+          you choose Allow when prompted or switch analytics on in Settings.
+        </li>
+        <li>
+          <strong>UK, United States and all other known regions.</strong>{" "}
+          Analytics is on by default. In the UK we rely on the statistical
+          purposes exception under the Data (Use and Access) Act 2025.
+          We use aggregate statistics to improve the app. We do not use
+          analytics for advertising or profiling.
+        </li>
+      </ul>
+      <p>
+        You can change your choice at any time in Your kitchen settings.
+        Turning off Anonymous Analytics immediately stops in-app event
+        collection and cancels pending uploads. It cannot recall events
+        already received.
+      </p>
+      <p>
+        <strong>Purchases and subscriptions.</strong> RevenueCat sends
+        verified App Store purchase and subscription events directly from
+        its servers to PostHog EU Cloud (eu.i.posthog.com). The only user
+        identifier is RevenueCat&apos;s anonymous App User ID. These events
+        contain no names, email addresses or advertising identifiers.
+        When in-app analytics is on, the same random ID links app activity
+        to purchases so we can see which features help people upgrade.
+      </p>
+      <p>
+        Even when in-app analytics is off, RevenueCat continues to send
+        these separate events so we can understand billing and changes
+        to access to paid features.
+      </p>
+
       <h2>What we do not do</h2>
       <ul>
         <li>No accounts or sign-in (Cook together uses your own iCloud account).</li>
         <li>
-          No adverts in the app, and no tracking. RevenueCat counts how many unlocks
+          No adverts in the app, and no cross-app tracking. RevenueCat counts how many unlocks
           are sold and, for people who came from one of our Apple Ads adverts, which
           advert they came from.
         </li>

@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Loop Year privacy policy",
   description:
-    "How the Loop Year iPhone app handles your data: no account, no tracking, blankets stay on your iPhone, weather comes from Apple Weather and Meteostat, and RevenueCat, which the app contacts each time it opens, manages the price and the one-time unlock.",
+    "How Loop Year handles your data, how RevenueCat manages purchases and how to turn off in-app product analytics in Settings.",
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -19,7 +19,7 @@ export default function LoopYearPrivacyPage() {
       >
         Loop Year privacy policy
       </h1>
-      <p>Effective 15 December 2026</p>
+      <p>Last updated and effective 20 December 2026</p>
       <p>
         <strong>Changes:</strong> on 13 December 2026 we corrected how we
         describe RevenueCat: the app contacts it each time it opens, whether or
@@ -28,11 +28,14 @@ export default function LoopYearPrivacyPage() {
         identifier iOS gives the app on your device. We added our legal basis
         for this and how long the data is kept if you never buy. On 15 December
         2026 we added Apple Ads attribution through RevenueCat.
+        On 20 December 2026 we added how PostHog links app use to purchases
+        and how to turn off analytics in the app.
       </p>
 
       <p className="text-lg">
         <strong>In short:</strong> Loop Year has no accounts, no adverts in the
-        app and no tracking. Your blankets stay on your iPhone. To
+        app and no cross-app tracking. You can turn off in-app analytics
+        in Settings. Your blankets stay on your iPhone. To
         look up the weather, the app sends the place you chose to Apple Weather
         (and, for days before August 2021, nearby weather station numbers and
         years to Meteostat, through Cloudflare). Each time the app opens,
@@ -147,7 +150,7 @@ export default function LoopYearPrivacyPage() {
       </ul>
       <p>
         For days from Apple Weather, the app keeps each day&apos;s colour, not
-        the temperature. Nothing about your blanket is sent to us.
+        the temperature. We never receive the contents of your blanket.
       </p>
 
       <h2>The evening reminder</h2>
@@ -225,15 +228,71 @@ export default function LoopYearPrivacyPage() {
         RevenueCat, unless you ask us to delete them sooner.
       </p>
 
+      <h2>Product Analytics (PostHog EU Cloud)</h2>
+      <p>
+        When analytics is on, Loop Year sends events to
+        PostHog EU Cloud (eu.i.posthog.com), hosted in the EU. These tell us
+        how far you get through setup, whether you complete an action such as
+        ticking off a row, which screen you leave the app on and when you see
+        the screen offering the paid unlock.
+      </p>
+      <p>
+        IP addresses are anonymised. Events exclude personal content such as
+        names, email addresses, notes, coordinates or blanket project names.
+        We use no advertising identifiers (IDFA) and do not track you across
+        apps or websites, so you will not see an App Tracking Transparency
+        (ATT) prompt.
+      </p>
+      <p>
+        <strong>Anonymous Analytics</strong> starts on or off depending on
+        your App Store region. If that is unavailable, the app uses your
+        device region. Your saved choice takes priority.
+      </p>
+      <ul>
+        <li>
+          <strong>EU and EEA.</strong> In all 30 countries of the European
+          Economic Area, analytics is off by default. The same applies if
+          your region is unknown. The app sends no analytics events unless
+          you choose Allow when prompted or switch analytics on in Settings.
+        </li>
+        <li>
+          <strong>UK, United States and all other known regions.</strong>{" "}
+          Analytics is on by default. In the UK we rely on the statistical
+          purposes exception under the Data (Use and Access) Act 2025.
+          We use aggregate statistics to improve the app. We do not use
+          analytics for advertising or profiling.
+        </li>
+      </ul>
+      <p>
+        You can change your choice at any time in your blanket settings.
+        Turning off Anonymous Analytics immediately stops in-app event
+        collection and cancels pending uploads. It cannot recall events
+        already received.
+      </p>
+      <p>
+        <strong>Purchases and subscriptions.</strong> RevenueCat sends
+        verified App Store purchase and subscription events directly from
+        its servers to PostHog EU Cloud (eu.i.posthog.com). The only user
+        identifier is RevenueCat&apos;s anonymous App User ID. These events
+        contain no names, email addresses or advertising identifiers.
+        When in-app analytics is on, the same random ID links app activity
+        to purchases so we can see which features help people upgrade.
+      </p>
+      <p>
+        Even when in-app analytics is off, RevenueCat continues to send
+        these separate events so we can understand billing and changes
+        to access to paid features.
+      </p>
+
       <h2>What we do not do</h2>
       <ul>
         <li>No accounts or sign-in.</li>
         <li>
-          No adverts in the app, and no tracking. RevenueCat counts how many
+          No adverts in the app, and no cross-app tracking. RevenueCat counts how many
           unlocks are sold and, for people who came from one of our Apple Ads
           adverts, which advert they came from.
         </li>
-        <li>No selling or sharing of your data.</li>
+        <li>We never sell your data. We share it only with the services named here.</li>
         <li>
           No access to your location, contacts, photos, camera or microphone.
         </li>
