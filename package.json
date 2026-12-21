@@ -20,8 +20,8 @@
     "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "dependencies": {
-    "marked": "18.4.0",
-    "next": "16.5.0",
+    "marked": "18.4.1",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "yaml": "2.9.1"
@@ -33,9 +33,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "wrangler": "4.171.0"
+    "wrangler": "4.173.1"
   }
 }
