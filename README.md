@@ -39,6 +39,8 @@ Environment variables (see `.env.example`):
 | --- | --- |
 | `KOFI_URL` | Full URL of the studio's Ko-fi page (e.g. `https://ko-fi.com/frazzledproductions`). The home page's **Support** section only renders when this is set at build, so the donation mechanism stays off the live site until it is set as the `KOFI_URL` repository variable, which `deploy.yml` passes to the production build. |
 | `NEXT_PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics site token (a public site tag, not a secret). When set at build, every page loads the Cloudflare Web Analytics beacon; unset (local and preview builds) means no beacon. Set as a repository variable for production only. |
+| `NEXT_PUBLIC_SENTRY_DSN` | Address of the Sentry project `website` for anonymous error reports. Only a Sentry EU address (`*.ingest.de.sentry.io`) is accepted; unset or anything else means no error reports. Set as a repository variable for production only. |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Used at build to upload source maps to Sentry, so stack traces are readable. The first two are repository variables; the token is a secret in the `production` environment. Without the token no source maps are made. |
 
 ## Scripts
 
@@ -62,12 +64,15 @@ Environment variables (see `.env.example`):
 app/
   layout.tsx          Root layout, fonts, metadata (title template, Open Graph), cursor glow, and the Cloudflare Web Analytics beacon
   page.tsx            Single-page content (hero, about, projects, support, contact)
+  global-error.tsx    Error page for a page that fails to render; reports the error to Sentry
   globals.css         Global styles and synthwave theme
   icon.svg            Monogram favicon (Next.js app icon convention)
   sitemap.ts          /sitemap.xml, every page route and each published guide (tests/sitemap.test.ts keeps it complete)
   api/
     event/
       route.ts        POST /api/event, the click-count endpoint (logic in lib/events.ts)
+  monitoring/
+    route.ts          POST /monitoring, passes browser error reports to Sentry EU (logic in lib/sentry-tunnel.ts)
   fan-projects/
     page.tsx          Fan projects page (Poké Memory card; no Ko-fi, website #119)
   components/
@@ -85,6 +90,8 @@ app/
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
     horizon-cycle.ts  The hero's light cycle: where each one enters, allowing for the grid's drift
     reduced-motion.ts Whether the visitor asks for reduced motion (useReducedMotion)
+    sentry-privacy.ts Error reports: the EU address check, the scrubber and the SDK options
+    sentry-tunnel.ts  Error reports: the /monitoring handler, which drops IP addresses and headers
   koinori/
     layout.tsx        Shared header, navigation and footer for the Koinori pages
     page.tsx          Koinori product page (not out yet; links to the waitlist on koinori.com)
@@ -106,7 +113,7 @@ app/
     terms/
       page.tsx        Loop Year terms of use (points to Apple's standard licence; the unlock; weather credits)
   privacy/
-    page.tsx          Website privacy notice (analytics, tracked link events, Ko-fi), linked from the footer
+    page.tsx          Website privacy notice (analytics, tracked link events, error reports, Ko-fi), linked from the footer
   roast-conductor/
     layout.tsx        Shared header, navigation and footer for the Roast Conductor pages
     page.tsx          Roast Conductor product page
@@ -198,6 +205,15 @@ npx wrangler d1 execute website-events --remote --command "SELECT day, name, cou
 ```
 
 Page views are in the Cloudflare dashboard under Web Analytics.
+
+### Error reports
+
+With `NEXT_PUBLIC_SENTRY_DSN` set, faults in the browser or the Worker go to the Sentry project
+`website` (org `frazzled-productions`, EU region, free plan with 5,000 errors a month). Errors only: no
+tracing, session replay, visit counts or breadcrumbs. `app/lib/sentry-privacy.ts` lists every field a
+report may hold; to send a new one, add it there and update `/privacy` in the same PR. SDK version 11 has
+no `sendDefaultPii` option: `dataCollection`, with everything off, replaces it. The SDK's own tunnel passes on
+visitors' IP addresses, so `/monitoring` is our own route.
 
 ### Rollback
 

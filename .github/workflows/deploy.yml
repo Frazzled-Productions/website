@@ -71,6 +71,12 @@ jobs:
         env:
           KOFI_URL: ${{ vars.KOFI_URL }}
           NEXT_PUBLIC_CF_BEACON_TOKEN: ${{ vars.NEXT_PUBLIC_CF_BEACON_TOKEN }}
+          # Error reports (website #144): off while the address is unset. The token only uploads source
+          # maps, and the build makes none without it.
+          NEXT_PUBLIC_SENTRY_DSN: ${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       - if: steps.ready.outputs.ok == 'true'
         name: Apply D1 migrations (website-events)
         env:

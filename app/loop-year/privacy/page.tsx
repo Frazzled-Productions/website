@@ -19,7 +19,7 @@ export default function LoopYearPrivacyPage() {
       >
         Loop Year privacy policy
       </h1>
-      <p>Last updated and effective 20 December 2026</p>
+      <p>Last updated and effective 22 December 2026</p>
       <p>
         <strong>Changes:</strong> on 13 December 2026 we corrected how we
         describe RevenueCat: the app contacts it each time it opens, whether or
@@ -30,6 +30,8 @@ export default function LoopYearPrivacyPage() {
         2026 we added Apple Ads attribution through RevenueCat.
         On 20 December 2026 we added how PostHog links app use to purchases
         and how to turn off analytics in the app.
+        On 22 December 2026 we added crash reports, which start with a coming
+        update of the app.
       </p>
 
       <p className="text-lg">
@@ -45,6 +47,7 @@ export default function LoopYearPrivacyPage() {
         below. If you buy the unlock, RevenueCat also processes your purchase
         so the unlock works and can be restored, and counts how many unlocks
         are sold. We never see your location, and the app never asks for it.
+        If the app crashes, it sends an anonymous crash report to Sentry in the EU.
       </p>
 
       <h2>Who we are</h2>
@@ -282,6 +285,35 @@ export default function LoopYearPrivacyPage() {
         Even when in-app analytics is off, RevenueCat continues to send
         these separate events so we can understand billing and changes
         to access to paid features.
+      </p>
+
+      <h2>Crash reports (Sentry EU)</h2>
+      <p>
+        If Loop Year crashes, it sends an anonymous crash report the next time
+        it opens. Reports go to{" "}
+        <a href="https://sentry.io" target="_blank" rel="noopener noreferrer">
+          Sentry
+        </a>{" "}
+        (Functional Software, Inc.), which processes them on our behalf in its EU
+        region (de.sentry.io). They are stored in the EU (Germany).
+      </p>
+      <p>
+        A report holds the technical trace of the crash, the app and iOS versions,
+        the device model and when it happened. It contains no name, email address, IP address,
+        account or device identifier, and nothing you make in the app, such as blankets or places.
+        Like any internet service, Sentry sees your IP address while a report is being
+        sent, but the app tells it not to keep it.
+      </p>
+      <p>
+        We use these reports only to find and fix crashes and keep the app stable,
+        which is our legitimate interest. They are not linked to who you are, or to the
+        random ID RevenueCat uses, and are never used for adverts or to track you.
+        Sentry deletes them within 90 days. Sentry is based in the United States, so if
+        its staff there need access, the safeguards in our data processing agreement with it apply.
+      </p>
+      <p>
+        Crash reports are separate from Anonymous Analytics: turning that off does
+        not turn them off.
       </p>
 
       <h2>What we do not do</h2>
