@@ -25,12 +25,17 @@ in under two seconds with reproducible seeds.
      inputs consistently throw `GuideError` instead of raw `YAMLParseError` or `TypeError`.
   3. `renderMarkdown` blocks unsafe link and image URL schemes (`javascript:`, `vbscript:`, `data:`,
      entity-obfuscated schemes, control-character prefixes and protocol-relative `//` URLs), rendering
-     escaped plain text instead of executable `href`/`src` attributes.
+     escaped plain text instead of executable `href`/`src` attributes. `parseGuide` reports each such
+     target, and any relative one (`guides/x`, `./x`, `?q=1`) or `tel:`, as a `GuideError` problem, so
+     a guide's build fails and names the link instead of losing it silently.
+- **Shared JSON-LD escaping** (`app/lib/json-ld.ts`): `serialiseJsonLd` replaces the same inline
+  escaping in `GuideArticle.tsx` and the sample recipe page, so the tests exercise the code the pages use.
 
 ## Impact
 
-- New: `tests/property.ts`, `tests/invariants.test.ts`.
-- Changed: `app/lib/guides.ts` (three targeted pure-logic fixes).
+- New: `tests/property.ts`, `tests/invariants.test.ts`, `app/lib/json-ld.ts`.
+- Changed: `app/lib/guides.ts` (three targeted pure-logic fixes); `app/components/GuideArticle.tsx` and
+  `app/roast-conductor/sample-recipe/page.tsx` (call `serialiseJsonLd`; same output).
 - `package.json` and `package-lock.json`: untouched (zero new dependencies).
 - Production copy, routes and visual layout: unchanged.
 
@@ -39,6 +44,8 @@ in under two seconds with reproducible seeds.
 - Existing test suite (`tests/*.test.ts`): unchanged; all existing tests continue to pass.
 - Build and Cloudflare Worker bundle (`npm run build`, `npm run cf:build`): unaffected beyond the
   small safety guards in `app/lib/guides.ts`.
+- Guide authors: a relative, `tel:` or unsafe link or image now fails the build. Every link in the current
+  guides starts with `/`, so none is affected.
 
 ## Out of scope
 
@@ -47,4 +54,4 @@ in under two seconds with reproducible seeds.
 
 ## Removes
 
-Nothing.
+The two inline copies of the JSON-LD `<` escaping, replaced by `serialiseJsonLd`.

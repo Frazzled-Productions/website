@@ -7,6 +7,7 @@ import {
   waitlistUrl,
   type Guide,
 } from "../lib/guides";
+import { serialiseJsonLd } from "../lib/json-ld";
 
 // One guide page, shared by the [slug] guide routes of every app section.
 // Rendered at build: the guide was read from content/ by app/lib/guides.ts, whose renderer
@@ -20,7 +21,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(guideJsonLd(guide)).replace(/</g, "\\u003c"),
+          __html: serialiseJsonLd(guideJsonLd(guide)),
         }}
       />
       <p

@@ -3,9 +3,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { stringify as stringifyYaml } from 'yaml';
 import {
   APPS,
@@ -26,6 +27,7 @@ import {
 } from '../app/lib/guides.ts';
 import { EVENT_NAMES, handleEvent, sendEvent, type EventEnv, type EventName } from '../app/lib/events.ts';
 import { DR, GRID, buildCycle, isOffCanvas } from '../app/lib/horizon-cycle.ts';
+import { serialiseJsonLd } from '../app/lib/json-ld.ts';
 import { guideEntries } from '../app/sitemap.ts';
 import { checkProperty, checkPropertyAsync, createRng, type Rng } from './property.ts';
 
@@ -85,6 +87,8 @@ function buildValidGuideDoc(
   overrides: {
     app?: GuideApp;
     slug?: string;
+    title?: string;
+    description?: string;
     status?: GuideStatus;
     updated?: string;
     howTo?: boolean;
@@ -93,8 +97,8 @@ function buildValidGuideDoc(
   const app = overrides.app ?? rng.pick(GUIDE_APPS);
   const slug = overrides.slug ?? genValidSlug(rng);
   const route = `/${app}/guides/${slug}`;
-  const title = genNonEmptyText(rng, 3, 45).replace(/\s+/g, ' ');
-  const description = genNonEmptyText(rng, 5, 165).slice(0, 170);
+  const title = overrides.title ?? genNonEmptyText(rng, 3, 45).replace(/\s+/g, ' ');
+  const description = overrides.description ?? genNonEmptyText(rng, 5, 165).slice(0, 170);
   const primaryKeyword = genNonEmptyText(rng, 3, 25);
   const secondaryCount = rng.int(0, 3);
   const secondaryKeywords = Array.from({ length: secondaryCount }, () => genNonEmptyText(rng, 2, 18));
@@ -145,31 +149,42 @@ function buildValidGuideDoc(
   return { app, slug, route, title, description, campaign, status, updated, howTo, review: review ?? null, lfDoc };
 }
 
-test('property helper replays identical sequences for a seed and reports seed, iteration and input on failure', () => {
+test('property helper replays identical sequences for a seed and reports seed, iteration and input on failure (500 inputs)', () => {
   const first = createRng(1337);
   const second = createRng(1337);
   for (let i = 0; i < 50; i++) {
     assert.equal(first.next(), second.next());
   }
 
-  let caught: Error | null = null;
-  try {
-    checkProperty(
-      { iterations: 20, seed: 424242 },
-      (rng) => ({ n: rng.int(0, 100), tag: rng.pick(['a', 'b', 'c']) }),
-      (input, iteration) => {
-        if (iteration === 7) throw new Error('boom');
-        assert.ok(input.n >= 0);
-      },
-    );
-  } catch (error) {
-    caught = error as Error;
-  }
-  assert.ok(caught instanceof Error);
-  assert.match(caught.message, /iteration 7/);
-  assert.match(caught.message, /seed=424242/);
-  assert.match(caught.message, /"tag":/);
-  assert.match(caught.message, /boom/);
+  // Fails on a chosen iteration and returns the message, with the input that iteration was given.
+  const failOn = (seed: number, failAt: number): { message: string; input: unknown } => {
+    let seen: unknown;
+    try {
+      checkProperty(
+        { iterations: 20, seed },
+        (rng) => ({ n: rng.int(0, 100), tag: rng.pick(['a', 'b', 'c']) }),
+        (input, iteration) => {
+          seen = input;
+          if (iteration === failAt) throw new Error('boom');
+        },
+      );
+    } catch (error) {
+      return { message: (error as Error).message, input: seen };
+    }
+    return assert.fail('the failing property did not throw');
+  };
+  checkProperty(
+    { iterations: ITERATIONS, seed: 424242 },
+    (rng) => ({ seed: rng.int(0, 0xffffffff), failAt: rng.int(0, 19) }),
+    ({ seed, failAt }) => {
+      const failure = failOn(seed, failAt);
+      assert.equal(
+        failure.message,
+        `Property failed on iteration ${failAt} (seed=${seed}) for input ${JSON.stringify(failure.input)}: boom`,
+      );
+      assert.deepEqual(failOn(seed, failAt), failure);
+    },
+  );
 });
 
 test('splitFrontMatter round-trips YAML and body across LF/CRLF and ignores later horizontal rules (500 inputs)', () => {
@@ -368,6 +383,62 @@ test('renderMarkdown neutralises raw HTML and unsafe URL schemes while wrapping 
   );
 });
 
+test('parseGuide names every unsafe or relative link and image, and accepts safe ones (500 inputs)', () => {
+  const badTargets = [
+    'javascript:alert(1)',
+    '&#106;avascript:alert(1)',
+    'vbscript:msgbox(1)',
+    'data:text/html,x',
+    '//evil.example/payload',
+    '/\\evil.example/payload',
+    'tel:+442045142837',
+    '?q=1',
+    './sibling',
+    '../parent',
+  ] as const;
+
+  checkProperty(
+    { iterations: ITERATIONS, seed: 1011 },
+    (rng) => {
+      const slug = genValidSlug(rng);
+      const good = [`/${slug}`, `#${slug}`, `https://example.org/${slug}`, 'mailto:hello@example.org'];
+      return {
+        base: buildValidGuideDoc(rng),
+        links: Array.from({ length: rng.int(0, 3) }, () => {
+          const bad = rng.bool();
+          return { bad, href: bad ? rng.pick([...badTargets, `guides/${slug}`]) : rng.pick(good) };
+        }),
+        // An image cannot be a mailto: link, so that target is unsafe here and safe above.
+        image: rng.pick([null, { bad: false, href: `/${slug}.png` }, { bad: true, href: rng.pick([...badTargets, good[3]]) }]),
+        inTable: rng.bool(),
+        reference: rng.bool(),
+      };
+    },
+    (input) => {
+      const added = input.links.map(({ href }, index) => {
+        const link = input.reference ? `[link][ref${index}]` : `[link](${href})`;
+        const definition = input.reference ? `\n\n[ref${index}]: ${href}` : '';
+        return (input.inTable ? `| Where |\n| --- |\n| ${link} |` : `See ${link}.`) + definition;
+      });
+      if (input.image) added.push(`![picture](${input.image.href})`);
+      const doc = `${input.base.lfDoc}\n${added.join('\n\n')}\n`;
+
+      const expected = [
+        ...input.links.filter((link) => link.bad).map((link) => `link "${link.href}"`),
+        ...(input.image?.bad ? [`image "${input.image.href}"`] : []),
+      ];
+      let problems: string[] = [];
+      try {
+        parseGuide(doc, input.base.app, input.base.slug);
+      } catch (error) {
+        assert.ok(error instanceof GuideError, String(error));
+        problems = error.problems;
+      }
+      assert.deepEqual(problems.map((problem) => problem.replace(/ must be .*$/, '')), expected);
+    },
+  );
+});
+
 test('markdownLinks and howToSteps extract links and numbered steps without throwing (500 inputs)', () => {
   checkProperty(
     { iterations: ITERATIONS, seed: 1005 },
@@ -509,14 +580,43 @@ test('guideJsonLd and formatGuideDate produce deterministic SEO metadata and UTC
         });
       }
 
-      const safeJson = JSON.stringify(ld).replace(/</g, '\\u003c');
-      assert.ok(!safeJson.includes('<'));
-
       const formatted = formatGuideDate(input.date.iso);
       assert.equal(formatted, formatGuideDate(input.date.iso));
       assert.equal(formatted, `${input.date.day} ${MONTHS[input.date.month - 1]} ${input.date.year}`);
     },
   );
+});
+
+test('serialiseJsonLd keeps hostile guide text inside the script element and loses nothing (500 inputs)', () => {
+  const payloads = ['</script><script>alert(1)</script>', '</SCRIPT >', '<!--<script>', '<', '<img src=x onerror=alert(1)>'];
+  checkProperty(
+    { iterations: ITERATIONS, seed: 1012 },
+    (rng) => {
+      const hostile = () => `Guide ${rng.string(SLUG_CHARS, 0, 8)}${rng.pick(payloads)}${rng.string(SLUG_CHARS, 0, 8)}`;
+      return buildValidGuideDoc(rng, { title: hostile(), description: hostile() });
+    },
+    (input) => {
+      const ld = guideJsonLd(parseGuide(input.lfDoc, input.app, input.slug));
+      assert.ok(JSON.stringify(ld).includes('<'), 'the hostile text must reach the JSON-LD');
+      const serialised = serialiseJsonLd(ld);
+      assert.ok(!serialised.includes('<'));
+      assert.deepEqual(JSON.parse(serialised), ld);
+    },
+  );
+});
+
+test('every JSON-LD script in app/ is written with serialiseJsonLd', () => {
+  const appDir = fileURLToPath(new URL('../app', import.meta.url));
+  let scripts = 0;
+  for (const name of readdirSync(appDir, { recursive: true, encoding: 'utf8' })) {
+    if (!name.endsWith('.tsx')) continue;
+    const source = readFileSync(path.join(appDir, name), 'utf8');
+    const found = source.match(/application\/ld\+json/g)?.length ?? 0;
+    const escaped = source.match(/__html: serialiseJsonLd\(/g)?.length ?? 0;
+    assert.equal(escaped, found, `${name}: JSON-LD must go through serialiseJsonLd`);
+    scripts += found;
+  }
+  assert.ok(scripts > 0, 'found no JSON-LD scripts to check');
 });
 
 test('handleEvent enforces method, origin, UTF-8 byte limit, allowlist, rate limit and privacy (500 inputs)', async () => {
@@ -734,6 +834,10 @@ test('buildCycle and isOffCanvas keep cycles grid-aligned and on-canvas across l
 });
 
 test('guideEntries lists only published guides in newest-first order on the live domain (500 inputs)', () => {
+  // Written in the order the sitemap must use, so the expected order comes from these lists and not
+  // from a copy of the production comparator. Few dates, so most cases need the title tie-break.
+  const datesNewestFirst = ['2026-12-12', '2026-02-01', '2025-12-31'];
+  const titlesInOrder = ['Apple', 'banana', 'Cherry', 'date'];
   const scratchRoot = mkdtempSync(path.join(tmpdir(), 'website-invariants-'));
   for (const app of GUIDE_APPS) {
     mkdirSync(path.join(scratchRoot, 'content', app, 'guides'), { recursive: true });
@@ -743,14 +847,17 @@ test('guideEntries lists only published guides in newest-first order on the live
       { iterations: ITERATIONS, seed: 1010 },
       (rng) => {
         const app = rng.pick(GUIDE_APPS);
-        const count = rng.int(0, 3);
         const usedSlugs = new Set<string>();
         const docs: Array<ReturnType<typeof buildValidGuideDoc>> = [];
-        for (let i = 0; i < count; i++) {
-          let slug = genValidSlug(rng);
-          while (usedSlugs.has(slug)) slug = `${slug}-${i}`;
-          usedSlugs.add(slug);
-          docs.push(buildValidGuideDoc(rng, { app, slug, howTo: false }));
+        for (const updated of datesNewestFirst) {
+          for (const title of titlesInOrder) {
+            if (!rng.bool(0.3)) continue;
+            // Random slugs, so the order the files are read in says nothing about the right order.
+            let slug = genValidSlug(rng);
+            while (usedSlugs.has(slug)) slug = `${slug}-${docs.length}`;
+            usedSlugs.add(slug);
+            docs.push(buildValidGuideDoc(rng, { app, slug, title, updated, howTo: false }));
+          }
         }
         return { app, docs };
       },
@@ -765,9 +872,7 @@ test('guideEntries lists only published guides in newest-first order on the live
           }
 
           const entries = guideEntries(scratchRoot);
-          const expectedPublished = input.docs
-            .filter((d) => d.status === 'published')
-            .sort((a, b) => b.updated.localeCompare(a.updated) || a.title.localeCompare(b.title));
+          const expectedPublished = input.docs.filter((d) => d.status === 'published');
 
           if (expectedPublished.length === 0) {
             assert.deepEqual(entries, []);

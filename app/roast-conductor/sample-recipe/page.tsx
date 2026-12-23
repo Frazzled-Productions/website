@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { serialiseJsonLd } from "../../lib/json-ld";
 
 // A recipe we wrote ourselves, so App Review and testers can try Roast Conductor's
 // "From a link" import against a stable page we control. The visible method and
@@ -60,7 +61,7 @@ export default function RoastConductorSampleRecipePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: serialiseJsonLd(jsonLd),
         }}
       />
       <p

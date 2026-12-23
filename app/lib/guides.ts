@@ -154,6 +154,22 @@ export function markdownLinks(source: string): string[] {
   return links;
 }
 
+/**
+ * A problem for each link or image that renderMarkdown would drop as unsafe, so the build fails
+ * and names it rather than publishing the text without its link.
+ */
+function urlProblems(source: string): string[] {
+  const problems: string[] = [];
+  markdown.walkTokens(markdown.lexer(source), (token) => {
+    if (token.type !== 'link' && token.type !== 'image') return;
+    const { href } = token as Tokens.Link | Tokens.Image;
+    const isLink = token.type === 'link';
+    if (isSafeUrl(href, isLink)) return;
+    problems.push(`${token.type} "${href}" must be a /path, a #section or an http(s) URL${isLink ? ', or a mailto: address' : ''}`);
+  });
+  return problems;
+}
+
 function plainText(source: string): string {
   return source
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -260,6 +276,7 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
   if (lines[0] !== `# ${title}`) problems.push('the body must open with "# " and the exact title');
   if (lines.slice(1).some((line) => /^# /.test(line))) problems.push('the body may have only one "# " heading');
   const body = lines.slice(1).join('\n').trim() + '\n';
+  problems.push(...urlProblems(body));
 
   const howTo = data.howTo === true;
   if (howTo && howToSteps(body).length < 2) problems.push('howTo needs at least two "## Step N:" headings, each followed by text');
