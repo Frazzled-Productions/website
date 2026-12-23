@@ -32,9 +32,6 @@ equivalently and SHALL throw `GuideError` (never uncaught `YAMLParseError` or `T
 malformed YAML, non-string fields, path-traversal slugs or invalid metadata. `renderMarkdown` SHALL
 neutralise unsafe link and image URL schemes (`javascript:`, `vbscript:`, `data:`, entity-encoded
 schemes, control characters and protocol-relative `//` targets) in addition to escaping raw HTML.
-`parseGuide` SHALL report every link or image target that is not a `/path`, a `#section`, an http(s) URL
-or (links only) a `mailto:` address as a `GuideError` problem naming the target. JSON-LD scripts SHALL be
-written with `serialiseJsonLd`, whose output contains no `<` and parses back to the same data.
 
 #### Scenario: CRLF guide matches LF guide
 - **WHEN** a valid guide document has its line endings converted from `\n` to `\r\n`
@@ -46,10 +43,20 @@ written with `serialiseJsonLd`, whose output contains no `<` and parses back to 
 - **THEN** the rendered HTML contains no `href=` or `src=` attribute for that target and escapes any
   raw HTML in its text
 
+### Requirement: Unsafe or relative guide links fail the build
+
+`parseGuide` SHALL report every link or image target that is not a `/path`, a `#section`, an http(s) URL
+or (links only) a `mailto:` address as a `GuideError` problem naming the target.
+
 #### Scenario: Unsafe or relative link in a guide
 - **WHEN** `parseGuide` reads a guide whose body has a link or image to `javascript:alert(1)`, `guides/x`
   or `./x`
 - **THEN** it throws a `GuideError` with one problem per such target, naming the target
+
+### Requirement: JSON-LD cannot close its script element
+
+Every JSON-LD script in `app/` SHALL be written with `serialiseJsonLd`, whose output contains no `<` and
+parses back to the same data.
 
 #### Scenario: Hostile text in JSON-LD
 - **WHEN** a guide's title or description contains `</script>`

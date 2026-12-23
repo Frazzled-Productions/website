@@ -17,7 +17,7 @@
       `openspec validate --all --strict`). Verify: all exit 0.
 - [x] 1.5 Push branch, open PR targeting `main` referencing Reviewer, and verify CI checks are green
       (required checks gate the merge and are watched on the PR).
-- [x] 1.6 (Guide markdown and parser safety invariants) Address the review: `parseGuide` reports unsafe and
+- [x] 1.6 (Unsafe or relative guide links fail the build; JSON-LD cannot close its script element) Address the review: `parseGuide` reports unsafe and
       relative link and image targets, JSON-LD escaping moves to `app/lib/json-ld.ts` and is tested there,
       and the sitemap order is checked against a fixed list rather than a copy of the comparator. Verify:
       the new link invariant fails before the `parseGuide` change, and `npm test` passes after it.
