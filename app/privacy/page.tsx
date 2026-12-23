@@ -5,7 +5,7 @@ import { CompanyDisclosure } from "../components/CompanyDisclosure";
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "How the Frazzled Productions website handles your data: hosting and Cloudflare Web Analytics, daily click totals for two links, and the optional Ko-fi support panel.",
+    "How the Frazzled Productions website handles your data: hosting and Cloudflare Web Analytics, daily click totals for two links, anonymous error reports, and the optional Ko-fi support panel.",
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -38,13 +38,14 @@ export default function PrivacyPage() {
           >
             Website privacy notice
           </h1>
-          <p>Effective 13 December 2026</p>
+          <p>Effective 22 December 2026</p>
 
           <p className="text-lg">
             <strong>In short:</strong> this website has no accounts, no sign-up
             forms, no adverts and no cookies. We count page visits with
             Cloudflare Web Analytics, which does not collect personal data, and
-            keep a daily total of clicks on two links. If you choose to support
+            keep a daily total of clicks on two links. If a page breaks, an
+            anonymous error report helps us fix it. If you choose to support
             us through Ko-fi, Ko-fi handles that, not us.
           </p>
 
@@ -102,6 +103,23 @@ export default function PrivacyPage() {
             help us see how the site is used. It counts clicks, not visitors.
           </p>
 
+          <h2>Error reports</h2>
+          <p>
+            If a page breaks, your browser may send us an anonymous error report. It goes
+            through this website to{" "}
+            <a href="https://sentry.io" target="_blank" rel="noopener noreferrer">
+              Sentry
+            </a>{" "}
+            (Functional Software, Inc.), which processes it on our behalf, and is
+            stored in the EU (Germany). It holds the error, where in our code it
+            happened, the time and the address of the page without anything after
+            a question mark. It contains no IP address, cookies, name, email
+            address or browser details, and nothing is stored on your device.
+            We use it only to fix faults. Sentry deletes reports within 90 days.
+            Sentry is based in the United States, so if its staff there need access, the
+            safeguards in our data processing agreement with it apply.
+          </p>
+
           <h2>Supporting us on Ko-fi</h2>
           <p>
             If the site shows a &quot;Support the studio&quot; button and you
@@ -129,7 +147,8 @@ export default function PrivacyPage() {
           <h2>Our legal basis</h2>
           <p>
             Visit statistics and link counts rely on our legitimate interest in
-            understanding, in aggregate, how the site is used. Handling a
+            understanding, in aggregate, how the site is used, and error reports
+            on our legitimate interest in keeping it working. Handling a
             donation relies on doing what you asked us to do and on our legal
             duty to keep financial records.
           </p>
