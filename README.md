@@ -89,6 +89,7 @@ app/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
     horizon-cycle.ts  The hero's light cycle: where each one enters, allowing for the grid's drift
+    json-ld.ts        Structured data: writes JSON-LD that cannot close its script element
     reduced-motion.ts Whether the visitor asks for reduced motion (useReducedMotion)
     sentry-privacy.ts Error reports: the EU address check, the scrubber and the SDK options
     sentry-tunnel.ts  Error reports: the /monitoring handler, which drops IP addresses and headers
