@@ -116,6 +116,52 @@ test('status, dates, sources and description are checked', () => {
   assert.ok(problemsOf(() => parseGuide(guideText({ description: `"${'x'.repeat(171)}"` }), 'roast-conductor', 'a-test-guide')).length > 0);
 });
 
+test('source urls must parse as https with a real hostname (#142)', () => {
+  const withUrl = (url: string) =>
+    guideText({ sources: `\n  - title: "A source"\n    url: ${url}\n    checked: 2026-12-12` });
+  assert.deepEqual(problemsOf(() => parseGuide(withUrl('https://www.gov.uk/example'), 'roast-conductor', 'a-test-guide')), []);
+  for (const bad of ['https://?', 'https://', 'https://nodot', 'https://.', 'https://..', 'http://example.com']) {
+    const problems = problemsOf(() => parseGuide(withUrl(bad), 'roast-conductor', 'a-test-guide'));
+    assert.ok(problems.some((p) => p.includes('needs an https url')), `${bad}: ${problems.join('; ')}`);
+  }
+});
+
+test('HowTo step text keeps inline code exactly as written (#142)', () => {
+  const body = '\n# A test guide\n\n## Step 1: name it\n\nSet `file_name` and *emphasis* in the config.\n';
+  assert.deepEqual(howToSteps(body), [{ name: 'Name it', text: 'Set file_name and emphasis in the config.' }]);
+});
+
+test('a malformed closing fence does not close the front matter (#142)', () => {
+  const text = '---\ntitle: "A test guide"\n---oops\n# A test guide\n\nText.\n';
+  const problems = problemsOf(() => parseGuide(text, 'roast-conductor', 'a-test-guide'));
+  assert.ok(problems.some((p) => p.includes('no front matter')), problems.join('; '));
+  // A well-formed fence still parses.
+  assert.equal(parseGuide(guideText(), 'roast-conductor', 'a-test-guide').title, 'A test guide');
+});
+
+test('description length counts user-perceived characters, not UTF-16 units (#142)', () => {
+  const emoji = '\u{1F600}';
+  // 86 emoji are 172 UTF-16 units but only 86 characters.
+  assert.deepEqual(problemsOf(() => parseGuide(guideText({ description: `"${emoji.repeat(86)}"` }), 'roast-conductor', 'a-test-guide')), []);
+  // 171 emoji really are over the 170 limit.
+  assert.ok(problemsOf(() => parseGuide(guideText({ description: `"${emoji.repeat(171)}"` }), 'roast-conductor', 'a-test-guide')).length > 0);
+});
+
+test('guides with the same updated date sort by title, not file name (#142)', () => {
+  // File names sort opposite to titles, so dropping the title tie-break would flip the order.
+  const root = tempRoot({
+    'roast-conductor/guides/a-first.md': guideText(
+      { title: '"Zeta guide"', slug: 'a-first', route: '/roast-conductor/guides/a-first', campaign: 'guide-zeta' },
+      '\n# Zeta guide\n\nText.\n',
+    ),
+    'roast-conductor/guides/z-last.md': guideText(
+      { title: '"Alpha guide"', slug: 'z-last', route: '/roast-conductor/guides/z-last', campaign: 'guide-alpha' },
+      '\n# Alpha guide\n\nText.\n',
+    ),
+  });
+  assert.deepEqual(loadGuides('roast-conductor', root).map((g) => g.slug), ['z-last', 'a-first']);
+});
+
 test('campaign tokens follow Apple\'s 30-character limit', () => {
   assert.ok(problemsOf(() => parseGuide(guideText({ campaign: 'guide-turkey-cooking-and-defrosting' }), 'roast-conductor', 'a-test-guide')).length > 0);
   assert.ok(problemsOf(() => parseGuide(guideText({ campaign: '"guide test"' }), 'roast-conductor', 'a-test-guide')).length > 0);

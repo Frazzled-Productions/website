@@ -97,6 +97,24 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/**
+ * A source URL must parse as a URL, use https, and have a real hostname: not empty, not bare
+ * punctuation like "https://?", and with at least one dot separating non-empty labels.
+ */
+function isHttpsSourceUrl(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:') return false;
+  const host = url.hostname;
+  if (!host || !host.includes('.')) return false;
+  const labels = host.split('.');
+  return labels.every((label) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label));
+}
+
 function isSafeUrl(href: string, allowMailto: boolean): boolean {
   if (/[\u0000-\u001f\u007f]/.test(href)) return false;
   if (href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\')) return true;
@@ -106,9 +124,11 @@ function isSafeUrl(href: string, allowMailto: boolean): boolean {
 
 /** Splits `---` front matter from the body. */
 export function splitFrontMatter(text: string): { data: unknown; body: string } | null {
-  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  // The closing fence must be followed by a line break or the end of the file, so a malformed
+  // fence like "---oops" does not close the front matter and leak its remainder into the body.
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)([\s\S]*)$/);
   if (!match) return null;
-  return { data: parseYaml(match[1]), body: match[2] };
+  return { data: parseYaml(match[1]), body: match[3] };
 }
 
 function escapeHtml(text: string): string {
@@ -171,11 +191,28 @@ function urlProblems(source: string): string[] {
 }
 
 function plainText(source: string): string {
-  return source
+  // Inline code keeps its literal characters (underscores in `file_name` and all), so code spans
+  // are parked behind placeholders while the markdown markers are stripped around them.
+  const codeSpans: string[] = [];
+  const withoutCode = source.replace(/`([^`\n]+)`/g, (_match, span: string) => {
+    codeSpans.push(span);
+    return `\u0000${codeSpans.length - 1}\u0000`;
+  });
+  return withoutCode
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`]/g, '')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .replace(/\u0000(\d+)\u0000/g, (_match, index: string) => codeSpans[Number(index)]);
+}
+
+/** User-perceived character count: graphemes where available, code points otherwise. */
+function characterCount(text: string): number {
+  if (typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(text)).length;
+  }
+  return Array.from(text).length;
 }
 
 /**
@@ -250,7 +287,8 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
   }
 
   const description = asString(data.description);
-  if (description.length > MAX_DESCRIPTION) problems.push(`description is ${description.length} characters; keep it to ${MAX_DESCRIPTION}`);
+  const descriptionLength = characterCount(description);
+  if (descriptionLength > MAX_DESCRIPTION) problems.push(`description is ${descriptionLength} characters; keep it to ${MAX_DESCRIPTION}`);
 
   const sources: GuideSource[] = [];
   if (!Array.isArray(data.sources)) {
@@ -261,7 +299,7 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
       const source = (entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {}) as Record<string, unknown>;
       const checked = asString(source.checked);
       if (!isString(source.title)) problems.push(`source ${index + 1} needs a title`);
-      if (!isString(source.url) || !/^https:\/\/\S+$/.test(source.url)) problems.push(`source ${index + 1} needs an https url`);
+      if (!isString(source.url) || !isHttpsSourceUrl(source.url)) problems.push(`source ${index + 1} needs an https url`);
       if (!isRealDate(checked)) problems.push(`source ${index + 1} needs a checked date (YYYY-MM-DD)`);
       sources.push({ title: asString(source.title), url: asString(source.url), checked });
     });
