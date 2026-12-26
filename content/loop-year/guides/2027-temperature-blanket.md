@@ -91,4 +91,4 @@ You do not have to start on 1 January. Start whenever you are ready and catch up
 
 ## The app that does the looking up
 
-[Loop Year](/loop-year), the iPhone app we make, is built for exactly this. Pick your town (it never asks for your location), choose a ready-made chart or your own colours, and each evening it shows tonight's row and colour from the day's temperature. Miss a few nights and it fills them in, in order. One 2027 blanket is free; a one-time unlock adds the yarn and length planner, past years and more than one blanket.
+[Loop Year](/loop-year), the iPhone app we make, is built for exactly this. Pick your town (it never asks for your location), choose a ready-made chart or your own colours, and each evening it shows tonight's row and colour from the day's temperature. Miss a few nights and it fills them in, in order. Your first 31 rows are free. The full unlock adds the yarn and length planner, past years and more than one blanket.

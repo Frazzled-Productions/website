@@ -88,4 +88,4 @@ Prefer rows after all? See [how many rows per day](/loop-year/guides/temperature
 
 ## The colour for each day
 
-[Loop Year](/loop-year), the iPhone app we make, looks up each day's temperature where you live and tells you its colour every evening. It is built around rows, and its blanket preview shows rows, but the colour for the day works just as well for a square. Missed a few days? It fills them in, in order. One blanket for this year is free.
+[Loop Year](/loop-year), the iPhone app we make, looks up each day's temperature where you live and tells you its colour every evening. It is built around rows, and its blanket preview shows rows, but the colour for the day works just as well for a square. Missed a few days? It fills them in, in order. Your first 31 rows are free.

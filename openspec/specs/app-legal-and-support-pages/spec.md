@@ -430,7 +430,7 @@ Source: `app/loop-year/support/page.tsx:21-25`, `app/loop-year/support/page.tsx:
 #### Scenario: Restoring
 
 - **WHEN** a reader asks how to restore on a new iPhone
-- **THEN** the page says to tap the gear on Tonight, then Restore purchases in Blanket settings, with the same Apple Account, and that the unlock is a single purchase
+- **THEN** the page says to tap the gear on Tonight, then Restore purchases in Blanket settings, with the same Apple Account, and that users can pay yearly or buy lifetime access
 
 ## Clarifications
 

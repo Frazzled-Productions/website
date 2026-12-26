@@ -97,4 +97,4 @@ The charts above suit a temperate climate. If you live somewhere colder or hotte
 
 ## Let the app look it up
 
-[Loop Year](/loop-year), the iPhone app we make, does the looking up for you. Choose your town (it never asks for your location), start from one of these three charts or make your own, and each evening it tells you tonight's colour, fills in any days you missed, and shows the blanket so far. One blanket starting this year or later is free; a one-time unlock adds past years, more blankets, the yarn planner and stitch mixes.
+[Loop Year](/loop-year), the iPhone app we make, does the looking up for you. Choose your town (it never asks for your location), start from one of these three charts or make your own, and each evening it tells you tonight's colour, fills in any days you missed, and shows the blanket so far. Your first 31 rows are free. The full unlock adds past years, more blankets, the yarn planner and stitch mixes.
