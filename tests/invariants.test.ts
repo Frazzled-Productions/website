@@ -242,6 +242,61 @@ test('parseGuide accepts valid guides deterministically and treats LF and CRLF i
   );
 });
 
+test('guide citation URLs preserve valid HTTPS and reject malformed input (500 inputs)', () => {
+  checkProperty(
+    { iterations: ITERATIONS, seed: 14201 },
+    (rng) => {
+      const host = genValidSlug(rng);
+      const path = genValidSlug(rng);
+      const url = `https://${host}.org/${path}`;
+      const bad = rng.pick([
+        url.replace('//', ''), url.replace('//', '\\\\'), url + '\\x', ' ' + url, url + ' ',
+        url + rng.pick([' ', '\t', '\n', '\x00', '\x1f', '\x7f']) + 'x',
+        url.replace('.org', ''), url.replace('//', '//.'), url.replace('.org', '.org.'),
+        url.replace('https:', rng.pick(['http:', 'ftp:'])),
+      ]);
+      return { base: buildValidGuideDoc(rng), url, bad };
+    },
+    ({ base, url, bad }) => {
+      const parse = (value: string) => parseGuide(base.lfDoc.replace(
+        /^sources:[\s\S]*?(?=^[a-zA-Z-]+:|^---)/m,
+        stringifyYaml({ sources: [{ title: 'Source', url: value, checked: '2026-12-12' }] }),
+      ), base.app, base.slug);
+      assert.equal(parse(url).sources[0].url, url);
+      assert.throws(() => parse(bad), /needs an https url/);
+    },
+  );
+});
+
+test('closing fences require a line break or EOF (500 inputs)', () => {
+  checkProperty(
+    { iterations: ITERATIONS, seed: 14202 },
+    (rng) => ({ eol: rng.pick(['\n', '\r\n']), suffix: rng.pick([' ', 'x', '-', '\t']) + genValidSlug(rng) }),
+    ({ eol, suffix }) => {
+      const fence = `---${eol}title: Test${eol}---`;
+      assert.equal(splitFrontMatter(fence + suffix + eol), null);
+      assert.deepEqual(splitFrontMatter(fence), { data: { title: 'Test' }, body: '' });
+      assert.deepEqual(splitFrontMatter(fence + eol + 'Body'), { data: { title: 'Test' }, body: 'Body' });
+    },
+  );
+});
+
+test('guide descriptions accept up to 170 graphemes (500 inputs)', () => {
+  checkProperty(
+    { iterations: ITERATIONS, seed: 14203 },
+    (rng) => {
+      const count = rng.int(168, 172);
+      const description = Array.from({ length: count }, () => rng.pick(['a', 'e\u0301', '👨‍👩‍👧‍👦', '😀'])).join('');
+      return { count, description, base: buildValidGuideDoc(rng, { description }) };
+    },
+    ({ count, description, base }) => {
+      const parse = () => parseGuide(base.lfDoc, base.app, base.slug);
+      if (count > 170) assert.throws(parse, new RegExp(`description is ${count} characters`));
+      else assert.equal(parse().description, description);
+    },
+  );
+});
+
 test('parseGuide rejects traversal slugs, bad dates, oversized fields, unsafe sources and malformed YAML with GuideError (500 inputs)', () => {
   const invalidKinds = [
     'traversal_slug',
@@ -446,12 +501,12 @@ test('markdownLinks and howToSteps extract links and numbered steps without thro
       const expectedLinks = Array.from({ length: linkCount }, (_, idx) =>
         rng.bool() ? `/${genValidSlug(rng)}#s${idx}` : `https://example.org/${genValidSlug(rng)}`,
       );
-      const stepCount = rng.int(0, 4);
+      const stepCount = rng.int(1, 4);
       const steps = Array.from({ length: stepCount }, (_, idx) => ({
         n: idx + 1,
         title: `check item ${idx + 1}`,
-        body: `First line with **bold** and \`code\` ${idx + 1}.`,
-        empty: rng.bool(0.2),
+        code: rng.pick(['file_name', 'a*b', 'file_\nname', 'foo `bar_baz` qux']),
+        empty: idx > 0 && rng.bool(0.2),
       }));
       return { expectedLinks, steps, noise: rng.string(ADVERSARIAL_CHARS, 0, 20) };
     },
@@ -463,19 +518,21 @@ test('markdownLinks and howToSteps extract links and numbered steps without thro
       lines.push('## Overview', '', 'Not a numbered step.', '', '### Step 99: wrong heading depth', '', 'Ignored.', '');
       for (const step of input.steps) {
         lines.push(`## Step ${step.n}: ${step.title}`, '');
-        if (!step.empty) lines.push(step.body, '');
+        if (!step.empty) {
+          const ticks = step.code.includes('`') ? '``' : '`';
+          lines.push(`Use **bold** and ${ticks}${step.code}${ticks} with [*help*](/help).`, '');
+        }
       }
       const md = lines.join('\n');
 
-      assert.deepEqual(markdownLinks(md), input.expectedLinks);
+      assert.deepEqual(markdownLinks(md), [...input.expectedLinks, ...input.steps.filter((s) => !s.empty).map(() => '/help')]);
 
       const extracted = howToSteps(md);
       const expectedSteps = input.steps.filter((s) => !s.empty);
       assert.equal(extracted.length, expectedSteps.length);
       for (let i = 0; i < expectedSteps.length; i++) {
         assert.equal(extracted[i].name, `Check item ${expectedSteps[i].n}`);
-        assert.doesNotMatch(extracted[i].text, /[*_`]/);
-        assert.ok(extracted[i].text.includes(`First line with bold and code ${expectedSteps[i].n}.`));
+        assert.equal(extracted[i].text, `Use bold and ${expectedSteps[i].code.replace('\n', ' ')} with help.`);
       }
 
       // Arbitrary noisy input must never throw.
