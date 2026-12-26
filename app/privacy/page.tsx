@@ -17,12 +17,12 @@ const privacyEmail = "privacy@frazzledproductions.com";
 // the same PR.
 export default function PrivacyPage() {
   return (
-    <div style={{ fontFamily: "var(--font-inter)" }}>
+    <div style={{ fontFamily: "var(--body)" }}>
       <header className="max-w-3xl mx-auto px-6 pt-10 pb-4">
         <Link
           href="/"
           className="text-xs tracking-widest uppercase transition-opacity hover:opacity-80"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+          style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           Frazzled Productions
         </Link>
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         <article className="rc-prose">
           <h1
             className="text-4xl md:text-5xl font-bold mb-4"
-            style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
           >
             Website privacy notice
           </h1>
@@ -184,7 +184,7 @@ export default function PrivacyPage() {
         </article>
       </main>
 
-      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
+      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[var(--line)]">
         <CompanyDisclosure />
       </footer>
     </div>

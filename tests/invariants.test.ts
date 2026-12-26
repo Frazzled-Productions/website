@@ -26,7 +26,6 @@ import {
   type GuideStatus,
 } from '../app/lib/guides.ts';
 import { EVENT_NAMES, handleEvent, sendEvent, type EventEnv, type EventName } from '../app/lib/events.ts';
-import { DR, GRID, buildCycle, isOffCanvas } from '../app/lib/horizon-cycle.ts';
 import { serialiseJsonLd } from '../app/lib/json-ld.ts';
 import { guideEntries } from '../app/sitemap.ts';
 import { checkProperty, checkPropertyAsync, createRng, type Rng } from './property.ts';
@@ -779,58 +778,6 @@ test('handleEvent enforces method, origin, UTF-8 byte limit, allowlist, rate lim
   } finally {
     if (originalNav) Object.defineProperty(globalThis, 'navigator', originalNav);
   }
-});
-
-test('buildCycle and isOffCanvas keep cycles grid-aligned and on-canvas across long drift (500 inputs)', () => {
-  checkProperty(
-    { iterations: ITERATIONS, seed: 1009 },
-    (rng) => ({
-      w: rng.int(300, 3840),
-      h: rng.int(160, 1200),
-      // Drift from 0 up to 24 hours of continuous scrolling.
-      drift: rng.next() * 86_400_000 * DR,
-      r1: rng.next(),
-      r2: rng.next(),
-      r3: rng.next(),
-      probeY: rng.int(-200, 1400),
-    }),
-    (input) => {
-      const seq = [input.r1, input.r2, input.r3];
-      let idx = 0;
-      const cycle = buildCycle(input.w, input.h, input.drift, () => seq[idx++ % seq.length]);
-
-      assert.equal(cycle.waypoints.length, 3);
-      assert.equal(cycle.wpIdx, 1);
-      assert.equal(cycle.trail.length, 1);
-
-      const [entry, turn, exitPt] = cycle.waypoints;
-      // Independent point objects so frame-by-frame pos mutation does not corrupt waypoints or trail[0].
-      assert.deepEqual(cycle.pos, entry);
-      assert.notEqual(cycle.pos, entry);
-      assert.deepEqual(cycle.trail[0], entry);
-      assert.notEqual(cycle.trail[0], cycle.pos);
-
-      // Horizontal entry from outside the viewport, then vertical upward exit.
-      assert.equal(entry.x, input.r1 > 0.5 ? input.w + 20 : -20);
-      assert.equal(entry.y, turn.y);
-      assert.equal(exitPt.x, turn.x);
-      assert.equal(exitPt.y, entry.y - 800);
-
-      // Pure grid-line multiples.
-      assert.equal(Math.abs(entry.y % GRID), 0);
-      assert.equal(Math.abs(turn.x % GRID), 0);
-
-      // Drawn position is always visible on canvas and locked to a drifted horizontal grid line.
-      const drawnY = cycle.pos.y + input.drift;
-      assert.equal(isOffCanvas(drawnY, input.h), false);
-      assert.ok(drawnY >= input.h * 0.3 - GRID / 2 && drawnY < input.h * 0.7 + GRID * 1.5);
-      const gridIndex = (drawnY - (input.drift % GRID)) / GRID;
-      assert.ok(Math.abs(gridIndex - Math.round(gridIndex)) < 1e-6);
-
-      // Exact boundary contract for isOffCanvas.
-      assert.equal(isOffCanvas(input.probeY, input.h), input.probeY < -20 || input.probeY > input.h + 20);
-    },
-  );
 });
 
 test('guideEntries lists only published guides in newest-first order on the live domain (500 inputs)', () => {

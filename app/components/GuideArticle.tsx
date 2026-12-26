@@ -26,7 +26,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
       />
       <p
         className="text-xs tracking-widest uppercase"
-        style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+        style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
       >
         <Link href={`${app.path}/guides`} style={{ color: "inherit", textDecoration: "none" }}>
           {app.name} guides
@@ -34,7 +34,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
       </p>
       <h1
         className="text-4xl md:text-5xl font-bold mb-4"
-        style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+        style={{ fontFamily: "var(--display)", color: "var(--text)" }}
       >
         {guide.title}
       </h1>

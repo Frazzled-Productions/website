@@ -66,13 +66,13 @@ export default function RoastConductorSampleRecipePage() {
       />
       <p
         className="text-xs tracking-widest uppercase mb-3"
-        style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+        style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
       >
         Sample recipe
       </p>
       <h1
         className="text-4xl md:text-5xl font-bold mb-6"
-        style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+        style={{ fontFamily: "var(--display)", color: "var(--text)" }}
       >
         Crisp roast potatoes
       </h1>

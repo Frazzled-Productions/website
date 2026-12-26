@@ -58,7 +58,7 @@ export function SupportButton({ kofiUrl }: SupportButtonProps) {
         onClick={handleOpen}
         className="kofi-button text-base font-medium"
       >
-        <span style={{ fontFamily: 'var(--font-space-grotesk)' }}>
+        <span style={{ fontFamily: 'var(--display)' }}>
           Support the studio
         </span>
       </button>

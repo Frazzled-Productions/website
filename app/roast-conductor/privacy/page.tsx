@@ -15,7 +15,7 @@ export default function RoastConductorPrivacyPage() {
     <article className="rc-prose">
       <h1
         className="text-4xl md:text-5xl font-bold mb-4"
-        style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+        style={{ fontFamily: "var(--display)", color: "var(--text)" }}
       >
         Roast Conductor privacy policy
       </h1>

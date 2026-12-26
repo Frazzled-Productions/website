@@ -1,129 +1,133 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #12001f;
-  --purple: #7b2fff;
-  --pink: #ff2d78;
-  --cyan: #00e5ff;
-  --text: #e8e0ff;
-  --text-muted: #c9b8ff;
+  color-scheme: light dark;
+  --bg: #F7F4EE;
+  --card: light-dark(#fff, #1D1F23);
+  --text: light-dark(#181A1F, #F2EFE9);
+  --text-muted: light-dark(#575B66, #A6A39B);
+  --accent: light-dark(#9E5B24, #DFAA5E);
+  --line: light-dark(#E2DDD3, #2D3038);
+  --body: var(--sans), sans-serif;
+  --display: var(--serif), Georgia, serif;
 }
 
-body {
-  background-color: var(--bg);
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141517; }
+  footer .disclosure { color: var(--text-muted) !important; }
+}
+
+[data-app="roast-conductor"] {
+  --bg: light-dark(#FFFFFF, #15110E);
+  --card: light-dark(#F5F6F8, #221B16);
+  --line: light-dark(transparent, #3A2E25);
+  --text: light-dark(#121826, #F4EDE4);
+  --text-muted: light-dark(#4B5563, #A39280);
+  --accent: light-dark(#C2410C, #FFB547);
+  --primary: light-dark(#CF480E, #FFB547);
+  --display: var(--plus);
+  --body: var(--plus);
+}
+
+[data-app="loop-year"] {
+  --bg: light-dark(#F7F6F2, #14151B);
+  --card: light-dark(#FFFFFF, #1E2029);
+  --line: light-dark(#E3E1DA, #2E3140);
+  --text: light-dark(#1B1E2E, #F1F0EC);
+  --text-muted: light-dark(#3E4252, #C9CCD6);
+  --accent: light-dark(#1F2A5C, #A9C4F0);
+  --display: var(--bricolage);
+  --body: var(--figtree);
+}
+
+[data-app="koinori"] {
+  --bg: light-dark(#FBF3E6, #0B1A20);
+  --card: light-dark(#fff, #1B3A46);
+  --line: light-dark(#12262E, #5E9AA4);
+  --text: light-dark(#12262E, #F2EAD8);
+  --text-muted: light-dark(#3E5A64, #A9BEC4);
+  --accent: light-dark(#166E76, #4FC3C8);
+  --koi: light-dark(#E45729, #F26A40);
+  --koi-text: light-dark(#A33A16, #FF8A5E);
+  --body: ui-rounded, "SF Pro Rounded", var(--nunito);
+  --display: var(--body);
+}
+
+body, [data-app] {
+  background: var(--bg);
   color: var(--text);
-  background-image:
-    linear-gradient(rgba(123, 47, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(123, 47, 255, 0.06) 1px, transparent 1px);
-  background-size: 60px 60px;
+  font-family: var(--body);
+  min-height: 100vh;
+  overflow-wrap: break-word;
 }
 
-/* CRT scanlines */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.12) 2px,
-    rgba(0, 0, 0, 0.12) 4px
-  );
-  pointer-events: none;
-  z-index: 9999;
+.masthead { padding-block: 2rem 4rem; color: var(--accent); }
+.masthead div { border-bottom: 1px solid; padding-bottom: 1rem; gap: 1rem; }
+.masthead h1 {
+  margin: 3rem 0 1.5rem;
+  font: 600 clamp(2rem, 14vw, 7.5rem)/0.96 var(--display);
+  letter-spacing: -.055em;
+  color: var(--text);
+}
+.masthead p { font: italic 1.6rem var(--display); }
+.studio h2 { font-weight: 700; }
+.divider { border-color: var(--line); }
+.project-card { background: var(--card); border: 1px solid var(--line); }
+a.project-card, article[data-brand].project-card { border-inline-start: 4px solid var(--accent); }
+a.project-card:hover, article[data-brand].project-card:hover { border-color: var(--accent); }
+[data-brand="roast"] { --accent: light-dark(#C2410C, #FFB547); }
+[data-brand="loop"] { --accent: light-dark(#1F2A5C, #A9C4F0); }
+[data-brand="pond"] { --accent: light-dark(#166E76, #4FC3C8); }
+.fan { --accent: light-dark(#C2162A, #FF9DA6); }
+[data-app="roast-conductor"] .project-card { border-radius: 18px; }
+[data-app="loop-year"] .project-card { border-radius: 20px; }
+[data-app="koinori"] .waitlist {
+  display: inline-block;
+  padding: .75rem 1.25rem;
+  background: var(--koi);
+  color: #12262E;
+  font-weight: 800;
+  border: 2.5px solid var(--line);
+  border-radius: 22px;
+}
+.waitlist:hover { text-decoration: underline; }
+.pitch figcaption { color: var(--koi-text); }
+[data-app="koinori"] .project-card { border-width: 2.5px; border-radius: 22px; }
+.pitch, .pitch p { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.pitch figcaption { flex: 1 0 10rem; font-weight: 800; }
+.pitch span { font: 600 2rem var(--klee); color: var(--accent); }
+.pitch b { display: inline-block; transform: translateY(-.3em); border-top: 3px solid; }
+.timeline figcaption { font-weight: 800; margin-bottom: 1rem; }
+.timeline li { margin-top: .4rem; padding: .35rem 1rem; border-left: 6px solid; font-variant-numeric: tabular-nums; }
+.timeline li:nth-child(1) { border-color: light-dark(#F2631C, #FF8A3D); }
+.timeline li:nth-child(2) { border-color: light-dark(#C7D2C0, #5C4A3B); }
+.timeline li:nth-child(3) { border-color: light-dark(#0F766E, #2DD4BF); }
+.timeline li:nth-child(4) { border-color: light-dark(#1F5FD1, #5FB3D9); }
+.timeline li:nth-child(5) { border-color: light-dark(#6D28D9, #B79CFA); }
+.yarn {
+  height: 1.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg,
+    #1F2A5C 0 8.33%, #2F4F9E 8.33% 16.67%, #6F92DB 16.67% 25%,
+    #8FB8E8 25% 33.33%, #A9D8D0 33.33% 41.67%, #8DBF8A 41.67% 50%,
+    #5E9E4E 50% 58.33%, #F2DC6B 58.33% 66.67%, #E2B33C 66.67% 75%,
+    #E9853A 75% 83.33%, #CB4436 83.33% 91.67%, #9C2A4B 91.67% 100%);
 }
 
-/* Neon flicker */
-@keyframes neon-flicker {
-  0%, 18%, 22%, 25%, 53%, 57%, 100% {
-    text-shadow:
-      0 0 20px var(--purple),
-      0 0 40px var(--purple),
-      0 0 80px rgba(123, 47, 255, 0.4);
-  }
-  20%, 24%, 55% {
-    text-shadow: none;
-    opacity: 0.75;
-  }
-}
-
-.neon-flicker {
-  animation: neon-flicker 9s infinite;
-}
-
-/* Gradient text (tagline) */
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.gradient-text {
-  background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink), var(--cyan));
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradient-shift 5s ease infinite;
-}
-
-/* Pulsing project card */
-@keyframes card-pulse {
-  0%, 100% { box-shadow: 0 0 15px rgba(123, 47, 255, 0.15); }
-  50% { box-shadow: 0 0 35px rgba(123, 47, 255, 0.4); }
-}
-
-.project-card {
-  background: rgba(123, 47, 255, 0.05);
-  border: 1px solid var(--purple);
-  animation: card-pulse 3s ease-in-out infinite;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.project-card:hover {
-  border-color: var(--cyan);
-  box-shadow: 0 0 40px rgba(0, 229, 255, 0.3) !important;
-  animation-play-state: paused;
-}
-
-/* Synthwave horizon grid */
-.horizon-grid-container {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-
-.divider {
-  border: none;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--purple), transparent);
-  opacity: 0.4;
-}
-
-/* Support / donation button */
-.kofi-button {
+.kofi-button, .store-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.6rem;
-  border-radius: 9999px;
-  border: 1px solid var(--pink);
-  color: var(--text);
-  background: rgba(255, 45, 120, 0.08);
-  box-shadow: 0 0 18px rgba(255, 45, 120, 0.25);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  gap: .6rem;
+  padding: .85rem 1.6rem;
+  border-radius: 14px;
+  background: var(--primary, var(--accent));
+  color: var(--bg);
+  cursor: pointer;
 }
+.kofi-button:hover, .store-link:hover { text-decoration: underline; }
 
-.kofi-button:hover {
-  border-color: var(--cyan);
-  background: rgba(0, 229, 255, 0.08);
-  box-shadow: 0 0 32px rgba(0, 229, 255, 0.35);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
 }
 
 /* Donation modal overlay (Ko-fi panel embedded in an on-page lightbox) */
@@ -147,7 +151,7 @@ body::after {
   padding: 2rem 1.5rem;
   overflow-x: hidden;
   overflow-y: auto;
-  background: rgba(8, 0, 18, 0.8);
+  background: rgb(20 21 23 / 75%);
   backdrop-filter: blur(6px);
 }
 
@@ -160,10 +164,9 @@ body::after {
   width: 100%;
   max-width: 420px;
   padding: 1rem;
-  border: 1px solid var(--pink);
+  border: 1px solid var(--accent);
   border-radius: 16px;
   background: var(--bg);
-  box-shadow: 0 0 50px rgba(255, 45, 120, 0.35);
 }
 
 .kofi-modal-iframe {
@@ -181,13 +184,12 @@ body::after {
   width: 36px;
   height: 36px;
   border-radius: 9999px;
-  border: 1px solid var(--cyan);
+  border: 1px solid var(--accent);
   background: var(--bg);
   color: var(--text);
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
 }
 
 .kofi-modal-fallback {
@@ -210,7 +212,7 @@ body::after {
 }
 
 .rc-nav-link:hover {
-  color: var(--cyan);
+  color: var(--accent);
 }
 
 .rc-prose {
@@ -221,7 +223,7 @@ body::after {
 .rc-prose h2 {
   margin-top: 3rem;
   margin-bottom: 1rem;
-  font-family: var(--font-space-grotesk);
+  font-family: var(--display);
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--text);
@@ -230,7 +232,7 @@ body::after {
 .rc-prose h3 {
   margin-top: 2rem;
   margin-bottom: 0.5rem;
-  font-family: var(--font-space-grotesk);
+  font-family: var(--display);
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--text);
@@ -257,7 +259,7 @@ body::after {
 }
 
 .rc-prose a {
-  color: var(--cyan);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -273,6 +275,7 @@ body::after {
 /* Guides (content/<app>/guides, rendered by app/lib/guides.ts): tables scroll sideways on
    narrow screens rather than squashing, and formula quotes stand out from the text. */
 .rc-table-wrap {
+  overflow-wrap: normal;
   overflow-x: auto;
   margin-bottom: 1.5rem;
 }
@@ -286,35 +289,25 @@ body::after {
 .rc-prose th,
 .rc-prose td {
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid rgba(123, 47, 255, 0.35);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 
 .rc-prose th {
+  min-width: 7rem;
   color: var(--text);
-  font-family: var(--font-space-grotesk);
+  font-family: var(--display);
   font-weight: 600;
 }
 
 .rc-prose blockquote {
   margin: 0 0 1rem;
   padding: 0.5rem 1rem;
-  border-left: 3px solid var(--cyan);
-  background: rgba(0, 229, 255, 0.05);
+  border-left: 3px solid var(--accent);
+  background: var(--card);
 }
 
 .rc-prose blockquote p {
   margin-bottom: 0;
-}
-
-/* Reduced motion (#68): when the system asks for it, the looping effects hold still. The typing
-   and the grid stop in their own components (Typewriter.tsx, HorizonGrid.tsx). */
-@media (prefers-reduced-motion: reduce) {
-  .neon-flicker,
-  .gradient-text,
-  .project-card,
-  .animate-pulse {
-    animation: none;
-  }
 }

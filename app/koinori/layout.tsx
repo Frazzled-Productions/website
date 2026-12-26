@@ -1,29 +1,32 @@
+import { Nunito, Klee_One } from "next/font/google";
 import Link from "next/link";
 import { CompanyDisclosure } from "../components/CompanyDisclosure";
 
 // Shared frame for the Koinori pages on the studio site: the short product page and its
 // guides. Koinori's own site (koinori.com) holds the waitlist and the app's privacy policy, so
-// the navigation here links there rather than duplicating them. Reuses the Roast Conductor
-// page styles (rc-nav-link, rc-prose) so the app pages look alike.
+// the navigation here links there rather than duplicating them.
+const nunito = Nunito({ variable: "--nunito", subsets: ["latin"] });
+const klee = Klee_One({ variable: "--klee", weight: "600", preload: false });
+
 export default function KoinoriLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <div style={{ fontFamily: "var(--font-inter)" }}>
+    <div data-app="koinori" className={`${nunito.variable} ${klee.variable}`}>
       <header className="max-w-3xl mx-auto px-6 pt-10 pb-4">
         <Link
           href="/"
           className="text-xs tracking-widest uppercase transition-opacity hover:opacity-80"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+          style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           Frazzled Productions
         </Link>
         <nav
           aria-label="Koinori"
           className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm"
-          style={{ fontFamily: "var(--font-space-grotesk)" }}
+          style={{ fontFamily: "var(--display)" }}
         >
           <Link href="/koinori" className="rc-nav-link">
             Koinori
@@ -38,7 +41,7 @@ export default function KoinoriLayout({
 
       <main className="max-w-3xl mx-auto px-6 py-16">{children}</main>
 
-      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
+      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[var(--line)]">
         <CompanyDisclosure />
       </footer>
     </div>

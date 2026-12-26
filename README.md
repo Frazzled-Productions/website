@@ -2,7 +2,7 @@
 
 The company website for [Frazzled Productions](https://frazzledproductions.com), an independent software studio based in London.
 
-It is a single-page synthwave-styled site introducing the studio and its projects, a fan projects page for [Poké Memory](https://pokememory.com) (kept apart from the Ko-fi Support section), plus pages for the Roast Conductor iPhone app
+It is a studio site introducing the studio and its projects, a fan projects page for [Poké Memory](https://pokememory.com) (kept apart from the Ko-fi Support section), plus pages for the Roast Conductor iPhone app
 (product, support, privacy policy, terms of use and a sample recipe) under `/roast-conductor`, the Loop Year
 iPhone app (product, support and privacy policy) under `/loop-year`, a short Koinori page with its
 guides under `/koinori`, and the website's own privacy notice at `/privacy`.
@@ -62,10 +62,10 @@ Environment variables (see `.env.example`):
 
 ```
 app/
-  layout.tsx          Root layout, fonts, metadata (title template, Open Graph), cursor glow, and the Cloudflare Web Analytics beacon
+  layout.tsx          Root layout, fonts, metadata (title template, Open Graph), and the Cloudflare Web Analytics beacon
   page.tsx            Single-page content (hero, about, projects, support, contact)
   global-error.tsx    Error page for a page that fails to render; reports the error to Sentry
-  globals.css         Global styles and synthwave theme
+  globals.css         Global styles and product themes
   icon.svg            Monogram favicon (Next.js app icon convention)
   sitemap.ts          /sitemap.xml, every page route and each published guide (tests/sitemap.test.ts keeps it complete)
   api/
@@ -78,19 +78,14 @@ app/
   components/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     AppGuidesList.tsx The "Guides" list on an app's product page (nothing while none is published)
-    CursorGlow.tsx    Cursor-following glow, mounted site-wide in the layout
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
     GuideIndex.tsx    The list of one app's published guides, for its guides index page
-    HorizonGrid.tsx   Animated horizon and light cycles behind the hero
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event
-    Typewriter.tsx    Types out the hero tagline
   lib/
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
-    horizon-cycle.ts  The hero's light cycle: where each one enters, allowing for the grid's drift
     json-ld.ts        Structured data: writes JSON-LD that cannot close its script element
-    reduced-motion.ts Whether the visitor asks for reduced motion (useReducedMotion)
     sentry-privacy.ts Error reports: the EU address check, the scrubber and the SDK options
     sentry-tunnel.ts  Error reports: the /monitoring handler, which drops IP addresses and headers
   koinori/

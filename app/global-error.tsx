@@ -28,8 +28,8 @@ export default function GlobalError({
           padding: "1.5rem",
           textAlign: "center",
           fontFamily: "system-ui, sans-serif",
-          background: "#12001f",
-          color: "#e8e0ff",
+          background: "#141517",
+          color: "#F2EFE9",
         }}
       >
         <title>Something went wrong | Frazzled Productions</title>
@@ -43,7 +43,7 @@ export default function GlobalError({
         <p>
           {/* A full page load, because the app itself has failed. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" style={{ color: "#ff2d78" }}>
+          <a href="/" style={{ color: "#DFAA5E" }}>
             Frazzled Productions home page
           </a>
         </p>

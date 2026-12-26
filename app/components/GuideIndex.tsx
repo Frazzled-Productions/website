@@ -9,7 +9,7 @@ export function GuideIndex({ app, guides }: { app: GuideApp; guides: Guide[] }) 
     <div className="rc-prose">
       <h1
         className="text-4xl md:text-5xl font-bold mb-6"
-        style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+        style={{ fontFamily: "var(--display)", color: "var(--text)" }}
       >
         {name} guides
       </h1>
