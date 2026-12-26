@@ -25,6 +25,7 @@ jobs:
       - run: npm run check:node-version
       - run: npm ci
       - run: npm run lint
+      - run: npm run check:copy -- --verify-asc
       - run: npm run typecheck
       - run: npm run build
 

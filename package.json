@@ -14,7 +14,8 @@
     "check:node-version": "node scripts/check-node-version-drift.mjs",
     "check:structure": "node scripts/check-readme-structure.mjs",
     "check:routes": "node scripts/check-required-routes.mjs",
-    "test": "node --test 'tests/*.test.ts'",
+    "check:copy": "node scripts/check-public-copy.mjs",
+    "test": "node --test 'tests/*.test.ts' 'tests/*.test.mjs' && npm run check:copy",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare deploy"
