@@ -104,6 +104,27 @@ export default function RoastConductorPage() {
         </ol>
       </figure>
 
+      <div className="project-card p-6 mb-10 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2
+            className="text-lg font-bold mb-1"
+            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
+          >
+            Try the Sunday roast timing calculator
+          </h2>
+          <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
+            Choose your joint, weight, sides and serving time to build a backwards timetable and spot oven clashes in your browser.
+          </p>
+        </div>
+        <Link
+          href="/roast-conductor/calculator"
+          className="rc-pill font-bold shrink-0"
+          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
+        >
+          Open timing calculator
+        </Link>
+      </div>
+
       <div className="grid gap-6 sm:grid-cols-2 mb-16">
         {features.map((feature) => (
           <div key={feature.title} className="project-card p-6 rounded-lg">

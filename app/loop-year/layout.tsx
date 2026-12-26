@@ -31,6 +31,9 @@ export default function LoopYearLayout({
           <Link href="/loop-year" className="rc-nav-link">
             Loop Year
           </Link>
+          <Link href="/loop-year/planner" className="rc-nav-link">
+            Palette planner
+          </Link>
           <Link href="/loop-year/support" className="rc-nav-link">
             Loop Year support
           </Link>

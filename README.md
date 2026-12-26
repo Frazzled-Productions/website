@@ -84,9 +84,11 @@ app/
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event
   lib/
+    blanket-planner.ts Pure logic for the temperature blanket palette planner (bands, presets, 30-day strip)
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
     json-ld.ts        Structured data: writes JSON-LD that cannot close its script element
+    roast-calculator.ts Pure logic for the Sunday roast timing calculator (backwards timeline and oven clash checks)
     sentry-privacy.ts Error reports: the EU address check, the scrubber and the SDK options
     sentry-tunnel.ts  Error reports: the /monitoring handler, which drops IP addresses and headers
   koinori/
@@ -98,11 +100,14 @@ app/
         page.tsx      One published Koinori guide (drafts are 404s)
   loop-year/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
-    page.tsx          Loop Year product page (coming to the App Store)
+    page.tsx          Loop Year product page
     guides/
       page.tsx        Loop Year guides index (a 404 until a guide is published)
       [slug]/
         page.tsx      One published Loop Year guide (drafts are 404s)
+    planner/
+      BlanketPlanner.tsx Interactive client component for the temperature blanket palette planner
+      page.tsx        Temperature blanket palette planner page (/loop-year/planner)
     privacy/
       page.tsx        Loop Year privacy policy (linked from App Store Connect and the app)
     support/
@@ -114,6 +119,9 @@ app/
   roast-conductor/
     layout.tsx        Shared header, navigation and footer for the Roast Conductor pages
     page.tsx          Roast Conductor product page
+    calculator/
+      RoastCalculator.tsx Interactive client component for the Sunday roast timing calculator
+      page.tsx        Sunday roast timing calculator page (/roast-conductor/calculator)
     guides/
       page.tsx        Roast Conductor guides index (a 404 until a guide is published)
       [slug]/
