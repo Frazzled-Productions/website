@@ -300,26 +300,25 @@ export function calculateMainRoastMinutes(
   }
 }
 
-function buildClashSuggestion(
-  firstDish: string,
-  firstTempFanC: number,
-  secondDish: string,
-  secondTempFanC: number,
+function buildJointClashSuggestion(
   jointLabel: string,
+  shiftMinutes: number,
+  roastMinutes: number,
+  jointOutLabel: string,
+  restMinutes: number,
+  jointTempFanC: number,
+  highHeatTempFanC: number,
 ): string {
-  const involvesJoint = firstDish === jointLabel || secondDish === jointLabel;
-  const highTemp = Math.max(firstTempFanC, secondTempFanC);
-  const lowTemp = Math.min(firstTempFanC, secondTempFanC);
+  return `Start the ${jointLabel.toLowerCase()} ${shiftMinutes} minutes earlier so it still gets its full ${formatDuration(roastMinutes)} cooking time, then take it out at ${jointOutLabel} to rest under loose foil (${restMinutes} min) while the oven turns up from ${jointTempFanC}°C fan to ${highHeatTempFanC}°C fan for the hotter sides.`;
+}
 
-  if (involvesJoint) {
-    return `Take the ${jointLabel.toLowerCase()} out 20 minutes earlier and let it rest longer under loose foil, then turn the oven up from ${lowTemp}°C fan to ${highTemp}°C fan for the hotter sides.`;
-  }
-  return `Run both sides together at ${highTemp}°C fan once the joint is resting, and check the lower-temperature dish (${lowTemp}°C fan) 5 to 10 minutes early so it does not catch.`;
+function buildSideClashSuggestion(): string {
+  return "Run the roast potatoes alongside the Yorkshires at 200°C fan once the joint is resting: heat the potato tin for 10 minutes, roast for 40 minutes, turn them once in the same door opening as pouring the Yorkshire batter, then keep the oven door shut for the full 25-minute bake so both come out together.";
 }
 
 type DraftStep = Omit<TimelineStep, "timeLabel" | "endTimeLabel" | "previousDay" | "applianceLabel" | "isClash">;
 
-/** Calculates a full backwards Sunday roast timetable and detects single-oven temperature clashes. */
+/** Calculates a full backwards Sunday roast timetable, detects single-oven temperature clashes and resolves them safely without cutting cooking times or opening the oven mid-Yorkshire bake. */
 export function calculateRoastPlan(input: RoastPlanInput): RoastPlan {
   const spec = getJointSpec(input.joint);
   const weightKg = Number(
@@ -334,14 +333,127 @@ export function calculateRoastPlan(input: RoastPlanInput): RoastPlan {
       : spec.defaultDoneness;
   const serveMinute = parseServeTime(input.serveTime);
   const selectedSides = new Set(input.sides);
+  const hasPotatoes = selectedSides.has("roast-potatoes");
+  const hasYorkshires = selectedSides.has("yorkshire-puddings");
 
   const roastMinutes = calculateMainRoastMinutes(spec.id, weightKg, doneness);
-  const restMinutes = spec.restMinutes;
 
-  // Main joint finishes resting at serving time (carving happens in the last 10 minutes of the rest).
-  const jointOutMinute = serveMinute - restMinutes;
+  // Oven sides finish together 2 minutes before serving so the oven door never opens during a Yorkshire bake.
+  const sidesFinishMinute = serveMinute - 2;
+  const potatoWindowMinutes = 50;
+  const yorkshireTinMinutes = 10;
+  const yorkshireBakeMinutes = 25;
+
+  const potatoStartMinute = sidesFinishMinute - potatoWindowMinutes;
+  const yorkshireBakeStartMinute = sidesFinishMinute - yorkshireBakeMinutes;
+  const yorkshireTinStartMinute = yorkshireBakeStartMinute - yorkshireTinMinutes;
+
+  const hasOvenSides = hasPotatoes || hasYorkshires;
+  const earliestSideOvenStart = hasPotatoes
+    ? potatoStartMinute
+    : yorkshireTinStartMinute;
+  const highHeatTempFanC = hasYorkshires ? 200 : 190;
+  const highHeatTempConvC = hasYorkshires ? 220 : 210;
+
+  // Detect single-oven temperature clashes from each dish's ideal unadjusted oven window.
+  const naiveJointOut = serveMinute - spec.restMinutes;
+  const naiveJointIn = naiveJointOut - roastMinutes;
+  const naiveOvenWindows: Array<{
+    stepIds: string[];
+    dishLabel: string;
+    startMinute: number;
+    endMinute: number;
+    tempFanC: number;
+    isJoint: boolean;
+  }> = [
+    {
+      stepIds: ["main-roast"],
+      dishLabel: spec.label,
+      startMinute: naiveJointIn,
+      endMinute: naiveJointOut,
+      tempFanC: spec.ovenTempFanC,
+      isJoint: true,
+    },
+  ];
+
+  if (hasPotatoes) {
+    naiveOvenWindows.push({
+      stepIds: ["potatoes-roast"],
+      dishLabel: "Roast potatoes",
+      startMinute: potatoStartMinute,
+      endMinute: sidesFinishMinute,
+      tempFanC: 190,
+      isJoint: false,
+    });
+  }
+
+  if (hasYorkshires) {
+    naiveOvenWindows.push({
+      stepIds: ["yorkshire-tin", "yorkshire-bake"],
+      dishLabel: "Yorkshire puddings",
+      startMinute: yorkshireTinStartMinute,
+      endMinute: sidesFinishMinute,
+      tempFanC: 200,
+      isJoint: false,
+    });
+  }
+
+  // Resolve main-joint overlap by starting the joint earlier (never cutting cooking time)
+  // so it exits the oven to rest under foil before the hotter sides go in.
+  const jointOutMinute = hasOvenSides
+    ? Math.min(naiveJointOut, earliestSideOvenStart)
+    : naiveJointOut;
+  const restMinutes = serveMinute - jointOutMinute;
+  const jointShiftMinutes = naiveJointOut - jointOutMinute;
   const jointInMinute = jointOutMinute - roastMinutes;
   const jointPrepStart = jointInMinute - 15;
+  const jointOutFmt = formatClockMinute(jointOutMinute);
+
+  const clashes: OvenClash[] = [];
+  const clashingStepIds = new Set<string>();
+
+  for (let i = 0; i < naiveOvenWindows.length; i++) {
+    for (let j = i + 1; j < naiveOvenWindows.length; j++) {
+      const a = naiveOvenWindows[i];
+      const b = naiveOvenWindows[j];
+      if (a.tempFanC === b.tempFanC) continue;
+
+      const overlapStart = Math.max(a.startMinute, b.startMinute);
+      const overlapEnd = Math.min(a.endMinute, b.endMinute);
+      if (overlapStart < overlapEnd) {
+        for (const id of a.stepIds) clashingStepIds.add(id);
+        for (const id of b.stepIds) clashingStepIds.add(id);
+        const startFmt = formatClockMinute(overlapStart);
+        const endFmt = formatClockMinute(overlapEnd);
+        const involvesJoint = a.isJoint || b.isJoint;
+        clashes.push({
+          id: `${a.stepIds[0]}__${b.stepIds[0]}`,
+          firstDish: a.dishLabel,
+          firstTempFanC: a.tempFanC,
+          secondDish: b.dishLabel,
+          secondTempFanC: b.tempFanC,
+          overlapStartMinute: overlapStart,
+          overlapEndMinute: overlapEnd,
+          overlapStartLabel: startFmt.label,
+          overlapEndLabel: endFmt.label,
+          overlapMinutes: overlapEnd - overlapStart,
+          suggestion: involvesJoint
+            ? buildJointClashSuggestion(
+                spec.label,
+                jointShiftMinutes,
+                roastMinutes,
+                jointOutFmt.label,
+                restMinutes,
+                spec.ovenTempFanC,
+                highHeatTempFanC,
+              )
+            : buildSideClashSuggestion(),
+        });
+      }
+    }
+  }
+
+  clashes.sort((a, b) => a.overlapStartMinute - b.overlapStartMinute);
 
   const draftSteps: DraftStep[] = [];
 
@@ -371,7 +483,7 @@ export function calculateRoastPlan(input: RoastPlanInput): RoastPlan {
     tempFanC: spec.ovenTempFanC,
     tempConvC: spec.ovenTempConvC,
     title: `Roast ${spec.label.toLowerCase()}`,
-    detail: `Roast for ${formatDuration(roastMinutes)} at ${spec.ovenTempFanC}°C fan (${spec.ovenTempConvC}°C conventional). Start checking 15 minutes before the end.`,
+    detail: `Roast for the full ${formatDuration(roastMinutes)} at ${spec.ovenTempFanC}°C fan (${spec.ovenTempConvC}°C conventional). Start checking 15 minutes before the end.`,
   });
 
   draftSteps.push({
@@ -385,21 +497,19 @@ export function calculateRoastPlan(input: RoastPlanInput): RoastPlan {
     title: `Rest ${spec.label.toLowerCase()}`,
     detail:
       spec.id === "nut-roast"
-        ? `Take out of the oven and leave to stand in the tin for ${restMinutes} minutes before slicing.`
-        : `Lift onto a warm board and cover loosely with foil for ${restMinutes} minutes. Carve in the last 10 minutes and keep the juices for gravy.`,
+        ? `Take out of the oven and keep covered in the warm tin under foil${restMinutes > 25 ? " and a clean tea towel" : ""} for ${restMinutes} minutes before slicing.`
+        : `Lift onto a warm board and cover loosely with foil${restMinutes > 35 ? " and a clean tea towel" : ""} for ${restMinutes} minutes while the oven handles the hotter sides. Carve in the last 10 minutes and keep the juices for gravy.`,
   });
 
-  if (selectedSides.has("roast-potatoes")) {
-    const potatoOutMinute = serveMinute - 5;
-    const potatoOvenStart = potatoOutMinute - 50; // 5 min hot fat + 45 min roast
-    const potatoParboilStart = potatoOvenStart - 20; // 10 min parboil + 10 min drain/steam dry
+  if (hasPotatoes) {
+    const potatoParboilStart = potatoStartMinute - 20;
 
     draftSteps.push({
       id: "potatoes-parboil",
       dishId: "roast-potatoes",
       dishLabel: "Roast potatoes",
       startMinute: potatoParboilStart,
-      endMinute: potatoOvenStart,
+      endMinute: potatoStartMinute,
       durationMinutes: 20,
       appliance: "hob",
       title: "Parboil and steam dry potatoes",
@@ -411,22 +521,21 @@ export function calculateRoastPlan(input: RoastPlanInput): RoastPlan {
       id: "potatoes-roast",
       dishId: "roast-potatoes",
       dishLabel: "Roast potatoes",
-      startMinute: potatoOvenStart,
-      endMinute: potatoOutMinute,
-      durationMinutes: 50,
+      startMinute: potatoStartMinute,
+      endMinute: sidesFinishMinute,
+      durationMinutes: potatoWindowMinutes,
       appliance: "oven",
-      tempFanC: 190,
-      tempConvC: 210,
+      tempFanC: highHeatTempFanC,
+      tempConvC: highHeatTempConvC,
       title: "Roast potatoes in hot fat",
-      detail:
-        "Heat oil or dripping in a roasting tin for 5 to 10 minutes, tip the potatoes in carefully and roast at 190°C fan, turning halfway, until golden and crisp.",
+      detail: hasYorkshires
+        ? "Turn the oven up to 200°C fan once the joint is resting, heat oil or dripping in the roasting tin for 10 minutes, then roast the potatoes for 40 minutes. Turn them once in the same door opening as pouring the Yorkshire batter, then keep the door shut so both come out together."
+        : "Turn the oven up to 190°C fan once the joint is resting, heat oil or dripping in a roasting tin for 5 to 10 minutes, tip the potatoes in carefully and roast for 40 to 45 minutes, turning halfway, until golden and crisp.",
     });
   }
 
-  if (selectedSides.has("yorkshire-puddings")) {
-    const yorkshireOutMinute = serveMinute - 2;
-    const yorkshireTinIn = yorkshireOutMinute - 35; // 10 min heat tin + 25 min bake
-    const batterStart = yorkshireTinIn - 35;
+  if (hasYorkshires) {
+    const batterStart = yorkshireTinStartMinute - 35;
 
     draftSteps.push({
       id: "yorkshire-batter",
@@ -442,18 +551,34 @@ export function calculateRoastPlan(input: RoastPlanInput): RoastPlan {
     });
 
     draftSteps.push({
-      id: "yorkshire-bake",
+      id: "yorkshire-tin",
       dishId: "yorkshire-puddings",
       dishLabel: "Yorkshire puddings",
-      startMinute: yorkshireTinIn,
-      endMinute: yorkshireOutMinute,
-      durationMinutes: 35,
+      startMinute: yorkshireTinStartMinute,
+      endMinute: yorkshireBakeStartMinute,
+      durationMinutes: yorkshireTinMinutes,
       appliance: "oven",
       tempFanC: 200,
       tempConvC: 220,
-      title: "Heat tin and bake Yorkshires",
+      title: "Heat Yorkshire tin with oil",
       detail:
-        "Heat oil in the tin for 10 minutes at 200°C fan until smoking hot, pour in the batter quickly and bake for 25 minutes without opening the door.",
+        "Put the tin with oil in each hole into the 200°C fan oven for 10 minutes until smoking hot.",
+    });
+
+    draftSteps.push({
+      id: "yorkshire-bake",
+      dishId: "yorkshire-puddings",
+      dishLabel: "Yorkshire puddings",
+      startMinute: yorkshireBakeStartMinute,
+      endMinute: sidesFinishMinute,
+      durationMinutes: yorkshireBakeMinutes,
+      appliance: "oven",
+      tempFanC: 200,
+      tempConvC: 220,
+      title: "Pour batter and bake Yorkshires",
+      detail: hasPotatoes
+        ? "In one quick door opening, turn the roast potatoes, pour the batter into the smoking-hot tin and shut the door. Bake for 25 minutes without opening the oven door; both potatoes and Yorkshires come out together."
+        : "Pour the batter quickly into the smoking-hot tin, shut the door and bake for 25 minutes without opening the oven door.",
     });
   }
 
@@ -537,51 +662,6 @@ export function calculateRoastPlan(input: RoastPlanInput): RoastPlan {
     title: "Serve Sunday roast",
     detail: "Plate everything onto warmed plates while the potatoes, Yorkshires and gravy are piping hot.",
   });
-
-  // Detect oven temperature clashes across active cooking oven steps (excluding preheat).
-  const activeOvenSteps = draftSteps.filter(
-    (step) => step.appliance === "oven" && step.id !== "oven-preheat" && typeof step.tempFanC === "number",
-  );
-  const clashes: OvenClash[] = [];
-  const clashingStepIds = new Set<string>();
-
-  for (let i = 0; i < activeOvenSteps.length; i++) {
-    for (let j = i + 1; j < activeOvenSteps.length; j++) {
-      const a = activeOvenSteps[i];
-      const b = activeOvenSteps[j];
-      if (a.tempFanC === b.tempFanC) continue;
-
-      const overlapStart = Math.max(a.startMinute, b.startMinute);
-      const overlapEnd = Math.min(a.endMinute, b.endMinute);
-      if (overlapStart < overlapEnd) {
-        clashingStepIds.add(a.id);
-        clashingStepIds.add(b.id);
-        const startFmt = formatClockMinute(overlapStart);
-        const endFmt = formatClockMinute(overlapEnd);
-        clashes.push({
-          id: `${a.id}__${b.id}`,
-          firstDish: a.dishLabel,
-          firstTempFanC: a.tempFanC!,
-          secondDish: b.dishLabel,
-          secondTempFanC: b.tempFanC!,
-          overlapStartMinute: overlapStart,
-          overlapEndMinute: overlapEnd,
-          overlapStartLabel: startFmt.label,
-          overlapEndLabel: endFmt.label,
-          overlapMinutes: overlapEnd - overlapStart,
-          suggestion: buildClashSuggestion(
-            a.dishLabel,
-            a.tempFanC!,
-            b.dishLabel,
-            b.tempFanC!,
-            spec.label,
-          ),
-        });
-      }
-    }
-  }
-
-  clashes.sort((a, b) => a.overlapStartMinute - b.overlapStartMinute);
 
   const appliancePriority: Record<Appliance, number> = {
     oven: 0,

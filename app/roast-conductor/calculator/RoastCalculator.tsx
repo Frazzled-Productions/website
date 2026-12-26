@@ -268,11 +268,11 @@ export function RoastCalculator() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="rc-clash-badge">Oven clash</span>
             <h2 className="text-lg font-bold" style={{ color: "var(--text)" }}>
-              Different oven temperatures overlap
+              Single-oven temperature clashes resolved below
             </h2>
           </div>
           <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            With one oven, these dishes ask for different temperatures at the same time:
+            With one oven, these dishes would normally overlap at different temperatures. The backwards timeline below shifts the joint earlier so it keeps its full cooking time, then uses the resting window for the hotter sides without opening the oven door during the Yorkshire bake:
           </p>
           <ul className="space-y-3">
             {plan.clashes.map((clash) => (

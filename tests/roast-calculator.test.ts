@@ -13,6 +13,7 @@ import {
   formatDuration,
   parseServeTime,
   type MainJointId,
+  type SideId,
 } from "../app/lib/roast-calculator.ts";
 import { renderTsxModule } from "./render-tsx.ts";
 
@@ -91,7 +92,7 @@ test("calculateRoastPlan produces a chronological backwards timeline ending at s
 
   assert.equal(plan.serveTimeLabel, "14:00");
   assert.equal(plan.roastMinutes, 110);
-  assert.equal(plan.restMinutes, 25);
+  assert.ok(plan.restMinutes >= 25);
 
   // Steps must be sorted chronologically and finish with the serve step at 14:00.
   for (let i = 1; i < plan.steps.length; i++) {
@@ -108,14 +109,118 @@ test("calculateRoastPlan produces a chronological backwards timeline ending at s
   assert.equal(preheat.startMinute, roast.startMinute - 20);
   assert.equal(preheat.tempFanC, 170);
 
-  // Beef (170°C) + roast potatoes (190°C) + Yorkshires (200°C) overlap and trigger oven clashes.
-  assert.ok(plan.clashes.length >= 2, "expected multiple oven temperature clashes");
+  // Beef (170°C) + roast potatoes (190°C) + Yorkshires (200°C) detect single-oven clashes and resolve them.
+  assert.ok(plan.clashes.length >= 2, "expected single-oven temperature clashes to be reported");
   for (const clash of plan.clashes) {
     assert.ok(clash.overlapMinutes > 0);
     assert.notEqual(clash.firstTempFanC, clash.secondTempFanC);
     assert.ok(clash.suggestion.length > 20);
   }
-  assert.equal(roast.isClash, true);
+});
+
+test("regression: preserves full joint cooking duration, resolves every oven-temperature overlap, and avoids opening the oven mid-Yorkshire bake", () => {
+  const ovenSideCombos: readonly (readonly SideId[])[] = [
+    ["roast-potatoes"],
+    ["yorkshire-puddings"],
+    ["roast-potatoes", "yorkshire-puddings"],
+    ["roast-potatoes", "yorkshire-puddings", "seasonal-veg", "gravy"],
+  ];
+
+  for (const spec of MAIN_JOINTS) {
+    for (const sides of ovenSideCombos) {
+      const plan = calculateRoastPlan({
+        joint: spec.id as MainJointId,
+        weightKg: spec.defaultWeightKg,
+        sides: [...sides],
+        serveTime: "14:00",
+      });
+
+      const expectedRoastMinutes = calculateMainRoastMinutes(
+        spec.id as MainJointId,
+        spec.defaultWeightKg,
+        spec.defaultDoneness,
+      );
+      const mainRoast = plan.steps.find((s) => s.id === "main-roast");
+      assert.ok(mainRoast, `${spec.id} must have a main-roast step`);
+      assert.equal(
+        mainRoast.durationMinutes,
+        expectedRoastMinutes,
+        `${spec.id} must keep full roast duration`,
+      );
+      assert.equal(
+        mainRoast.endMinute - mainRoast.startMinute,
+        expectedRoastMinutes,
+        `${spec.id} scheduled oven span must equal full roast duration`,
+      );
+
+      // No two overlapping scheduled oven steps may request different temperatures.
+      const activeOvenSteps = plan.steps.filter(
+        (s) => s.appliance === "oven" && s.id !== "oven-preheat" && typeof s.tempFanC === "number",
+      );
+      for (let i = 0; i < activeOvenSteps.length; i++) {
+        for (let j = i + 1; j < activeOvenSteps.length; j++) {
+          const a = activeOvenSteps[i];
+          const b = activeOvenSteps[j];
+          const overlapStart = Math.max(a.startMinute, b.startMinute);
+          const overlapEnd = Math.min(a.endMinute, b.endMinute);
+          if (overlapStart < overlapEnd) {
+            assert.equal(
+              a.tempFanC,
+              b.tempFanC,
+              `${spec.id} (${sides.join(",")}): ${a.id} (${a.tempFanC}°C) overlaps ${b.id} (${b.tempFanC}°C) from ${overlapStart} to ${overlapEnd}`,
+            );
+          }
+        }
+      }
+
+      // When chicken and roast potatoes are both selected, chicken must finish before potatoes enter.
+      if (spec.id === "chicken" && sides.includes("roast-potatoes")) {
+        const potatoes = plan.steps.find((s) => s.id === "potatoes-roast");
+        assert.ok(potatoes);
+        assert.ok(
+          mainRoast.endMinute <= potatoes.startMinute,
+          `chicken (${mainRoast.endMinute}) must leave the oven before potatoes start (${potatoes.startMinute})`,
+        );
+      }
+
+      // When Yorkshire puddings are selected, no other oven step may start or end strictly inside
+      // the 25-minute Yorkshire bake window (which would require opening the oven door).
+      if (sides.includes("yorkshire-puddings")) {
+        const yorkshireBake = plan.steps.find((s) => s.id === "yorkshire-bake");
+        assert.ok(yorkshireBake, "expected dedicated yorkshire-bake step");
+        assert.equal(
+          yorkshireBake.durationMinutes,
+          25,
+          "yorkshire-bake must represent the 25-minute closed-door bake",
+        );
+        for (const step of activeOvenSteps) {
+          if (step.id === "yorkshire-bake") continue;
+          assert.ok(
+            !(step.startMinute > yorkshireBake.startMinute && step.startMinute < yorkshireBake.endMinute),
+            `${step.id} starts at ${step.startMinute} during Yorkshire bake (${yorkshireBake.startMinute}-${yorkshireBake.endMinute})`,
+          );
+          assert.ok(
+            !(step.endMinute > yorkshireBake.startMinute && step.endMinute < yorkshireBake.endMinute),
+            `${step.id} ends at ${step.endMinute} during Yorkshire bake (${yorkshireBake.startMinute}-${yorkshireBake.endMinute})`,
+          );
+        }
+      }
+
+      // Clash guidance must never tell the cook to cut cooking time or open the oven mid-Yorkshire bake.
+      for (const clash of plan.clashes) {
+        assert.doesNotMatch(
+          clash.suggestion,
+          /take the .* out \d+ minutes earlier/i,
+          "must not tell the cook to shorten joint cooking time",
+        );
+        assert.doesNotMatch(
+          clash.suggestion,
+          /5 to 10 minutes early/i,
+          "must not recommend opening the oven early during Yorkshire bake",
+        );
+      }
+    }
+  }
 });
 
 test("calculateRoastPlan reports zero clashes when no extra oven sides are chosen", () => {

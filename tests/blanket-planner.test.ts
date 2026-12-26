@@ -158,3 +158,42 @@ test("Loop Year pages link to /loop-year/planner and contain no em dashes", () =
   assert.doesNotMatch(pageSource, /\u2014/);
   assert.doesNotMatch(clientSource, /\u2014/);
 });
+
+function relativeLuminance(hex: string): number {
+  const channels = [1, 3, 5].map((offset) => {
+    const srgb = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(hexA: string, hexB: string): number {
+  const l1 = Math.max(relativeLuminance(hexA), relativeLuminance(hexB));
+  const l2 = Math.min(relativeLuminance(hexA), relativeLuminance(hexB));
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+test("regression: blanket strip keeps native button semantics inside list items and WCAG AA >= 4.5:1 contrast without dimming actionable text", () => {
+  const { html } = renderTsxModule(pagePath);
+  const clientSource = readFileSync(clientPath, "utf8");
+  const css = readFileSync(globalsCssPath, "utf8");
+
+  // Native list + listitem wrapping native <button> (never role="listitem" on a <button>).
+  assert.match(html, /<ol[^>]*aria-label="30 sample blanket rows"/);
+  assert.match(html, /<li[^>]*><button[^>]*type="button"[^>]*class="ly-strip-row"/);
+  assert.doesNotMatch(html, /<button[^>]*role="listitem"/);
+  assert.doesNotMatch(clientSource, /role="listitem"/);
+
+  // Every yarn swatch foreground/background pair must meet WCAG AA >= 4.5:1.
+  for (const swatch of YARN_SPECTRUM) {
+    const ratio = contrastRatio(swatch.hex, swatch.textHex);
+    assert.ok(
+      ratio >= 4.5,
+      `${swatch.name} (${swatch.hex} / ${swatch.textHex}) contrast ${ratio.toFixed(2)} is below 4.5:1`,
+    );
+  }
+
+  // Actionable blanket rows and swatch buttons must not dim text with low opacity.
+  assert.doesNotMatch(css, /\.ly-strip-row\[data-dimmed="true"\]\s*\{[^}]*opacity\s*:\s*0\./);
+  assert.doesNotMatch(clientSource, /opacity\s*:\s*selectedBand/);
+});

@@ -180,8 +180,6 @@ export function BlanketPlanner() {
                 style={{
                   backgroundColor: band.swatch.hex,
                   color: band.swatch.textHex,
-                  opacity:
-                    selectedBand !== null && !isSelected ? 0.45 : 1,
                 }}
               >
                 <span className="hidden sm:inline">{band.index + 1}</span>
@@ -318,37 +316,48 @@ export function BlanketPlanner() {
           </div>
         )}
 
-        <div
-          className="rounded-2xl overflow-hidden border"
+        <ol
+          className="rounded-2xl overflow-hidden border list-none m-0 p-0"
           style={{ borderColor: "var(--line)" }}
-          role="list"
           aria-label="30 sample blanket rows"
         >
           {plan.strip.map((row) => {
-            const dimmed = selectedBand !== null && row.bandIndex !== selectedBand;
+            const isMatched = selectedBand !== null && row.bandIndex === selectedBand;
+            const isUnmatched = selectedBand !== null && row.bandIndex !== selectedBand;
+            const isSelectedDay = selectedDay === row.day;
             return (
-              <button
-                key={row.day}
-                type="button"
-                role="listitem"
-                className="ly-strip-row"
-                data-dimmed={dimmed ? "true" : undefined}
-                onClick={() => {
-                  setSelectedDay((current) => (current === row.day ? null : row.day));
-                  setSelectedBand(row.bandIndex);
-                }}
-                style={{
-                  backgroundColor: row.swatch.hex,
-                  color: row.swatch.textHex,
-                }}
-              >
-                <span className="font-bold">Day {row.day}</span>
-                <span className="font-semibold truncate">{row.swatch.name}</span>
-                <span className="font-bold">{row.tempLabel}</span>
-              </button>
+              <li key={row.day} className="ly-strip-item">
+                <button
+                  type="button"
+                  className="ly-strip-row"
+                  aria-pressed={isSelectedDay}
+                  data-matched={isMatched ? "true" : undefined}
+                  data-unmatched={isUnmatched ? "true" : undefined}
+                  onClick={() => {
+                    setSelectedDay((current) => (current === row.day ? null : row.day));
+                    setSelectedBand(row.bandIndex);
+                  }}
+                  style={
+                    isUnmatched
+                      ? {
+                          backgroundColor: "var(--bg)",
+                          color: "var(--text)",
+                          borderLeft: `10px solid ${row.swatch.hex}`,
+                        }
+                      : {
+                          backgroundColor: row.swatch.hex,
+                          color: row.swatch.textHex,
+                        }
+                  }
+                >
+                  <span className="font-bold">Day {row.day}</span>
+                  <span className="font-semibold truncate">{row.swatch.name}</span>
+                  <span className="font-bold">{row.tempLabel}</span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
         <p className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
           Colour names are plain descriptions rather than any yarn brand&apos;s shade names, so you
