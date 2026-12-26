@@ -45,7 +45,6 @@ export const BANNED_AI_CLICHE_PATTERNS = [
 ];
 
 const CODE_EXTENSIONS = new Set(['.tsx', '.ts', '.jsx', '.js']);
-const PAGE_BASENAMES = new Set(['page.tsx', 'page.ts', 'page.jsx', 'page.js']);
 const PUBLIC_BASENAMES = new Set([
   'page.tsx',
   'page.ts',
@@ -214,14 +213,14 @@ export function loadAppFacts(rootDir) {
   return parsed;
 }
 
-/** Collects all files belonging to a specific app (product page, subpages, guides). */
+/** Collects all files belonging to a specific app (product page, subpages, layouts, guides). */
 function collectAppFiles(rootDir, app) {
   const files = new Set();
   if (existsSync(path.join(rootDir, app.pagePath))) {
     files.add(app.pagePath);
   }
   if (typeof app.pagesDir === 'string' && app.pagesDir.trim()) {
-    for (const rel of walkFiles(rootDir, app.pagesDir, (_rel, name) => PAGE_BASENAMES.has(name))) {
+    for (const rel of walkFiles(rootDir, app.pagesDir, (_rel, name) => PUBLIC_BASENAMES.has(name))) {
       files.add(rel);
     }
   }
@@ -463,9 +462,11 @@ function checkRootFileAgainstFacts(rootDir, relPath, apps, problems) {
 
   // Sentence/clause checks for metadata descriptions and shared prose (e.g. app/layout.tsx and
   // app/page.tsx About copy) where live apps are named outside a single-app card.
+  // Preserve decimal points inside numbers (such as £7.99) by splitting on newlines, !/?, or
+  // periods followed by whitespace, closing punctuation or end-of-line rather than a digit.
   const withoutTags = visible.replace(/<[^>]+>/g, '\n');
   const clauses = withoutTags
-    .split(/[.!?\n]+/)
+    .split(/(?:\r?\n|[!?]+|\.(?!\d)(?=\s|$|["')\]}]))+/)
     .map((part) => normalizeCopyText(part))
     .filter(Boolean);
 

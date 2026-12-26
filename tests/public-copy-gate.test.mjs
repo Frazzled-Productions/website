@@ -314,6 +314,71 @@ test('fails when app/layout.tsx metadata carries stale claims or unlisted prices
   );
 });
 
+test('fails when a product layout file like app/loop-year/layout.tsx carries stale copy or unlisted prices', () => {
+  withFixtureRepo(
+    {
+      'app/loop-year/layout.tsx': `export default function LoopYearLayout({ children }: { children: unknown }) {
+        return (
+          <div>
+            <header><span>Coming soon for £8.99</span></header>
+            <main>{children}</main>
+          </div>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/loop-year\/layout\.tsx: live app "Loop Year" contains forbidden stale copy "coming soon"/);
+      assert.match(res.stderr, /app\/loop-year\/layout\.tsx: app "Loop Year" contains unlisted price "£8\.99" \(allowed livePrices: £7\.99, £19\.99\)/);
+    },
+  );
+});
+
+test('preserves decimal prices in homepage and root layout prose (valid £7.99 passes, unlisted £8.99 fails as £8.99)', () => {
+  withFixtureRepo(
+    {
+      'app/page.tsx': `export default function Home() {
+        return (
+          <main>
+            <p>Loop Year costs £7.99 a year or £19.99 once. Roast Conductor is £4.99.</p>
+          </main>
+        );
+      }\n`,
+      'app/layout.tsx': `export const metadata = {
+        title: "Frazzled Productions",
+        description: "Loop Year costs £7.99 a year. Roast Conductor costs £4.99.",
+      };
+      export default function RootLayout({ children }: { children: unknown }) {
+        return <html><body>{children}</body></html>;
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 0, res.stderr);
+      assert.match(res.stdout, /Public copy gate passed/);
+    },
+  );
+
+  withFixtureRepo(
+    {
+      'app/page.tsx': `export default function Home() {
+        return (
+          <main>
+            <p>Loop Year costs £8.99 a year.</p>
+          </main>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/page\.tsx:.*unlisted price "£8\.99"/);
+      assert.doesNotMatch(res.stderr, /unlisted price "£8"/);
+    },
+  );
+});
+
 // --- Failing-first negative fixtures: app/global-error.tsx coverage ----------------------------
 
 test('fails when app/global-error.tsx leaks an internal decision or banned AI cliche', () => {
