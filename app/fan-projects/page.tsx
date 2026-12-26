@@ -6,7 +6,7 @@ import { CompanyDisclosure } from "../components/CompanyDisclosure";
 export const metadata: Metadata = {
   title: "Fan projects",
   description:
-    "Free, unofficial fan projects from Frazzled Productions, including Poké Memory, a spaced repetition app for Pokémon fans.",
+    "Play Poké Memory, a free, unofficial memory game for Pokémon fans.",
 };
 
 // Fan projects live here, away from the home page's donations section: Fraser's ruling of
@@ -39,8 +39,8 @@ export default function FanProjectsPage() {
           className="text-lg md:text-xl leading-relaxed mb-8"
           style={{ color: "var(--text-muted)" }}
         >
-          Free projects made by fans, for fans. They are unofficial and are not
-          affiliated with or endorsed by the owners of the games they celebrate.
+          These are unofficial projects. We’re not affiliated with the owners of
+          the games, and they haven’t endorsed our work.
         </p>
         <TrackedLink
           href="https://pokememory.com"
@@ -66,8 +66,8 @@ export default function FanProjectsPage() {
             </span>
           </div>
           <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            A spaced repetition app for Pokémon fans. Learn and remember Pokémon
-            details using science-backed memory techniques.
+            A free memory game for Pokémon fans. Test how much you remember about
+            each Pokémon. The ones you find tricky come round more often.
           </p>
         </TrackedLink>
       </section>

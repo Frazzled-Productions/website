@@ -17,7 +17,7 @@ export default function Home() {
           <span>London, UK</span>
         </div>
         <h1>Frazzled<br />Productions</h1>
-        <p>Software for the fun of it.</p>
+        <p>When do the roasties go in? We made an app for that.</p>
       </header>
 
       <hr className="divider mx-6 md:mx-auto md:max-w-3xl" />
@@ -34,10 +34,8 @@ export default function Home() {
           className="text-lg md:text-xl leading-relaxed"
           style={{ color: "var(--text-muted)" }}
         >
-          Frazzled Productions is an independent software studio based in London.
-          We build digital products (apps, tools, and platforms) with a focus on
-          craft and longevity. Currently shipping Roast Conductor on iPhone and
-          iPad. Loop Year is available on iPhone.
+          We’re a small software studio in London. Currently shipping Roast Conductor on iPhone and iPad.
+          Loop Year is available on iPhone too.
         </p>
       </section>
 
@@ -75,9 +73,8 @@ export default function Home() {
             </span>
           </div>
           <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            An iPhone and iPad app that plans a Sunday roast or Christmas dinner
-            backwards from the time you want to eat, with one-oven clash warnings and
-            alarms that ring through silent mode.
+            An iPhone and iPad app that plans a Sunday roast backwards from when you want to eat.
+            It’ll even spot when the beef and the Yorkshires need the oven at different temperatures.
           </p>
         </Link>
         <article data-brand="loop" className="project-card relative p-8 rounded-lg mt-6">
@@ -102,9 +99,8 @@ export default function Home() {
             </span>
           </div>
           <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            An iPhone companion for crochet and knitted temperature blankets that
-            looks up each day&apos;s weather and tells you which colour tonight&apos;s
-            row should be.
+            Knitting or crocheting a temperature blanket? Loop Year checks the local weather
+            and tells you which yarn to use for each row, even if you’re a fortnight behind.
           </p>
           <a
             href="https://apps.apple.com/app/id6821422004"
@@ -142,14 +138,14 @@ export default function Home() {
             </span>
           </div>
           <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            A Japanese course for iPhone that hears your pitch accent: say a word and
-            it draws your pitch over a reference. Not out yet: join the waitlist.
+            A Japanese course for iPhone with pitch accent practice and a rather pompous dragon.
+            Not out yet: join the waitlist.
           </p>
         </a>
 
         {/* Fan projects have their own page, away from the Ko-fi Support section (#119). */}
         <p className="mt-8" style={{ color: "var(--text-muted)" }}>
-          We also make free fan projects. See{" "}
+          We also make free{" "}
           <Link href="/fan-projects" className="underline transition-opacity hover:opacity-80">
             fan projects
           </Link>
@@ -173,9 +169,8 @@ export default function Home() {
               className="text-lg md:text-xl leading-relaxed mb-8"
               style={{ color: "var(--text-muted)" }}
             >
-              Frazzled Productions is independent and self-funded. If something we
-              have made brightened your day, you can chip in to help cover running
-              costs and keep us building. Entirely optional, with no perks or strings.
+              We pay the bills ourselves. If you’ve found one of our apps useful
+              and fancy chipping in, you can do that here.
             </p>
             <SupportButton kofiUrl={kofiUrl} />
           </section>

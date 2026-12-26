@@ -4,7 +4,7 @@ import { AppGuidesList } from "../components/AppGuidesList";
 export const metadata: Metadata = {
   title: "Koinori",
   description:
-    "Koinori is a Japanese course for iPhone that records you, draws your pitch over a reference and marks each mora that went the other way. Not out yet: join the waitlist.",
+    "Learn Japanese on iPhone with Koinori. Hear how pitch changes the meaning of a word and compare your pronunciation with a recording.",
 };
 
 // Facts on this page come from the Koinori 1.0 App Store listing draft (out/listings/koinori.md,
@@ -14,20 +14,20 @@ export const metadata: Metadata = {
 
 const features = [
   {
-    title: "Pitch you can see",
-    body: "Say a word and Koinori draws your pitch over a reference, marking each mora that went the other way, so you see what differs rather than a pass or fail.",
+    title: "Can you hear it?",
+    body: "Listen to two words that sound alike apart from their pitch. Try picking out which one you heard.",
   },
   {
-    title: "Ear first",
-    body: "Minimal pairs, words that differ only in pitch, train your ear to hear the drop before you try to say it.",
+    title: "Have a go yourself",
+    body: "Record yourself saying the word. Koinori draws your pitch over the example so you can see where your voice went up or down.",
   },
   {
-    title: "One course",
-    body: "Kana, beginner lessons, kanji, graded stories with furigana and spaced-repetition reviews, with pitch training inside the same course.",
+    title: "Learning to read",
+    body: "Start with hiragana and katakana. As you learn kanji, you can read short stories with little hints above the characters to help with pronunciation.",
   },
   {
-    title: "Honest progress",
-    body: "Your progress is a pond of koi. Each one turns gold only when you genuinely know what it stands for. Streaks never move a koi. There is only one dragon.",
+    title: "What needs another go?",
+    body: "Words come back for review at intervals. You can see how you’re getting on by watching the koi in your pond.",
   },
 ];
 
@@ -49,22 +49,22 @@ export default function KoinoriPage() {
             borderColor: "var(--accent)",
           }}
         >
-          Coming to the App Store
+          In development
         </span>
       </div>
       <p
         className="text-lg md:text-xl leading-relaxed mb-12"
         style={{ color: "var(--text-muted)" }}
       >
-        A Japanese course for iPhone that takes pitch accent seriously. It records you,
-        draws your pitch over a reference and marks each mora that went the other way,
-        inside one course from kana to graded reading.
+        In Japanese, the difference between rain and a sweet can be where your voice
+        drops. Koinori is an iPhone course that lets you hear the difference and
+        practise saying it yourself. There’s also a rather pompous dragon.
       </p>
 
       <figure className="pitch project-card mb-10 p-6">
-        <figcaption>Listen for the drop</figcaption>
+        <figcaption>Notice where the pitch drops</figcaption>
         <p><span lang="ja"><b>あ</b>め</span> Rain</p>
-        <p><span lang="ja">あ<b>め</b></span> Sweet</p>
+        <p><span lang="ja">あ<b>め</b></span> A sweet</p>
       </figure>
 
       <div className="grid gap-6 sm:grid-cols-2 mb-16">
@@ -84,10 +84,10 @@ export default function KoinoriPage() {
       </div>
 
       <div className="rc-prose">
-        <h2>Not out yet</h2>
+        <h2>When can I try it?</h2>
         <p>
-          Koinori is still being built. Join the waitlist to hear when it’s ready.
-          You confirm by email first and can unsubscribe at any time.
+          We’ll email you when Koinori is ready.
+          You’ll need to confirm your email address first. You can unsubscribe at any time.
         </p>
         <a className="waitlist" href="https://koinori.com/?ref=studio-site">
           Join the waitlist
