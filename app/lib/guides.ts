@@ -8,7 +8,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { Marked, type Tokens } from 'marked';
+import { Marked, type Token, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 
 export const SITE = 'https://frazzledproductions.com';
@@ -102,6 +102,11 @@ function asString(value: unknown): string {
  * punctuation like "https://?", and with at least one dot separating non-empty labels.
  */
 function isHttpsSourceUrl(value: string): boolean {
+  // URL parsing can silently repair malformed input that the article renders verbatim.
+  if (!/^https:\/\/[^\s\x00-\x1f\x7f\\]+$/.test(value)) return false;
+  // A numeric host such as "6" would otherwise expand to a dotted IPv4 address.
+  const authority = value.slice('https://'.length).split(/[/?#]/, 1)[0];
+  if (!authority.slice(authority.lastIndexOf('@') + 1).includes('.')) return false;
   let url: URL;
   try {
     url = new URL(value);
@@ -191,19 +196,26 @@ function urlProblems(source: string): string[] {
 }
 
 function plainText(source: string): string {
-  // Inline code keeps its literal characters (underscores in `file_name` and all), so code spans
-  // are parked behind placeholders while the markdown markers are stripped around them.
-  const codeSpans: string[] = [];
-  const withoutCode = source.replace(/`([^`\n]+)`/g, (_match, span: string) => {
-    codeSpans.push(span);
-    return `\u0000${codeSpans.length - 1}\u0000`;
-  });
-  return withoutCode
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/\u0000(\d+)\u0000/g, (_match, index: string) => codeSpans[Number(index)]);
+  let result = '';
+  let pendingSpace = false;
+  function append(tokens: Token[]) {
+    for (const token of tokens) {
+      if ('tokens' in token && token.tokens) {
+        append(token.tokens);
+        continue;
+      }
+      const code = token.type === 'codespan';
+      const text: string = token.type === 'br' ? ' ' : 'text' in token ? token.text : token.raw;
+      const value = code ? text : text.replace(/\s+/g, ' ').trim();
+      if (value) {
+        if (result && (pendingSpace || (!code && /^\s/.test(text)))) result += ' ';
+        result += value;
+      }
+      pendingSpace = !code && /\s$/.test(text);
+    }
+  }
+  append(markdown.Lexer.lexInline(source));
+  return result;
 }
 
 /** User-perceived character count: graphemes where available, code points otherwise. */
