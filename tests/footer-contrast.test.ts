@@ -30,3 +30,22 @@ test('the company footer is at least 4.5:1 on the page background (#69)', () => 
   assert.ok(colour, 'CompanyDisclosure sets its text colour as a six-digit hex colour');
   assert.ok(contrast(colour, background) >= 4.5, `${colour} on ${background} is ${contrast(colour, background).toFixed(2)}:1`);
 });
+
+test('dark mode disclosure meets 4.5:1 on studio and product backgrounds', () => {
+  const css = read('../app/globals.css');
+  const dark = css.split('@media (prefers-color-scheme: dark) {')[1]?.split('\n}')[0];
+  assert.ok(dark);
+  assert.match(dark, /footer \.disclosure\s*\{\s*color: var\(--text-muted\) !important/);
+  assert.match(read('../app/components/CompanyDisclosure.tsx'), /className="[^"]*\bdisclosure\b/);
+
+  const studio = /:root\s*\{([^}]+)\}/.exec(css)?.[1];
+  assert.ok(studio);
+  for (const theme of [studio, ...Array.from(css.matchAll(/\[data-app="[^"]+"\] \{([^}]+)\}/g), m => m[1])]) {
+    const background = theme === studio
+      ? /--bg: (#[\da-f]{6})/i.exec(dark)?.[1]
+      : /--bg: light-dark\([^,]+, (#[\da-f]{6})\)/i.exec(theme)?.[1];
+    const colour = /--text-muted: light-dark\([^,]+, (#[\da-f]{6})\)/i.exec(theme)?.[1];
+    assert.ok(background && colour);
+    assert.ok(contrast(colour, background) >= 4.5, colour + ' on ' + background);
+  }
+});

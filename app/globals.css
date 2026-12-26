@@ -20,6 +20,7 @@
 [data-app="roast-conductor"] {
   --bg: light-dark(#FFFFFF, #15110E);
   --card: light-dark(#F5F6F8, #221B16);
+  --line: light-dark(transparent, #3A2E25);
   --text: light-dark(#121826, #F4EDE4);
   --text-muted: light-dark(#4B5563, #A39280);
   --accent: light-dark(#C2410C, #FFB547);
@@ -30,6 +31,8 @@
 
 [data-app="loop-year"] {
   --bg: light-dark(#F7F6F2, #14151B);
+  --card: light-dark(#FFFFFF, #1E2029);
+  --line: light-dark(#E3E1DA, #2E3140);
   --text: light-dark(#1B1E2E, #F1F0EC);
   --text-muted: light-dark(#3E4252, #C9CCD6);
   --accent: light-dark(#1F2A5C, #A9C4F0);
@@ -44,6 +47,8 @@
   --text: light-dark(#12262E, #F2EAD8);
   --text-muted: light-dark(#3E5A64, #A9BEC4);
   --accent: light-dark(#166E76, #4FC3C8);
+  --koi: light-dark(#E45729, #F26A40);
+  --koi-text: light-dark(#A33A16, #FF8A5E);
   --body: ui-rounded, "SF Pro Rounded", var(--nunito);
   --display: var(--body);
 }
@@ -53,7 +58,7 @@ body, [data-app] {
   color: var(--text);
   font-family: var(--body);
   min-height: 100vh;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .masthead { padding-block: 2rem 4rem; color: var(--accent); }
@@ -74,6 +79,19 @@ a.project-card:hover { border-color: var(--accent); }
 [data-brand="loop"] { --accent: light-dark(#1F2A5C, #A9C4F0); }
 [data-brand="pond"] { --accent: light-dark(#166E76, #4FC3C8); }
 .fan { --accent: light-dark(#C2162A, #FF9DA6); }
+[data-app="roast-conductor"] .project-card { border-radius: 18px; }
+[data-app="loop-year"] .project-card { border-radius: 20px; }
+[data-app="koinori"] .waitlist {
+  display: inline-block;
+  padding: .75rem 1.25rem;
+  background: var(--koi);
+  color: #12262E;
+  font-weight: 800;
+  border: 2.5px solid var(--line);
+  border-radius: 22px;
+}
+.waitlist:hover { text-decoration: underline; }
+.pitch figcaption { color: var(--koi-text); }
 [data-app="koinori"] .project-card { border-width: 2.5px; border-radius: 22px; }
 .pitch, .pitch p { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .pitch figcaption { flex: 1 0 10rem; font-weight: 800; }
@@ -257,6 +275,7 @@ a.project-card:hover { border-color: var(--accent); }
 /* Guides (content/<app>/guides, rendered by app/lib/guides.ts): tables scroll sideways on
    narrow screens rather than squashing, and formula quotes stand out from the text. */
 .rc-table-wrap {
+  overflow-wrap: normal;
   overflow-x: auto;
   margin-bottom: 1.5rem;
 }
@@ -276,6 +295,7 @@ a.project-card:hover { border-color: var(--accent); }
 }
 
 .rc-prose th {
+  min-width: 7rem;
   color: var(--text);
   font-family: var(--display);
   font-weight: 600;

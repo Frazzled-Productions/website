@@ -35,8 +35,8 @@ function readStructureBlock() {
 
 /**
  * Turns the indented tree into repository-relative paths. Indentation is two spaces per
- * level and a trailing slash marks a directory, so `    Typewriter.tsx` two levels under
- * `app/` and `components/` becomes `app/components/Typewriter.tsx`.
+ * level and a trailing slash marks a directory, so `    CompanyDisclosure.tsx` two levels under
+ * `app/` and `components/` becomes `app/components/CompanyDisclosure.tsx`.
  */
 function parseTree(block) {
   const paths = [];

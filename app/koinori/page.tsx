@@ -86,10 +86,12 @@ export default function KoinoriPage() {
       <div className="rc-prose">
         <h2>Not out yet</h2>
         <p>
-          Koinori is still being built. If you would like to hear when it is ready, join
-          the waitlist on <a href="https://koinori.com/?ref=studio-site">koinori.com</a>.
-          You confirm by email first, and can unsubscribe at any time.
+          Koinori is still being built. Join the waitlist to hear when it’s ready.
+          You confirm by email first and can unsubscribe at any time.
         </p>
+        <a className="waitlist" href="https://koinori.com/?ref=studio-site">
+          Join the waitlist
+        </a>
       </div>
 
       <AppGuidesList app="koinori" />
