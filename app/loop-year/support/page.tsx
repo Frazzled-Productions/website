@@ -89,8 +89,8 @@ export default function LoopYearSupportPage() {
         <strong>Blanket settings</strong>, then tap{" "}
         <strong>Restore purchases</strong>. Use the same Apple Account you bought
         the unlock with. You can pay yearly or buy lifetime access.
-        With a lifetime purchase, members of your Family Sharing group get the
-        unlock too.
+        Family Sharing covers both the yearly subscription and the
+        lifetime unlock.
       </p>
 
       <h3>Can Loop Year remind me to do tonight&apos;s row?</h3>

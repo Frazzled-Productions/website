@@ -63,8 +63,8 @@ export default function LoopYearTermsPage() {
           £19.99 for lifetime access. The App Store shows the price where you are.
         </li>
         <li>
-          With a lifetime purchase, members of your Family Sharing group get the
-          unlock too.
+          Family Sharing covers both the yearly subscription and the
+          lifetime unlock.
         </li>
         <li>
           If you change iPhone, tap <strong>Restore purchases</strong> in{" "}
