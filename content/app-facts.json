@@ -10,6 +10,10 @@
       "appStoreId": "6821368790",
       "appStoreUrl": "https://apps.apple.com/app/id6821368790",
       "status": "live",
+      "livePrices": [
+        "£4.99",
+        "$4.99"
+      ],
       "pricing": {
         "model": "freemium_one_time_unlock",
         "freeTier": "Free up to 4 dishes per menu",
@@ -35,6 +39,10 @@
       "appStoreId": "6821422004",
       "appStoreUrl": "https://apps.apple.com/app/id6821422004",
       "status": "live",
+      "livePrices": [
+        "£7.99",
+        "£19.99"
+      ],
       "pricing": {
         "model": "freemium_subscription_or_lifetime",
         "freeTier": "31 free rows",
@@ -66,6 +74,7 @@
       "appStoreId": "6785866296",
       "waitlistUrl": "https://koinori.com/",
       "status": "waitlist",
+      "livePrices": [],
       "forbiddenStaleStrings": []
     },
     "poke-memory": {
@@ -77,6 +86,7 @@
       "appStoreId": null,
       "status": "live",
       "category": "fan_project",
+      "livePrices": [],
       "pricing": {
         "model": "free",
         "freeTier": "Free fan project",

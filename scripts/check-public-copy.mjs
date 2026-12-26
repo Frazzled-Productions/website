@@ -2,10 +2,11 @@
 //
 // Checks:
 //   1. Every app in content/app-facts.json has its product page; live apps with an App Store ID
-//      must link to that live App Store ID and must not contain "coming soon" or any forbidden
-//      stale string (such as an old price) on any of their pages or guides.
-//   2. No public page, layout, component or guide leaks internal-decision / lore negations or
-//      banned AI marketing cliches.
+//      must link to that live App Store ID, must never carry a wrong/mismatched apps.apple.com
+//      ID, must not contain "coming soon" or any forbidden stale string on any of their pages,
+//      guides, or homepage/layout mentions, and must only list prices present in livePrices.
+//   2. No public page, layout, error boundary (including app/global-error.tsx), shared component
+//      or guide leaks internal-decision / lore negations or banned AI marketing cliches.
 //   3. Optional --verify-asc mode checks live App Store Connect app status against
 //      content/app-facts.json using ~/.appstoreconnect/issuer_id and AuthKey_696V48WHD2.p8,
 //      skipping gracefully when credentials are absent (such as in GitHub CI).
@@ -54,10 +55,31 @@ const PUBLIC_BASENAMES = new Set([
   'layout.ts',
   'layout.jsx',
   'layout.js',
+  'global-error.tsx',
+  'global-error.ts',
+  'global-error.jsx',
+  'global-error.js',
+  'error.tsx',
+  'error.ts',
+  'error.jsx',
+  'error.js',
+  'not-found.tsx',
+  'not-found.ts',
+  'not-found.jsx',
+  'not-found.js',
 ]);
 
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const APP_STORE_URL_REGEX = /https?:\/\/apps\.apple\.com\/[^"'\s<>`)]*/gi;
+const PRICE_REGEX =
+  /(?<![\w$])(?:([£$€¥])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)|\b(GBP|USD|EUR)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?))(?![\d])/gi;
+
+const ROOT_DISALLOWED_STALE_STRINGS = [
+  'coming soon',
+  'coming to the app store',
+];
+
+function stripDiacritics(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
 /**
@@ -81,9 +103,49 @@ export function normalizeCopyText(text) {
     .replace(/&apos;|&#39;|&#x27;|[\u2018\u2019]/g, "'")
     .replace(/&quot;|&#34;|[\u201C\u201D]/g, '"')
     .replace(/&pound;|&#163;/g, '£')
+    .replace(/&euro;|&#8364;/g, '€')
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Normalizes a currency amount string like "£ 7.99/yr" or "GBP 7.99" to a canonical token. */
+export function normalizePriceToken(price) {
+  const cleaned = normalizeCopyText(price);
+  const symbolMatch = cleaned.match(/^([£$€¥])\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/);
+  if (symbolMatch) {
+    return `${symbolMatch[1]}${symbolMatch[2]}`;
+  }
+  const codeMatch = cleaned.match(/^(GBP|USD|EUR)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i);
+  if (codeMatch) {
+    return `${codeMatch[1].toUpperCase()} ${codeMatch[2]}`;
+  }
+  return cleaned;
+}
+
+/** Extracts all normalized currency amounts from normalized public copy text. */
+export function extractPrices(text) {
+  const normalized = normalizeCopyText(text);
+  const found = [];
+  for (const match of normalized.matchAll(PRICE_REGEX)) {
+    if (match[1] && match[2]) {
+      found.push(`${match[1]}${match[2]}`);
+    } else if (match[3] && match[4]) {
+      found.push(`${match[3].toUpperCase()} ${match[4]}`);
+    }
+  }
+  return found;
+}
+
+/** Extracts all apps.apple.com URLs and their parsed numeric app IDs (or null if omitted). */
+export function extractAppStoreLinks(source) {
+  const links = [];
+  for (const match of source.matchAll(APP_STORE_URL_REGEX)) {
+    const url = match[0].replace(/[.,;:!?]+$/, '');
+    const idMatch = url.match(/\bid(\d+)\b/i);
+    links.push({ url, appStoreId: idMatch ? idMatch[1] : null });
+  }
+  return links;
 }
 
 /** Reads a file and returns comment-stripped raw text plus normalized text for phrase matching. */
@@ -145,6 +207,9 @@ export function loadAppFacts(rootDir) {
     if (!Array.isArray(app.forbiddenStaleStrings)) {
       throw new Error(`content/app-facts.json: "${key}" must include a forbiddenStaleStrings array.`);
     }
+    if (!Array.isArray(app.livePrices) || !app.livePrices.every((p) => typeof p === 'string')) {
+      throw new Error(`content/app-facts.json: "${key}" must include a livePrices string array.`);
+    }
   }
   return parsed;
 }
@@ -168,7 +233,7 @@ function collectAppFiles(rootDir, app) {
   return [...files].sort();
 }
 
-/** Collects all public pages, layouts, shared UI components and markdown guides across the repo. */
+/** Collects all public pages, layouts, error boundaries, shared UI components and markdown guides. */
 export function collectPublicFiles(rootDir) {
   const files = new Set();
   for (const rel of walkFiles(rootDir, 'app', (relPath, name) => {
@@ -188,6 +253,254 @@ export function collectPublicFiles(rootDir) {
   return [...files].sort();
 }
 
+function buildStaleTermMap(app, { includeWaitlistWord = false } = {}) {
+  const staleTerms = new Map();
+  staleTerms.set('coming soon', 'coming soon');
+  if (includeWaitlistWord) {
+    staleTerms.set('waitlist', 'waitlist');
+  }
+  for (const term of app.forbiddenStaleStrings) {
+    if (typeof term !== 'string' || !term.trim()) continue;
+    const normalizedTerm = normalizeCopyText(term).toLowerCase();
+    if (!staleTerms.has(normalizedTerm)) {
+      staleTerms.set(normalizedTerm, term);
+    }
+  }
+  return staleTerms;
+}
+
+function checkAllowedPrices(locationLabel, app, normalizedText, problems) {
+  const allowedPrices = new Set(app.livePrices.map((p) => normalizePriceToken(p)));
+  const allowedLabel = allowedPrices.size > 0 ? [...allowedPrices].join(', ') : 'none';
+  const seen = new Set();
+  for (const price of extractPrices(normalizedText)) {
+    if (!allowedPrices.has(price) && !seen.has(price)) {
+      seen.add(price);
+      problems.push(
+        `${locationLabel}: app "${app.name}" contains unlisted price "${price}" (allowed livePrices: ${allowedLabel}).`,
+      );
+    }
+  }
+}
+
+function checkAppStoreLinksForApp(locationLabel, app, visibleSource, problems, { requireLink = false } = {}) {
+  const links = extractAppStoreLinks(visibleSource);
+  const expectedId =
+    app.status === 'live' && typeof app.appStoreId === 'string' && app.appStoreId.trim()
+      ? app.appStoreId.trim()
+      : null;
+
+  if (expectedId) {
+    let foundExpected = false;
+    for (const link of links) {
+      if (link.appStoreId === expectedId) {
+        foundExpected = true;
+      } else {
+        problems.push(
+          `${locationLabel}: live app "${app.name}" links to wrong App Store URL "${link.url}" (expected id${expectedId}).`,
+        );
+      }
+    }
+    if (requireLink && !foundExpected) {
+      problems.push(
+        `${locationLabel}: live app "${app.name}" is missing its App Store link for id${expectedId}.`,
+      );
+    }
+  } else {
+    for (const link of links) {
+      problems.push(
+        `${locationLabel}: ${app.status} app "${app.name}" must not link to App Store URL "${link.url}".`,
+      );
+    }
+  }
+}
+
+/** Identifies which apps from `apps` are referenced in a JSX block or text snippet. */
+function findMentionedApps(snippet, apps) {
+  const plain = stripDiacritics(normalizeCopyText(snippet)).toLowerCase();
+  const mentioned = [];
+  for (const [slug, app] of Object.entries(apps)) {
+    const plainName = stripDiacritics(app.name).toLowerCase();
+    const route = app.pagesDir ? `/${path.posix.basename(app.pagesDir)}` : `/${slug}`;
+    const hasName = plain.includes(plainName);
+    const hasRoute =
+      snippet.includes(`"${route}"`) ||
+      snippet.includes(`'${route}'`) ||
+      snippet.includes(`"${route}/`) ||
+      snippet.includes(`'${route}/`);
+    const hasWaitlistUrl =
+      typeof app.waitlistUrl === 'string' && app.waitlistUrl && snippet.includes(app.waitlistUrl);
+    const hasWebsiteUrl =
+      typeof app.websiteUrl === 'string' && app.websiteUrl && snippet.includes(app.websiteUrl);
+    if (hasName || hasRoute || hasWaitlistUrl || hasWebsiteUrl) {
+      mentioned.push([slug, app]);
+    }
+  }
+  return mentioned;
+}
+
+/**
+ * Extracts balanced JSX elements (`article`, `Link`, `a`, `section`, `div`) from `source`
+ * that reference exactly one app, returning the outermost single-app block(s) per app.
+ */
+function extractSingleAppBlocks(source, apps) {
+  const openTagRegex = /<(article|Link|a|section|div)\b[^>]*>/g;
+  const candidates = [];
+
+  for (const match of source.matchAll(openTagRegex)) {
+    const fullOpenTag = match[0];
+    if (fullOpenTag.endsWith('/>')) continue;
+    const tagName = match[1];
+    const start = match.index;
+    const tagScan = new RegExp(`<(/)?${tagName}\\b[^>]*>`, 'g');
+    tagScan.lastIndex = start + fullOpenTag.length;
+
+    let depth = 1;
+    let end = -1;
+    let token;
+    while ((token = tagScan.exec(source)) !== null) {
+      if (token[1] === '/') {
+        depth--;
+        if (depth === 0) {
+          end = token.index + token[0].length;
+          break;
+        }
+      } else if (!token[0].endsWith('/>')) {
+        depth++;
+      }
+    }
+
+    if (end === -1) continue;
+    const text = source.slice(start, end);
+    const mentioned = findMentionedApps(text, apps);
+    if (mentioned.length === 1) {
+      const [slug, app] = mentioned[0];
+      candidates.push({ slug, app, start, end, text });
+    }
+  }
+
+  return candidates.filter(
+    (block) =>
+      !candidates.some(
+        (other) =>
+          other !== block &&
+          other.slug === block.slug &&
+          other.start <= block.start &&
+          other.end >= block.end,
+      ),
+  );
+}
+
+/**
+ * Verifies root studio files (`app/page.tsx` and `app/layout.tsx`) against live app facts:
+ *   - No root-level "coming soon" / "coming to the app store" claims
+ *   - Any apps.apple.com URL must belong to a live app
+ *   - Any currency price must belong to an app's allowed livePrices
+ *   - Per-app cards/blocks on app/page.tsx must obey that app's live facts, App Store ID and prices
+ *   - Clauses/sentences mentioning live apps (and no waitlist apps) must not carry stale claims
+ */
+function checkRootFileAgainstFacts(rootDir, relPath, apps, problems) {
+  const absPath = path.join(rootDir, relPath);
+  if (!existsSync(absPath)) return;
+
+  const { visible, normalized } = readPublicFile(absPath);
+  const lowerAll = normalized.toLowerCase();
+
+  for (const term of ROOT_DISALLOWED_STALE_STRINGS) {
+    if (lowerAll.includes(term)) {
+      problems.push(`${relPath}: contains forbidden stale copy "${term}".`);
+    }
+  }
+
+  const liveAppStoreIds = new Set(
+    Object.values(apps)
+      .filter((app) => app.status === 'live' && typeof app.appStoreId === 'string' && app.appStoreId.trim())
+      .map((app) => app.appStoreId.trim()),
+  );
+
+  for (const link of extractAppStoreLinks(visible)) {
+    if (!link.appStoreId || !liveAppStoreIds.has(link.appStoreId)) {
+      problems.push(
+        `${relPath}: links to non-live or unknown App Store URL "${link.url}".`,
+      );
+    }
+  }
+
+  const allAllowedPrices = new Set(
+    Object.values(apps).flatMap((app) => app.livePrices.map((p) => normalizePriceToken(p))),
+  );
+  const seenRootPrices = new Set();
+  for (const price of extractPrices(normalized)) {
+    if (!allAllowedPrices.has(price) && !seenRootPrices.has(price)) {
+      seenRootPrices.add(price);
+      problems.push(
+        `${relPath}: contains unlisted price "${price}".`,
+      );
+    }
+  }
+
+  // Per-app JSX card/block checks (primarily for app/page.tsx project cards).
+  const blocks = extractSingleAppBlocks(visible, apps);
+  for (const block of blocks) {
+    const label = `${relPath} (${block.app.name} card)`;
+    const blockNormalized = normalizeCopyText(block.text);
+    const blockLower = blockNormalized.toLowerCase();
+
+    checkAppStoreLinksForApp(label, block.app, block.text, problems, { requireLink: false });
+    checkAllowedPrices(label, block.app, blockNormalized, problems);
+
+    if (block.app.status === 'live') {
+      const staleTerms = buildStaleTermMap(block.app, { includeWaitlistWord: true });
+      for (const [needle, originalLabel] of staleTerms.entries()) {
+        if (blockLower.includes(needle)) {
+          problems.push(
+            `${label}: live app "${block.app.name}" contains forbidden stale copy "${originalLabel}".`,
+          );
+        }
+      }
+    }
+  }
+
+  // Sentence/clause checks for metadata descriptions and shared prose (e.g. app/layout.tsx and
+  // app/page.tsx About copy) where live apps are named outside a single-app card.
+  const withoutTags = visible.replace(/<[^>]+>/g, '\n');
+  const clauses = withoutTags
+    .split(/[.!?\n]+/)
+    .map((part) => normalizeCopyText(part))
+    .filter(Boolean);
+
+  for (const clause of clauses) {
+    const mentioned = findMentionedApps(clause, apps);
+    if (mentioned.length === 0) continue;
+    const hasWaitlistApp = mentioned.some(([, app]) => app.status !== 'live');
+    if (hasWaitlistApp) continue;
+
+    const clauseLower = clause.toLowerCase();
+    for (const [, app] of mentioned) {
+      const staleTerms = buildStaleTermMap(app, { includeWaitlistWord: true });
+      for (const [needle, originalLabel] of staleTerms.entries()) {
+        if (clauseLower.includes(needle)) {
+          problems.push(
+            `${relPath}: live app "${app.name}" mention contains forbidden stale copy "${originalLabel}".`,
+          );
+        }
+      }
+    }
+
+    const allowedForClause = new Set(
+      mentioned.flatMap(([, app]) => app.livePrices.map((p) => normalizePriceToken(p))),
+    );
+    const appNames = mentioned.map(([, app]) => app.name).join(', ');
+    for (const price of extractPrices(clause)) {
+      if (!allowedForClause.has(price)) {
+        problems.push(
+          `${relPath}: mention of "${appNames}" contains unlisted price "${price}".`,
+        );
+      }
+    }
+  }
+}
+
 /**
  * Runs all static public copy and app-fact checks against `rootDir`.
  * Returns `{ ok, problems, checkedApps, checkedPublicFiles }`.
@@ -205,32 +518,18 @@ export function checkPublicCopy(rootDir) {
       continue;
     }
 
-    const mainPage = readPublicFile(mainPageAbs);
-    if (app.status === 'live') {
-      if (typeof app.appStoreId === 'string' && app.appStoreId.trim()) {
-        const linkRegex = new RegExp(
-          `https://apps\\.apple\\.com/[^"'\\s<>]*id${escapeRegex(app.appStoreId)}\\b`,
-          'i',
-        );
-        if (!linkRegex.test(mainPage.visible)) {
-          problems.push(
-            `${app.pagePath}: live app "${app.name}" is missing its App Store link for id${app.appStoreId}.`,
-          );
-        }
-      }
+    const appFiles = collectAppFiles(rootDir, app);
+    for (const relPath of appFiles) {
+      const { visible, normalized } = readPublicFile(path.join(rootDir, relPath));
+      const isMainPage = relPath === app.pagePath;
 
-      const staleTerms = new Map();
-      staleTerms.set('coming soon', 'coming soon');
-      for (const term of app.forbiddenStaleStrings) {
-        if (typeof term !== 'string' || !term.trim()) continue;
-        const normalizedTerm = normalizeCopyText(term).toLowerCase();
-        if (!staleTerms.has(normalizedTerm)) {
-          staleTerms.set(normalizedTerm, term);
-        }
-      }
+      checkAppStoreLinksForApp(relPath, app, visible, problems, {
+        requireLink: isMainPage && app.status === 'live',
+      });
+      checkAllowedPrices(relPath, app, normalized, problems);
 
-      for (const relPath of collectAppFiles(rootDir, app)) {
-        const { normalized } = readPublicFile(path.join(rootDir, relPath));
+      if (app.status === 'live') {
+        const staleTerms = buildStaleTermMap(app);
         const lower = normalized.toLowerCase();
         for (const [needle, originalLabel] of staleTerms.entries()) {
           if (lower.includes(needle)) {
@@ -241,6 +540,10 @@ export function checkPublicCopy(rootDir) {
         }
       }
     }
+  }
+
+  for (const rootRelPath of ['app/page.tsx', 'app/layout.tsx']) {
+    checkRootFileAgainstFacts(rootDir, rootRelPath, facts.apps, problems);
   }
 
   const publicFiles = collectPublicFiles(rootDir);
@@ -258,9 +561,11 @@ export function checkPublicCopy(rootDir) {
     }
   }
 
+  const uniqueProblems = [...new Set(problems)];
+
   return {
-    ok: problems.length === 0,
-    problems,
+    ok: uniqueProblems.length === 0,
+    problems: uniqueProblems,
     checkedApps,
     checkedPublicFiles: publicFiles.length,
   };
