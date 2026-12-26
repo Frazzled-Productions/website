@@ -8,7 +8,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { Marked, type Tokens } from 'marked';
+import { Marked, type Token, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 
 export const SITE = 'https://frazzledproductions.com';
@@ -97,6 +97,29 @@ function asString(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/**
+ * A source URL must parse as a URL, use https, and have a real hostname: not empty, not bare
+ * punctuation like "https://?", and with at least one dot separating non-empty labels.
+ */
+function isHttpsSourceUrl(value: string): boolean {
+  // URL parsing can silently repair malformed input that the article renders verbatim.
+  if (!/^https:\/\/[^\s\x00-\x1f\x7f\\]+$/.test(value)) return false;
+  // A numeric host such as "6" would otherwise expand to a dotted IPv4 address.
+  const authority = value.slice('https://'.length).split(/[/?#]/, 1)[0];
+  if (!authority.slice(authority.lastIndexOf('@') + 1).includes('.')) return false;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:') return false;
+  const host = url.hostname;
+  if (!host || !host.includes('.')) return false;
+  const labels = host.split('.');
+  return labels.every((label) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label));
+}
+
 function isSafeUrl(href: string, allowMailto: boolean): boolean {
   if (/[\u0000-\u001f\u007f]/.test(href)) return false;
   if (href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\')) return true;
@@ -106,9 +129,11 @@ function isSafeUrl(href: string, allowMailto: boolean): boolean {
 
 /** Splits `---` front matter from the body. */
 export function splitFrontMatter(text: string): { data: unknown; body: string } | null {
-  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  // The closing fence must be followed by a line break or the end of the file, so a malformed
+  // fence like "---oops" does not close the front matter and leak its remainder into the body.
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)([\s\S]*)$/);
   if (!match) return null;
-  return { data: parseYaml(match[1]), body: match[2] };
+  return { data: parseYaml(match[1]), body: match[3] };
 }
 
 function escapeHtml(text: string): string {
@@ -171,11 +196,35 @@ function urlProblems(source: string): string[] {
 }
 
 function plainText(source: string): string {
-  return source
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  let result = '';
+  let pendingSpace = false;
+  function append(tokens: Token[]) {
+    for (const token of tokens) {
+      if ('tokens' in token && token.tokens) {
+        append(token.tokens);
+        continue;
+      }
+      const code = token.type === 'codespan';
+      const text: string = token.type === 'br' ? ' ' : 'text' in token ? token.text : token.raw;
+      const value = code ? text : text.replace(/\s+/g, ' ').trim();
+      if (value) {
+        if (result && (pendingSpace || (!code && /^\s/.test(text)))) result += ' ';
+        result += value;
+      }
+      pendingSpace = !code && /\s$/.test(text);
+    }
+  }
+  append(markdown.Lexer.lexInline(source));
+  return result;
+}
+
+/** User-perceived character count: graphemes where available, code points otherwise. */
+function characterCount(text: string): number {
+  if (typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(text)).length;
+  }
+  return Array.from(text).length;
 }
 
 /**
@@ -250,7 +299,8 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
   }
 
   const description = asString(data.description);
-  if (description.length > MAX_DESCRIPTION) problems.push(`description is ${description.length} characters; keep it to ${MAX_DESCRIPTION}`);
+  const descriptionLength = characterCount(description);
+  if (descriptionLength > MAX_DESCRIPTION) problems.push(`description is ${descriptionLength} characters; keep it to ${MAX_DESCRIPTION}`);
 
   const sources: GuideSource[] = [];
   if (!Array.isArray(data.sources)) {
@@ -261,7 +311,7 @@ export function parseGuide(text: string, app: GuideApp, fileSlug: string, file =
       const source = (entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {}) as Record<string, unknown>;
       const checked = asString(source.checked);
       if (!isString(source.title)) problems.push(`source ${index + 1} needs a title`);
-      if (!isString(source.url) || !/^https:\/\/\S+$/.test(source.url)) problems.push(`source ${index + 1} needs an https url`);
+      if (!isString(source.url) || !isHttpsSourceUrl(source.url)) problems.push(`source ${index + 1} needs an https url`);
       if (!isRealDate(checked)) problems.push(`source ${index + 1} needs a checked date (YYYY-MM-DD)`);
       sources.push({ title: asString(source.title), url: asString(source.url), checked });
     });
