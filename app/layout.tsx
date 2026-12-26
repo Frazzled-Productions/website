@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s | Frazzled Productions",
   },
   description:
-    "Software for the fun of it. Frazzled Productions is an independent software studio in London that makes apps, including Roast Conductor for iPhone and iPad.",
+    "Software for the fun of it. Frazzled Productions is an independent software studio in London that makes apps, including Roast Conductor for iPhone and iPad and Loop Year for iPhone.",
   openGraph: {
     siteName: "Frazzled Productions",
     locale: "en_GB",

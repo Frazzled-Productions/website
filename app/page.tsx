@@ -37,7 +37,7 @@ export default function Home() {
           Frazzled Productions is an independent software studio based in London.
           We build digital products (apps, tools, and platforms) with a focus on
           craft and longevity. Currently shipping Roast Conductor on iPhone and
-          iPad.
+          iPad. Loop Year is available on iPhone.
         </p>
       </section>
 
@@ -80,17 +80,15 @@ export default function Home() {
             alarms that ring through silent mode.
           </p>
         </Link>
-        <Link
-          data-brand="loop"
-          href="/loop-year"
-          className="project-card block p-8 rounded-lg mt-6"
-        >
+        <article data-brand="loop" className="project-card relative p-8 rounded-lg mt-6">
           <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <h3
               className="text-2xl font-bold"
               style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
-              Loop Year
+              <Link href="/loop-year" className="after:absolute after:inset-0 hover:underline">
+                Loop Year
+              </Link>
             </h3>
             <span
               className="text-xs tracking-widest px-3 py-1 rounded-full border"
@@ -100,7 +98,7 @@ export default function Home() {
                 borderColor: "var(--accent)",
               }}
             >
-              Coming soon
+              Live
             </span>
           </div>
           <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
@@ -108,7 +106,13 @@ export default function Home() {
             looks up each day&apos;s weather and tells you which colour tonight&apos;s
             row should be.
           </p>
-        </Link>
+          <a
+            href="https://apps.apple.com/app/id6821422004"
+            className="relative inline-block mt-4 font-semibold text-[var(--accent)] underline underline-offset-4"
+          >
+            Download on the App Store
+          </a>
+        </article>
 
         {/* Koinori is not out yet: the card goes to the waitlist on koinori.com (#113). A plain
             link, not TrackedLink: the privacy notice counts clicks on two links only. */}

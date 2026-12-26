@@ -73,8 +73,8 @@ body, [data-app] {
 .studio h2 { font-weight: 700; }
 .divider { border-color: var(--line); }
 .project-card { background: var(--card); border: 1px solid var(--line); }
-a.project-card { border-inline-start: 4px solid var(--accent); }
-a.project-card:hover { border-color: var(--accent); }
+a.project-card, article[data-brand].project-card { border-inline-start: 4px solid var(--accent); }
+a.project-card:hover, article[data-brand].project-card:hover { border-color: var(--accent); }
 [data-brand="roast"] { --accent: light-dark(#C2410C, #FFB547); }
 [data-brand="loop"] { --accent: light-dark(#1F2A5C, #A9C4F0); }
 [data-brand="pond"] { --accent: light-dark(#166E76, #4FC3C8); }

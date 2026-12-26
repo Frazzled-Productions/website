@@ -5,13 +5,11 @@ import { AppGuidesList } from "../components/AppGuidesList";
 export const metadata: Metadata = {
   title: "Loop Year",
   description:
-    "Loop Year is an iPhone companion for crochet and knitted temperature blankets: it looks up each day's weather where you live and tells you which colour tonight's row should be.",
+    "Download Loop Year on the App Store for iPhone. Use local weather to choose each day’s yarn colour for a crochet or knitted temperature blanket.",
 };
 
 // Facts on this page come from loop-year AGENTS.md ("What this is" and "Current
-// decisions"). No yarn brands or competitor names (a Loop Year rule). The app is not
-// on the App Store yet, so the badge is plain text with no store link; swap it for the
-// App Store link (as on the Roast Conductor page) once the app is live.
+// decisions"). No yarn brands or competitor names (a Loop Year rule).
 
 const features = [
   {
@@ -56,16 +54,9 @@ export default function LoopYearPage() {
         >
           Loop Year
         </h1>
-        <span
-          className="text-xs tracking-widest px-3 py-1 rounded-full border"
-          style={{
-            fontFamily: "var(--body)",
-            color: "var(--accent)",
-            borderColor: "var(--accent)",
-          }}
-        >
-          Coming to the App Store
-        </span>
+        <a href="https://apps.apple.com/app/id6821422004" className="store-link font-bold">
+          Download on the App Store
+        </a>
       </div>
       <p
         className="text-lg md:text-xl leading-relaxed mb-12"
