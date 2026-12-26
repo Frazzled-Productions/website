@@ -87,20 +87,21 @@ export default function LoopYearPage() {
 
       <div className="rc-prose">
         <h2>What’s included</h2>
-        <p>Free:</p>
+        <p>Your first 31 rows are free.</p>
         <ul>
           {free.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <p>A single £2.99 purchase adds:</p>
+        <p>To keep going, pay £7.99 a year or £19.99 once for lifetime access.
+          The full unlock also includes:</p>
         <ul>
           {unlock.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
         <p>
-          There’s no subscription. You don’t need an account and you won’t see adverts. Your blankets stay on your
+          You don’t need an account and you won’t see adverts. Your blankets stay on your
           iPhone.
         </p>
         <p>

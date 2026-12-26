@@ -69,4 +69,4 @@ A border or fringe adds yarn and size. Work a little of the border on your swatc
 
 ## Let the app do the sums
 
-[Loop Year](/loop-year), the iPhone app we make, has a yarn and length planner that does these sums from your swatch (or from a weighed first row), using last year's weather for your town to split the yarn by colour. It shows how many balls of each colour to buy and warns you before the blanket grows far too long. The planner is part of a one-time unlock; one blanket for this year or later, with tonight's row and the blanket preview, is free.
+[Loop Year](/loop-year), the iPhone app we make, has a yarn and length planner that does these sums from your swatch (or from a weighed first row), using last year's weather for your town to split the yarn by colour. It shows how many balls of each colour to buy and warns you before the blanket grows far too long. Your first 31 rows are free. The planner is part of the full unlock.

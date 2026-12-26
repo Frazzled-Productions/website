@@ -88,9 +88,9 @@ export default function LoopYearSupportPage() {
         On <strong>Tonight</strong>, tap the gear to open{" "}
         <strong>Blanket settings</strong>, then tap{" "}
         <strong>Restore purchases</strong>. Use the same Apple Account you bought
-        the unlock with. The unlock is a single purchase, not a subscription.
-        Family Sharing is supported, so members of your family group get the
-        unlock too.
+        the unlock with. You can pay yearly or buy lifetime access.
+        Family Sharing covers both the yearly subscription and the
+        lifetime unlock.
       </p>
 
       <h3>Can Loop Year remind me to do tonight&apos;s row?</h3>
@@ -119,7 +119,7 @@ export default function LoopYearSupportPage() {
         Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Loop Year is
         made by Frazzled Productions Ltd, an independent software studio in London.
         The <Link href="/loop-year/terms">terms of use</Link> cover the licence
-        and the one-time unlock.
+        and the payment options.
       </p>
     </article>
   );

@@ -166,7 +166,7 @@ export default function LoopYearPrivacyPage() {
 
       <h2>Your purchase (RevenueCat)</h2>
       <p>
-        Loop Year offers a one-time unlock bought through the App Store. Apple
+        Loop Year offers a yearly subscription and a lifetime purchase through the App Store. Apple
         handles the payment; we never see your name, Apple Account or card
         details.
       </p>

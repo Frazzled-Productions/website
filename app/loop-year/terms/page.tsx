@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Loop Year terms of use",
   description:
-    "The terms for the Loop Year iPhone app: Apple's standard licence, the one-time unlock, refunds through Apple, and where the weather data comes from.",
+    "The terms for the Loop Year iPhone app: Apple's standard licence, the payment options, refunds through Apple, and where the weather data comes from.",
 };
 
 // Loop Year has no custom licence agreement: the App Store's standard one applies (Apple
@@ -29,8 +29,7 @@ export default function LoopYearTermsPage() {
 
       <p className="text-lg">
         <strong>In short:</strong> Loop Year is licensed to you under Apple&apos;s
-        standard licence agreement for App Store apps. The unlock is a single
-        purchase, not a subscription, and Apple handles payment and refunds. This
+        standard licence agreement for App Store apps. Apple handles payments and refunds. This
         page explains those points in plain English; it does not replace
         Apple&apos;s agreement.
       </p>
@@ -54,20 +53,18 @@ export default function LoopYearTermsPage() {
         agreement.
       </p>
 
-      <h2>The one-time unlock</h2>
+      <h2>What Loop Year costs</h2>
       <ul>
         <li>
-          Loop Year is free to download, and one blanket for the current year,
-          with the full daily tracker, is free.
+          Loop Year is free to download. Your first 31 rows are free.
         </li>
         <li>
-          A single in-app purchase (£2.99 in the UK; the App Store shows the
-          price where you are) unlocks the rest. It is not a subscription and
-          does not renew.
+          In the UK, full access costs £7.99 a year or a one-off payment of
+          £19.99 for lifetime access. The App Store shows the price where you are.
         </li>
         <li>
-          Family Sharing is supported, so members of your family group get the
-          unlock too.
+          Family Sharing covers both the yearly subscription and the
+          lifetime unlock.
         </li>
         <li>
           If you change iPhone, tap <strong>Restore purchases</strong> in{" "}

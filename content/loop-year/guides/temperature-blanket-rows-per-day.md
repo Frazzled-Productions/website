@@ -67,4 +67,4 @@ For the full sums, including yarn, see [how much yarn for a temperature blanket]
 
 ## Planning it in the app
 
-[Loop Year](/loop-year), the iPhone app we make, gives you each day's colour every evening and fills in any days you miss. Its yarn and length planner, part of the one-time unlock, works from your swatch, handles more than one row a day, and warns you before the blanket grows far too long, with suggestions such as crocheting tighter or a row every other day. One blanket for this year is free.
+[Loop Year](/loop-year), the iPhone app we make, gives you each day's colour every evening and fills in any days you miss. Its yarn and length planner, part of the full unlock, works from your swatch, handles more than one row a day, and warns you before the blanket grows far too long, with suggestions such as crocheting tighter or a row every other day. Your first 31 rows are free.

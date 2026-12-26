@@ -64,4 +64,4 @@ Starting a 2027 blanket in mid-January is the same job: every day since 1 Januar
 
 ## Letting an app do it
 
-[Loop Year](/loop-year), the iPhone app we make, fills in every day you have missed with its temperature and colour, in order, so you can work straight through to tonight's row. It shows the blanket so far, and when a day has no weather record it says so plainly and lets you choose the colour by hand. One blanket for this year is free.
+[Loop Year](/loop-year), the iPhone app we make, fills in every day you have missed with its temperature and colour, in order, so you can work straight through to tonight's row. It shows the blanket so far, and when a day has no weather record it says so plainly and lets you choose the colour by hand. Your first 31 rows are free.
