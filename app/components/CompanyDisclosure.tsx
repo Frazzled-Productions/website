@@ -16,10 +16,8 @@ export const COMPANY_NUMBER = "17258540";
 export function CompanyDisclosure({ children }: { children?: ReactNode }) {
   return (
     <p
-      className="text-xs leading-relaxed"
-      // 6.5:1 on --bg (#12001f), above WCAG AA's 4.5:1 for small text; the old 50% purple was
-      // about 1.7:1 (#69). tests/footer-contrast.test.ts checks it.
-      style={{ color: "#9d7cff" }}
+      className="disclosure text-xs leading-relaxed"
+      style={{ color: "#575B66" }}
     >
       Frazzled Productions Ltd, registered in England and Wales, company number{" "}
       {COMPANY_NUMBER}. Registered office: 71-75 Shelton Street, Covent Garden,

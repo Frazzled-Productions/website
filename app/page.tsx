@@ -1,5 +1,3 @@
-import { Typewriter } from "./components/Typewriter";
-import { HorizonGrid } from "./components/HorizonGrid";
 import { SupportButton } from "./components/SupportButton";
 import { CompanyDisclosure } from "./components/CompanyDisclosure";
 import Link from "next/link";
@@ -12,33 +10,23 @@ export default function Home() {
   const kofiUrl = process.env.KOFI_URL;
 
   return (
-    <main style={{ fontFamily: "var(--font-inter)" }}>
-
-      {/* Hero */}
-      <section className="relative flex flex-col items-center justify-center min-h-screen px-6 text-center overflow-hidden">
-        <h1
-          className="neon-flicker text-4xl tracking-wide sm:text-5xl sm:tracking-widest md:text-7xl lg:text-8xl font-black uppercase mb-6 leading-tight relative z-10"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--text)" }}
-        >
-          Frazzled
-          <br />
-          Productions
-        </h1>
-        <div className="relative z-10">
-          <Typewriter text="Software for the fun of it." />
+    <main className="studio">
+      <header className="masthead max-w-3xl mx-auto px-6">
+        <div className="flex justify-between items-center text-xs uppercase tracking-widest">
+          <span>Independent software studio</span>
+          <span>London, UK</span>
         </div>
-        <div className="horizon-grid-container">
-          <HorizonGrid />
-        </div>
-      </section>
+        <h1>Frazzled<br />Productions</h1>
+        <p>Software for the fun of it.</p>
+      </header>
 
       <hr className="divider mx-6 md:mx-auto md:max-w-3xl" />
 
       {/* About */}
-      <section className="max-w-3xl mx-auto px-6 py-24">
+      <section className="max-w-3xl mx-auto px-6 py-12">
         <h2
           className="text-xs tracking-widest uppercase mb-8"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+          style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           About
         </h2>
@@ -56,30 +44,31 @@ export default function Home() {
       <hr className="divider mx-6 md:mx-auto md:max-w-3xl" />
 
       {/* Projects */}
-      <section className="max-w-3xl mx-auto px-6 py-24">
+      <section className="max-w-3xl mx-auto px-6 py-12">
         <h2
           className="text-xs tracking-widest uppercase mb-8"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+          style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           Projects
         </h2>
         <Link
+          data-brand="roast"
           href="/roast-conductor"
           className="project-card block p-8 rounded-lg"
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <h3
               className="text-2xl font-bold"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
               Roast Conductor
             </h3>
             <span
               className="text-xs tracking-widest px-3 py-1 rounded-full border"
               style={{
-                fontFamily: "var(--font-orbitron)",
-                color: "var(--cyan)",
-                borderColor: "var(--cyan)",
+                fontFamily: "var(--body)",
+                color: "var(--accent)",
+                borderColor: "var(--accent)",
               }}
             >
               Live
@@ -92,22 +81,23 @@ export default function Home() {
           </p>
         </Link>
         <Link
+          data-brand="loop"
           href="/loop-year"
           className="project-card block p-8 rounded-lg mt-6"
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <h3
               className="text-2xl font-bold"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
               Loop Year
             </h3>
             <span
               className="text-xs tracking-widest px-3 py-1 rounded-full border"
               style={{
-                fontFamily: "var(--font-orbitron)",
-                color: "var(--cyan)",
-                borderColor: "var(--cyan)",
+                fontFamily: "var(--body)",
+                color: "var(--accent)",
+                borderColor: "var(--accent)",
               }}
             >
               Coming soon
@@ -123,24 +113,25 @@ export default function Home() {
         {/* Koinori is not out yet: the card goes to the waitlist on koinori.com (#113). A plain
             link, not TrackedLink: the privacy notice counts clicks on two links only. */}
         <a
+          data-brand="pond"
           href="https://koinori.com/?ref=studio-home"
           target="_blank"
           rel="noopener noreferrer"
           className="project-card block p-8 rounded-lg mt-6"
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
             <h3
               className="text-2xl font-bold"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
               Koinori
             </h3>
             <span
               className="text-xs tracking-widest px-3 py-1 rounded-full border"
               style={{
-                fontFamily: "var(--font-orbitron)",
-                color: "var(--cyan)",
-                borderColor: "var(--cyan)",
+                fontFamily: "var(--body)",
+                color: "var(--accent)",
+                borderColor: "var(--accent)",
               }}
             >
               Waitlist
@@ -167,10 +158,10 @@ export default function Home() {
           <hr className="divider mx-6 md:mx-auto md:max-w-3xl" />
 
           {/* Support */}
-          <section className="max-w-3xl mx-auto px-6 py-24">
+          <section className="max-w-3xl mx-auto px-6 py-12">
             <h2
               className="text-xs tracking-widest uppercase mb-8"
-              style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+              style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
             >
               Support
             </h2>
@@ -190,24 +181,24 @@ export default function Home() {
       <hr className="divider mx-6 md:mx-auto md:max-w-3xl" />
 
       {/* Contact */}
-      <section className="max-w-3xl mx-auto px-6 py-24">
+      <section className="max-w-3xl mx-auto px-6 py-12">
         <h2
           className="text-xs tracking-widest uppercase mb-8"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+          style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           Contact
         </h2>
         <a
           href="mailto:hello@frazzledproductions.com"
-          className="gradient-text text-xl md:text-2xl font-medium transition-opacity hover:opacity-80"
-          style={{ fontFamily: "var(--font-space-grotesk)" }}
+          className="break-words text-lg md:text-2xl font-medium transition-opacity hover:opacity-80"
+          style={{ fontFamily: "var(--display)" }}
         >
           hello@frazzledproductions.com
         </a>
       </section>
 
       {/* Footer */}
-      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
+      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[var(--line)]">
         <CompanyDisclosure>
           {" "}
           <Link href="/privacy" className="underline transition-opacity hover:opacity-80">

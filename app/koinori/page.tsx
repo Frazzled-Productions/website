@@ -27,7 +27,7 @@ const features = [
   },
   {
     title: "Honest progress",
-    body: "Your progress is a pond of koi. Each one turns gold only when you genuinely know what it stands for. Streaks never move a koi.",
+    body: "Your progress is a pond of koi. Each one turns gold only when you genuinely know what it stands for. Streaks never move a koi. There is only one dragon.",
   },
 ];
 
@@ -37,16 +37,16 @@ export default function KoinoriPage() {
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <h1
           className="text-4xl md:text-5xl font-bold"
-          style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+          style={{ fontFamily: "var(--display)", color: "var(--text)" }}
         >
           Koinori
         </h1>
         <span
           className="text-xs tracking-widest px-3 py-1 rounded-full border"
           style={{
-            fontFamily: "var(--font-orbitron)",
-            color: "var(--cyan)",
-            borderColor: "var(--cyan)",
+            fontFamily: "var(--body)",
+            color: "var(--accent)",
+            borderColor: "var(--accent)",
           }}
         >
           Coming to the App Store
@@ -61,12 +61,18 @@ export default function KoinoriPage() {
         inside one course from kana to graded reading.
       </p>
 
+      <figure className="pitch project-card mb-10 p-6">
+        <figcaption>Listen for the drop</figcaption>
+        <p><span lang="ja"><b>あ</b>め</span> Rain</p>
+        <p><span lang="ja">あ<b>め</b></span> Sweet</p>
+      </figure>
+
       <div className="grid gap-6 sm:grid-cols-2 mb-16">
         {features.map((feature) => (
           <div key={feature.title} className="project-card p-6 rounded-lg">
             <h2
               className="text-lg font-bold mb-2"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
               {feature.title}
             </h2>

@@ -1,23 +1,9 @@
 import type { Metadata } from "next";
-import { Orbitron, Space_Grotesk, Inter } from "next/font/google";
-import { CursorGlow } from "./components/CursorGlow";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
-const orbitron = Orbitron({
-  variable: "--font-orbitron",
-  subsets: ["latin"],
-  weight: ["700", "900"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+const serif = Fraunces({ variable: "--serif", subsets: ["latin"], axes: ["opsz"] });
+const sans = Source_Sans_3({ variable: "--sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   // Resolves relative metadata URLs (Open Graph, canonical) against the live site.
@@ -47,10 +33,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${orbitron.variable} ${spaceGrotesk.variable} ${inter.variable}`}
+      className={`${serif.variable} ${sans.variable}`}
     >
       <body>
-        <CursorGlow />
         {children}
         {cfBeaconToken && (
           <script

@@ -52,16 +52,16 @@ export default function LoopYearPage() {
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <h1
           className="text-4xl md:text-5xl font-bold"
-          style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+          style={{ fontFamily: "var(--display)", color: "var(--text)" }}
         >
           Loop Year
         </h1>
         <span
           className="text-xs tracking-widest px-3 py-1 rounded-full border"
           style={{
-            fontFamily: "var(--font-orbitron)",
-            color: "var(--cyan)",
-            borderColor: "var(--cyan)",
+            fontFamily: "var(--body)",
+            color: "var(--accent)",
+            borderColor: "var(--accent)",
           }}
         >
           Coming to the App Store
@@ -76,12 +76,14 @@ export default function LoopYearPage() {
         colour tonight&apos;s row should be.
       </p>
 
+      <div className="yarn mb-10" aria-hidden="true" />
+
       <div className="grid gap-6 sm:grid-cols-2 mb-16">
         {features.map((feature) => (
           <div key={feature.title} className="project-card p-6 rounded-lg">
             <h2
               className="text-lg font-bold mb-2"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
               {feature.title}
             </h2>

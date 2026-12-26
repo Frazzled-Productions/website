@@ -15,12 +15,12 @@ export const metadata: Metadata = {
 
 export default function FanProjectsPage() {
   return (
-    <main style={{ fontFamily: "var(--font-inter)" }}>
+    <main style={{ fontFamily: "var(--body)" }}>
       <header className="max-w-3xl mx-auto px-6 pt-10 pb-4">
         <Link
           href="/"
           className="text-xs tracking-widest uppercase transition-opacity hover:opacity-80"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+          style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           Frazzled Productions
         </Link>
@@ -31,7 +31,7 @@ export default function FanProjectsPage() {
       <section className="max-w-3xl mx-auto px-6 py-24">
         <h1
           className="text-xs tracking-widest uppercase mb-8"
-          style={{ fontFamily: "var(--font-orbitron)", color: "var(--pink)" }}
+          style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           Fan projects
         </h1>
@@ -45,21 +45,21 @@ export default function FanProjectsPage() {
         <TrackedLink
           href="https://pokememory.com"
           event="pokememory_click"
-          className="project-card block p-8 rounded-lg"
+          className="project-card fan block p-8 rounded-lg"
         >
           <div className="flex items-center justify-between mb-4">
             <h2
               className="text-2xl font-bold"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
               Poké Memory
             </h2>
             <span
               className="text-xs tracking-widest px-3 py-1 rounded-full border"
               style={{
-                fontFamily: "var(--font-orbitron)",
-                color: "var(--cyan)",
-                borderColor: "var(--cyan)",
+                fontFamily: "var(--body)",
+                color: "var(--accent)",
+                borderColor: "var(--accent)",
               }}
             >
               Live
@@ -72,7 +72,7 @@ export default function FanProjectsPage() {
         </TrackedLink>
       </section>
 
-      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[#7b2fff]/20">
+      <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[var(--line)]">
         <CompanyDisclosure>
           {" "}
           <Link href="/privacy" className="underline transition-opacity hover:opacity-80">

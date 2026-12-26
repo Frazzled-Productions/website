@@ -16,7 +16,7 @@ export default function LoopYearSupportPage() {
     <article className="rc-prose">
       <h1
         className="text-4xl md:text-5xl font-bold mb-6"
-        style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+        style={{ fontFamily: "var(--display)", color: "var(--text)" }}
       >
         Loop Year support
       </h1>

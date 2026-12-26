@@ -73,18 +73,13 @@ export default function RoastConductorPage() {
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <h1
           className="text-4xl md:text-5xl font-bold"
-          style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+          style={{ fontFamily: "var(--display)", color: "var(--text)" }}
         >
           Roast Conductor
         </h1>
         <a
           href="https://apps.apple.com/app/id6821368790"
-          className="text-xs tracking-widest px-3 py-1 rounded-full border"
-          style={{
-            fontFamily: "var(--font-orbitron)",
-            color: "var(--cyan)",
-            borderColor: "var(--cyan)",
-          }}
+          className="store-link font-bold"
         >
           On the App Store
         </a>
@@ -98,12 +93,23 @@ export default function RoastConductorPage() {
         backwards from the time you want to eat, then calls out each step as you cook.
       </p>
 
+      <figure className="timeline project-card mb-10 p-6">
+        <figcaption>Sunday lunch · Serve at 14:00</figcaption>
+        <ol>
+          <li>13:00 · Oven · Roast potatoes</li>
+          <li>13:35 · Rest · Beef</li>
+          <li>13:40 · Air fryer · Parsnips</li>
+          <li>13:50 · Hob · Gravy</li>
+          <li>13:57 · Microwave · Peas</li>
+        </ol>
+      </figure>
+
       <div className="grid gap-6 sm:grid-cols-2 mb-16">
         {features.map((feature) => (
           <div key={feature.title} className="project-card p-6 rounded-lg">
             <h2
               className="text-lg font-bold mb-2"
-              style={{ fontFamily: "var(--font-space-grotesk)", color: "var(--text)" }}
+              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
             >
               {feature.title}
             </h2>
