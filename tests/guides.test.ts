@@ -274,10 +274,13 @@ test('dates read the same on every machine', () => {
 const allGuides = GUIDE_APPS.flatMap((app) => loadGuides(app, repoRoot));
 const guideRoutes = new Map(allGuides.map((guide) => [guide.route, guide]));
 
+const KNOWN_CONTENT_FILES = new Set(['app-facts.json']);
+
 test('content/ holds only guide folders for known apps, and every .md file in them is a guide', () => {
   const contentDir = path.join(repoRoot, 'content');
   if (!existsSync(contentDir)) return;
   for (const app of readdirSync(contentDir)) {
+    if (KNOWN_CONTENT_FILES.has(app)) continue;
     assert.ok((GUIDE_APPS as readonly string[]).includes(app), `content/${app} is not a known app`);
     const files = readdirSync(path.join(contentDir, app, 'guides'));
     assert.equal(files.filter((f) => f.endsWith('.md')).length, loadGuides(app as GuideApp, repoRoot).length);

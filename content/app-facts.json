@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "apps": {
+    "roast-conductor": {
+      "name": "Roast Conductor",
+      "slug": "roast-conductor",
+      "pagePath": "app/roast-conductor/page.tsx",
+      "pagesDir": "app/roast-conductor",
+      "contentDir": "content/roast-conductor",
+      "appStoreId": "6821368790",
+      "appStoreUrl": "https://apps.apple.com/app/id6821368790",
+      "status": "live",
+      "livePrices": [
+        "£4.99",
+        "$4.99"
+      ],
+      "pricing": {
+        "model": "freemium_one_time_unlock",
+        "freeTier": "Free up to 4 dishes per menu",
+        "unlockPriceGbp": "£4.99",
+        "unlockPriceUsd": "$4.99",
+        "subscription": false,
+        "familySharing": true
+      },
+      "forbiddenStaleStrings": [
+        "coming soon",
+        "coming to the app store",
+        "not out yet",
+        "in development",
+        "join the waitlist"
+      ]
+    },
+    "loop-year": {
+      "name": "Loop Year",
+      "slug": "loop-year",
+      "pagePath": "app/loop-year/page.tsx",
+      "pagesDir": "app/loop-year",
+      "contentDir": "content/loop-year",
+      "appStoreId": "6821422004",
+      "appStoreUrl": "https://apps.apple.com/app/id6821422004",
+      "status": "live",
+      "livePrices": [
+        "£7.99",
+        "£19.99"
+      ],
+      "pricing": {
+        "model": "freemium_subscription_or_lifetime",
+        "freeTier": "31 free rows",
+        "annualPriceGbp": "£7.99/yr",
+        "lifetimePriceGbp": "£19.99",
+        "familySharing": {
+          "annual": true,
+          "lifetime": true
+        }
+      },
+      "forbiddenStaleStrings": [
+        "coming soon",
+        "coming to the app store",
+        "not out yet",
+        "in development",
+        "join the waitlist",
+        "£2.99",
+        "$2.99",
+        "there's no subscription",
+        "not a subscription"
+      ]
+    },
+    "koinori": {
+      "name": "Koinori",
+      "slug": "koinori",
+      "pagePath": "app/koinori/page.tsx",
+      "pagesDir": "app/koinori",
+      "contentDir": "content/koinori",
+      "appStoreId": "6785866296",
+      "waitlistUrl": "https://koinori.com/",
+      "status": "waitlist",
+      "livePrices": [],
+      "forbiddenStaleStrings": []
+    },
+    "poke-memory": {
+      "name": "Poké Memory",
+      "slug": "poke-memory",
+      "pagePath": "app/fan-projects/page.tsx",
+      "pagesDir": "app/fan-projects",
+      "websiteUrl": "https://pokememory.com",
+      "appStoreId": null,
+      "status": "live",
+      "category": "fan_project",
+      "livePrices": [],
+      "pricing": {
+        "model": "free",
+        "freeTier": "Free fan project",
+        "subscription": false
+      },
+      "forbiddenStaleStrings": [
+        "coming soon",
+        "not out yet",
+        "in development",
+        "join the waitlist"
+      ]
+    }
+  }
+}

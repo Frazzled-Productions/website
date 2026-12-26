@@ -57,6 +57,7 @@ Environment variables (see `.env.example`):
 | `npm run cf:deploy` | Deploy the production Worker `website` (CI only) |
 | `npm run check:node-version` | Check that nothing contradicts the Node major in `.nvmrc` |
 | `npm run check:structure` | Check the **Project structure** block below against the contents of `app/` |
+| `npm run check:copy` | Check public copy and app pages against `content/app-facts.json` (pass `-- --verify-asc` locally to check live App Store Connect statuses) |
 
 ## Project structure
 
