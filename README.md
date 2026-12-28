@@ -93,11 +93,17 @@ app/
     sentry-tunnel.ts  Error reports: the /monitoring handler, which drops IP addresses and headers
   koinori/
     layout.tsx        Shared header, navigation and footer for the Koinori pages
-    page.tsx          Koinori product page (not out yet; links to the waitlist on koinori.com)
+    page.tsx          Koinori product showcase (Kiln Seal icon, live 1.0.0 screenshots, waitlist on koinori.com)
     guides/
       page.tsx        Koinori guides index (a 404 until a guide is published)
       [slug]/
         page.tsx      One published Koinori guide (drafts are 404s)
+    privacy/
+      page.tsx        Koinori privacy policy (mirrors koinori.com/privacy for App Store Connect and studio visitors)
+    support/
+      page.tsx        Koinori support page and FAQ
+    terms/
+      page.tsx        Koinori terms of use (points to Apple's standard licence; billing and optional AI tutor)
   loop-year/
     layout.tsx        Shared header, navigation and footer for the Loop Year pages
     page.tsx          Loop Year product page
