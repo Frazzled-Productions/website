@@ -37,7 +37,7 @@ export default function RoastConductorLayout({
 
       <hr className="divider mx-6 md:mx-auto md:max-w-3xl" />
 
-      <main className="max-w-3xl mx-auto px-6 py-16">{children}</main>
+      <main id="main-content" className="max-w-3xl mx-auto px-6 py-16">{children}</main>
 
       <footer className="max-w-3xl mx-auto px-6 py-12 border-t border-[var(--line)]">
         <CompanyDisclosure>

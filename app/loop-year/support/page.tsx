@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Loop Year support",
   description:
     "Help with Loop Year: where the weather comes from, days with no record, restoring your purchase, the daily reminder and where your blankets are kept.",
+  alternates: { canonical: "/loop-year/support" },
+  openGraph: {
+    title: "Loop Year support | Frazzled Productions",
+    description:
+      "Help with Loop Year: where the weather comes from, days with no record, restoring your purchase, the daily reminder and where your blankets are kept.",
+    url: "/loop-year/support",
+  },
 };
 
 // The same address the app's Email us row uses (loop-year SupportEmail.swift; ops

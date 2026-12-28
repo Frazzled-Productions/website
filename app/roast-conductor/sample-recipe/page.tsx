@@ -53,6 +53,13 @@ export const metadata: Metadata = {
   title: { absolute: "Sample recipe: crisp roast potatoes | Roast Conductor" },
   description:
     "A sample recipe for trying recipe links in Roast Conductor: crisp roast potatoes, serves 4.",
+  alternates: { canonical: "/roast-conductor/sample-recipe" },
+  openGraph: {
+    title: "Sample recipe: crisp roast potatoes | Roast Conductor",
+    description:
+      "A sample recipe for trying recipe links in Roast Conductor: crisp roast potatoes, serves 4.",
+    url: "/roast-conductor/sample-recipe",
+  },
 };
 
 export default function RoastConductorSampleRecipePage() {

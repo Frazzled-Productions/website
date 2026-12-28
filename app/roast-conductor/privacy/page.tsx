@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Roast Conductor privacy policy",
   description:
     "How Roast Conductor handles your data, how RevenueCat manages purchases and how to turn off in-app product analytics in Settings.",
+  alternates: { canonical: "/roast-conductor/privacy" },
+  openGraph: {
+    title: "Roast Conductor privacy policy | Frazzled Productions",
+    description:
+      "How Roast Conductor handles your data, how RevenueCat manages purchases and how to turn off in-app product analytics in Settings.",
+    url: "/roast-conductor/privacy",
+  },
 };
 
 const contactEmail = "hello@frazzledproductions.com";

@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Loop Year privacy policy",
   description:
     "How Loop Year handles your data, how RevenueCat manages purchases and how to turn off in-app product analytics in Settings.",
+  alternates: { canonical: "/loop-year/privacy" },
+  openGraph: {
+    title: "Loop Year privacy policy | Frazzled Productions",
+    description:
+      "How Loop Year handles your data, how RevenueCat manages purchases and how to turn off in-app product analytics in Settings.",
+    url: "/loop-year/privacy",
+  },
 };
 
 const contactEmail = "hello@frazzledproductions.com";

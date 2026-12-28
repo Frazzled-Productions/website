@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   description:
     "Plan your temperature blanket colour chart in °C or °F with 8 to 12 yarn bands, compare UK mild, cold winter and warm summer presets, and preview a 30-day blanket strip.",
   alternates: { canonical: PAGE_URL },
+  openGraph: {
+    title: "Temperature Blanket Palette Planner | Loop Year",
+    description:
+      "Plan your temperature blanket colour chart in °C or °F with 8 to 12 yarn bands, compare UK mild, cold winter and warm summer presets, and preview a 30-day blanket strip.",
+    url: "/loop-year/planner",
+  },
 };
 
 const jsonLd = [

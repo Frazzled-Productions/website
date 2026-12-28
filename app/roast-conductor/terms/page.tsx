@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Roast Conductor terms of use",
   description:
     "The terms for the Roast Conductor app: Apple's standard licence, and what the cooking times are: planning estimates, so always check food is cooked using the checks shown.",
+  alternates: { canonical: "/roast-conductor/terms" },
+  openGraph: {
+    title: "Roast Conductor terms of use | Frazzled Productions",
+    description:
+      "The terms for the Roast Conductor app: Apple's standard licence, and what the cooking times are: planning estimates.",
+    url: "/roast-conductor/terms",
+  },
 };
 
 // Roast Conductor has no custom licence agreement: the App Store's standard one applies (Apple
