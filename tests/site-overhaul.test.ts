@@ -95,6 +95,29 @@ test('Koinori legal, support and layout pages meet UK GDPR, company disclosure a
   assert.match(support, /hello@koinori\.com/);
   assert.match(support, /href="\/koinori\/privacy"/);
   assert.match(support, /href="\/koinori\/terms"/);
+
+  // Tutor consent claims must be scoped to tutor traffic (not unqualified "nothing leaves your device"),
+  // and proxy disclosures must match koinori-web/src/app/privacy/page.tsx (usage counts + temporary hashed network address).
+  for (const [label, doc] of [['privacy', privacy], ['support', support]] as const) {
+    assert.doesNotMatch(doc, /\bnothing leaves your device\b/i, `Koinori ${label} must scope consent claims to tutor traffic`);
+    assert.match(doc, /one-way hashed form of the network address|one-way hashed network address/i, `Koinori ${label} must disclose temporary hashed network address`);
+    assert.match(doc, /how much text|text-volume counts/i, `Koinori ${label} must disclose text-volume counts`);
+    assert.match(doc, /ran out of allowance|allowance-limit records/i, `Koinori ${label} must disclose allowance-limit records`);
+  }
+});
+
+test('home page small accent and muted links avoid opacity dimming on hover that drops WCAG AA contrast', () => {
+  const home = read('app/page.tsx');
+  assert.doesNotMatch(
+    home,
+    /Download on the App Store[\s\S]{0,120}hover:opacity-|hover:opacity-[\s\S]{0,120}Download on the App Store/,
+    'App Store download links must not use hover:opacity-* dimming',
+  );
+  assert.doesNotMatch(
+    home,
+    /Explore Koinori 1\.0\.0[\s\S]{0,120}hover:opacity-|hover:opacity-[\s\S]{0,120}Explore Koinori 1\.0\.0/,
+    'Explore Koinori link must not use hover:opacity-* dimming',
+  );
 });
 
 test('Koinori 1.0.0 Kyoto Craft assets exist, are optimized and are wired into both home and Koinori pages', () => {

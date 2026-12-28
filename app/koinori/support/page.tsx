@@ -92,12 +92,19 @@ export default function KoinoriSupportPage() {
 
       <h3>How does the optional AI tutor work?</h3>
       <p>
-        The AI tutor is switched off by default. Nothing leaves your device
-        until you read the consent screen and opt in, and you can turn it off
-        again at any time in Settings under <strong>Tutor</strong>. On supported
-        devices with Apple Intelligence, the tutor can answer on-device; in
-        cloud mode, messages are relayed without storing transcripts on our
-        server or using them for model training.
+        The AI tutor is switched off by default. No tutor messages or cloud
+        tutor requests leave your device until you read the consent screen and
+        opt in, and tutor traffic stops when you turn it off in Settings under{" "}
+        <strong>Tutor</strong>. On supported devices with Apple Intelligence,
+        the tutor can answer on-device without sending tutor messages over the
+        network; in cloud mode, messages are relayed through our EU proxy to
+        Anthropic without storing conversation content on our server or using
+        messages for model training. Our proxy keeps only an anonymous install
+        code, Apple app attestation, daily message and text-volume counts,
+        allowance-limit records and a brief one-way hashed network address for
+        abuse prevention. See the{" "}
+        <Link href="/koinori/privacy">Koinori privacy policy</Link> for full
+        details.
       </p>
 
       <h3>How do I restore purchases or manage a subscription?</h3>

@@ -126,7 +126,7 @@ export default function Home() {
           <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <a
               href="https://apps.apple.com/app/id6821368790"
-              className="font-semibold text-[var(--accent)] underline underline-offset-4 hover:opacity-80"
+              className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
             >
               Download on the App Store
             </a>
@@ -178,7 +178,7 @@ export default function Home() {
           <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <a
               href="https://apps.apple.com/app/id6821422004"
-              className="font-semibold text-[var(--accent)] underline underline-offset-4 hover:opacity-80"
+              className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
             >
               Download on the App Store
             </a>
@@ -277,8 +277,7 @@ export default function Home() {
           <div className="mt-3 px-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <Link
               href="/koinori"
-              className="font-semibold underline underline-offset-4 hover:opacity-80"
-              style={{ color: "var(--accent)" }}
+              className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
             >
               Explore Koinori 1.0.0
             </Link>
@@ -297,7 +296,7 @@ export default function Home() {
         {/* Fan projects have their own page, away from the Ko-fi Support section (#119). */}
         <p className="mt-8" style={{ color: "var(--text-muted)" }}>
           We also make free{" "}
-          <Link href="/fan-projects" className="underline transition-opacity hover:opacity-80">
+          <Link href="/fan-projects" className="underline underline-offset-4 transition-colors hover:text-[var(--text)]">
             fan projects
           </Link>
           .
@@ -396,7 +395,7 @@ export default function Home() {
           App support enquiries:{" "}
           <a
             href="mailto:support@frazzledproductions.com"
-            className="underline underline-offset-4 hover:opacity-80"
+            className="underline underline-offset-4 transition-colors hover:text-[var(--text)]"
           >
             support@frazzledproductions.com
           </a>
@@ -407,7 +406,7 @@ export default function Home() {
       <footer className="max-w-4xl mx-auto px-6 py-12 border-t border-[var(--line)]">
         <CompanyDisclosure>
           {" "}
-          <Link href="/privacy" className="underline transition-opacity hover:opacity-80">
+          <Link href="/privacy" className="underline underline-offset-4 transition-colors hover:text-[var(--text)]">
             Privacy
           </Link>
         </CompanyDisclosure>
