@@ -186,6 +186,23 @@ test('ci: the ci job runs the drift check before npm ci, on the Node major from 
   assert.ok(install > check, 'the drift check runs before npm ci');
 });
 
+// --- Dead code and duplication gates ---------------------------------------------------------------
+
+test('code health: Knip and jscpd gate every PR, with the debt on main ratcheted', async () => {
+  const { readFileSync } = await import('node:fs');
+  const root = join(scripts, '..');
+  const workflow = readFileSync(join(root, '.github', 'workflows', 'code-health.yml'), 'utf8');
+  assert.match(workflow, /^on:\n  pull_request:\n  push:\n    branches: \[main\]/m);
+  assert.match(workflow, /uses: Frazzled-Productions\/\.github\/\.github\/workflows\/knip\.yml@[0-9a-f]{40}\n/);
+  assert.match(workflow, /uses: Frazzled-Productions\/\.github\/\.github\/workflows\/code-duplication\.yml@[0-9a-f]{40}\n/);
+  assert.match(workflow, /baseline-count: 46\n/);
+  assert.doesNotMatch(workflow, /warn-only|max-issues/, 'neither gate may be softened to a warning or a count');
+  const suppressions = JSON.parse(readFileSync(join(root, '.knip-suppressions.json'), 'utf8'));
+  const symbols = Object.values(suppressions.suppressions as Record<string, Record<string, object>>)
+    .flatMap((byType) => Object.values(byType).flatMap((names) => Object.keys(names)));
+  assert.equal(symbols.length, 11, 'the suppressions only shrink: prune them when debt is removed');
+});
+
 // --- check-required-routes.mjs (#30) --------------------------------------------------------------
 
 function routesRepo(routes: unknown, pages: string[]): Files {

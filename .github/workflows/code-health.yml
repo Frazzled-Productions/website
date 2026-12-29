@@ -1,0 +1,36 @@
+# Fails a pull request (or a push to main) that adds dead code or a new duplicated block. Existing
+# debt is ratcheted, not fixed: removing it is welcome, adding to it fails.
+# - Knip: `knip.json` names the tool entry points; `.knip-suppressions.json` lists, symbol by symbol,
+#   the 11 unused exports and types on main when this was added. Anything not listed fails. After
+#   removing debt, run `npx knip --prune-suppressions` so it cannot come back.
+# - jscpd: the allowance is the clones on the PR's base (or the previous push), by file pair and
+#   fragment, so any new clone fails even if the total falls; `baseline-count` also caps the total
+#   at the 46 clones on main when this was added. Lower it when debt is removed.
+# Both reusable workflows live in Frazzled-Productions/.github and are pinned to a commit because
+# @v1 does not include them yet; move both to @v1 once it does.
+# Knip runs on the reusable workflow's default Node major (24), which matches .nvmrc; that input is
+# left unset because the drift check forbids restating the major in a workflow.
+name: Code health
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  knip:
+    uses: Frazzled-Productions/.github/.github/workflows/knip.yml@ca2a766e85ed198ef702a55b9e8d7604375613e6
+    with:
+      job-name: Knip dead-code scan
+
+  duplication:
+    uses: Frazzled-Productions/.github/.github/workflows/code-duplication.yml@ca2a766e85ed198ef702a55b9e8d7604375613e6
+    with:
+      baseline-count: 46

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "suppressions": {
+    "app/components/CompanyDisclosure.tsx": {
+      "exports": {
+        "COMPANY_NUMBER": {}
+      }
+    },
+    "app/lib/blanket-planner.ts": {
+      "exports": {
+        "getClimatePreset": {}
+      },
+      "types": {
+        "BlanketStripRow": {}
+      }
+    },
+    "app/lib/guides.ts": {
+      "exports": {
+        "APP_STORE_PROVIDER_TOKEN": {}
+      },
+      "types": {
+        "GuideSource": {}
+      }
+    },
+    "app/lib/roast-calculator.ts": {
+      "exports": {
+        "APPLIANCE_LABELS": {},
+        "roundToFiveMinutes": {}
+      },
+      "types": {
+        "Appliance": {},
+        "OvenClash": {},
+        "TimelineStep": {}
+      }
+    },
+    "tests/property.ts": {
+      "exports": {
+        "mulberry32": {}
+      }
+    }
+  }
+}

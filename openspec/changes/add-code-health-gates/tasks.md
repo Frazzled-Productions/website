@@ -1,0 +1,19 @@
+# Tasks
+
+## 1. Tests first
+
+- [x] 1.1 (Dead code and duplication gates) Add "code health: Knip and jscpd gate every PR, with the debt
+      on main ratcheted" to `tests/tooling-checks.test.ts`. Verify: fails on `main` (no workflow).
+
+## 2. Build
+
+- [x] 2.1 `.github/workflows/code-health.yml` calling `knip.yml` and `code-duplication.yml` pinned to
+      `ca2a766`, `baseline-count: 46`. Verify: `actionlint` exits 0; the new test passes.
+- [x] 2.2 `knip.json` entries and `.knip-suppressions.json`. Verify: Knip exits 0 with "(11 suppressed)";
+      adding an unused export to `app/lib/guides.ts` makes it exit 1.
+- [x] 2.3 README "CI" section.
+
+## 3. Checks
+
+- [x] 3.1 `npm run check:node-version`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- [ ] 3.2 CI green on the PR, including both new jobs.
