@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   description:
     "Work backwards from your serving time to plan roast beef, chicken, lamb, pork or nut roast with potatoes, Yorkshires, veg and gravy, and spot oven temperature clashes.",
   alternates: { canonical: PAGE_URL },
+  openGraph: {
+    title: "Sunday Roast Timing Calculator | Roast Conductor",
+    description:
+      "Work backwards from your serving time to plan roast beef, chicken, lamb, pork or nut roast with potatoes, Yorkshires, veg and gravy, and spot oven temperature clashes.",
+    url: "/roast-conductor/calculator",
+  },
 };
 
 const jsonLd = [

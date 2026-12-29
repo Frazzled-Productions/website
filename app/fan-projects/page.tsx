@@ -7,6 +7,13 @@ export const metadata: Metadata = {
   title: "Fan projects",
   description:
     "Play Poké Memory, a free, unofficial memory game for Pokémon fans.",
+  alternates: { canonical: "/fan-projects" },
+  openGraph: {
+    title: "Fan projects | Frazzled Productions",
+    description:
+      "Play Poké Memory, a free, unofficial memory game for Pokémon fans.",
+    url: "/fan-projects",
+  },
 };
 
 // Fan projects live here, away from the home page's donations section: Fraser's ruling of
@@ -15,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function FanProjectsPage() {
   return (
-    <main style={{ fontFamily: "var(--body)" }}>
+    <main id="main-content" style={{ fontFamily: "var(--body)" }}>
       <header className="max-w-3xl mx-auto px-6 pt-10 pb-4">
         <Link
           href="/"

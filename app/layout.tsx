@@ -5,6 +5,9 @@ import "./globals.css";
 const serif = Fraunces({ variable: "--serif", subsets: ["latin"], axes: ["opsz"] });
 const sans = Source_Sans_3({ variable: "--sans", subsets: ["latin"] });
 
+const siteDescription =
+  "Frazzled Productions is an independent software studio in London making Roast Conductor for iPhone and iPad, Loop Year for iPhone, and Koinori for learning Japanese.";
+
 export const metadata: Metadata = {
   // Resolves relative metadata URLs (Open Graph, canonical) against the live site.
   metadataBase: new URL("https://frazzledproductions.com"),
@@ -12,12 +15,28 @@ export const metadata: Metadata = {
     default: "Frazzled Productions",
     template: "%s | Frazzled Productions",
   },
-  description:
-    "Software for the fun of it. Frazzled Productions is an independent software studio in London that makes apps, including Roast Conductor for iPhone and iPad and Loop Year for iPhone.",
+  description: siteDescription,
   openGraph: {
     siteName: "Frazzled Productions",
+    title: "Frazzled Productions",
+    description: siteDescription,
+    url: "/",
     locale: "en_GB",
     type: "website",
+    images: [
+      {
+        url: "/images/og-studio.png",
+        width: 1200,
+        height: 630,
+        alt: "Frazzled Productions, an independent software studio in London making Roast Conductor, Loop Year and Koinori",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Frazzled Productions",
+    description: siteDescription,
+    images: ["/images/og-studio.png"],
   },
 };
 
@@ -36,6 +55,9 @@ export default function RootLayout({
       className={`${serif.variable} ${sans.variable}`}
     >
       <body>
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
         {children}
         {cfBeaconToken && (
           <script

@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Loop Year terms of use",
   description:
     "The terms for the Loop Year iPhone app: Apple's standard licence, the payment options, refunds through Apple, and where the weather data comes from.",
+  alternates: { canonical: "/loop-year/terms" },
+  openGraph: {
+    title: "Loop Year terms of use | Frazzled Productions",
+    description:
+      "The terms for the Loop Year iPhone app: Apple's standard licence, the payment options, refunds through Apple, and where the weather data comes from.",
+    url: "/loop-year/terms",
+  },
 };
 
 // Loop Year has no custom licence agreement: the App Store's standard one applies (Apple

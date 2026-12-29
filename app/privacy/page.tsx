@@ -6,6 +6,13 @@ export const metadata: Metadata = {
   title: "Privacy",
   description:
     "How the Frazzled Productions website handles your data: hosting and Cloudflare Web Analytics, daily click totals for two links, anonymous error reports, and the optional Ko-fi support panel.",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: "Website privacy notice | Frazzled Productions",
+    description:
+      "How the Frazzled Productions website handles your data: Cloudflare Web Analytics, daily click totals, anonymous error reports and Ko-fi.",
+    url: "/privacy",
+  },
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -30,7 +37,7 @@ export default function PrivacyPage() {
 
       <hr className="divider mx-6 md:mx-auto md:max-w-3xl" />
 
-      <main className="max-w-3xl mx-auto px-6 py-16">
+      <main id="main-content" className="max-w-3xl mx-auto px-6 py-16">
         <article className="rc-prose">
           <h1
             className="text-4xl md:text-5xl font-bold mb-4"
@@ -59,7 +66,10 @@ export default function PrivacyPage() {
           </p>
           <p>
             This notice covers frazzledproductions.com only. Our apps have their
-            own privacy policies, linked from each app&apos;s page.
+            own privacy policies:{" "}
+            <Link href="/roast-conductor/privacy">Roast Conductor</Link>,{" "}
+            <Link href="/loop-year/privacy">Loop Year</Link> and{" "}
+            <Link href="/koinori/privacy">Koinori</Link>.
           </p>
 
           <h2>Hosting and visit statistics</h2>

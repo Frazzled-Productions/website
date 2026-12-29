@@ -1,12 +1,62 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
+import { serialiseJsonLd } from "../lib/json-ld";
+
+const description =
+  "Tell Roast Conductor when you want to eat and it works backwards to time your Sunday roast. Available on iPhone and iPad.";
 
 export const metadata: Metadata = {
   title: "Roast Conductor",
-  description:
-    "Tell Roast Conductor when you want to eat and it works backwards to time your Sunday roast. Available on iPhone and iPad.",
+  description,
+  alternates: { canonical: "/roast-conductor" },
+  openGraph: {
+    title: "Roast Conductor | Frazzled Productions",
+    description,
+    url: "/roast-conductor",
+  },
 };
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Roast Conductor",
+    operatingSystem: "iOS, iPadOS, watchOS",
+    applicationCategory: "FoodAndDrinkApplication",
+    url: "https://frazzledproductions.com/roast-conductor",
+    downloadUrl: "https://apps.apple.com/app/id6821368790",
+    description,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "GBP",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Frazzled Productions",
+      url: "https://frazzledproductions.com",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Frazzled Productions",
+        item: "https://frazzledproductions.com",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Roast Conductor",
+        item: "https://frazzledproductions.com/roast-conductor",
+      },
+    ],
+  },
+];
 
 const features = [
   {
@@ -70,6 +120,10 @@ const unlock = [
 export default function RoastConductorPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serialiseJsonLd(jsonLd) }}
+      />
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <h1
           className="text-4xl md:text-5xl font-bold"
@@ -163,7 +217,9 @@ export default function RoastConductorPage() {
         <p>
           Roast Conductor needs an iPhone or iPad with iOS or iPadOS 26.1 or later.
           The Apple Watch app works with your iPhone. See our{" "}
-          <Link href="/roast-conductor/support">support page</Link> or <Link href="/roast-conductor/privacy">privacy policy</Link>.
+          <Link href="/roast-conductor/support">support page</Link>,{" "}
+          <Link href="/roast-conductor/privacy">privacy policy</Link> and{" "}
+          <Link href="/roast-conductor/terms">terms of use</Link>.
         </p>
       </div>
 

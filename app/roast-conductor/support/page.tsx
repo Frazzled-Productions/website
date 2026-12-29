@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Roast Conductor support",
   description:
     "Help with Roast Conductor: alarms on silent and in Focus, reminders, the Apple Watch and iPad, the US edition, restoring your purchase, what is free and what the unlock adds, and how timings are worked out.",
+  alternates: { canonical: "/roast-conductor/support" },
+  openGraph: {
+    title: "Roast Conductor support | Frazzled Productions",
+    description:
+      "Help with Roast Conductor: alarms on silent and in Focus, reminders, the Apple Watch and iPad, restoring your purchase and how timings are worked out.",
+    url: "/roast-conductor/support",
+  },
 };
 
 const contactEmail = "hello@frazzledproductions.com";
@@ -279,6 +286,8 @@ export default function RoastConductorSupportPage() {
       <p>
         Email <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Roast Conductor
         is made by Frazzled Productions Ltd, an independent software studio in London.
+        Read the <Link href="/roast-conductor/privacy">privacy policy</Link> and{" "}
+        <Link href="/roast-conductor/terms">terms of use</Link>.
       </p>
     </article>
   );

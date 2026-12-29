@@ -1,12 +1,62 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
+import { serialiseJsonLd } from "../lib/json-ld";
+
+const description =
+  "Loop Year checks the local temperature and keeps track of the yarn colour for each row of your temperature blanket. Available on iPhone.";
 
 export const metadata: Metadata = {
   title: "Loop Year",
-  description:
-    "Loop Year checks the local temperature and keeps track of the yarn colour for each row of your temperature blanket. Available on iPhone.",
+  description,
+  alternates: { canonical: "/loop-year" },
+  openGraph: {
+    title: "Loop Year | Frazzled Productions",
+    description,
+    url: "/loop-year",
+  },
 };
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Loop Year",
+    operatingSystem: "iOS",
+    applicationCategory: "LifestyleApplication",
+    url: "https://frazzledproductions.com/loop-year",
+    downloadUrl: "https://apps.apple.com/app/id6821422004",
+    description,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "GBP",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Frazzled Productions",
+      url: "https://frazzledproductions.com",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Frazzled Productions",
+        item: "https://frazzledproductions.com",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Loop Year",
+        item: "https://frazzledproductions.com/loop-year",
+      },
+    ],
+  },
+];
 
 // Facts on this page come from loop-year AGENTS.md ("What this is" and "Current
 // decisions"). No yarn brands or competitor names (a Loop Year rule).
@@ -47,6 +97,10 @@ const unlock = [
 export default function LoopYearPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serialiseJsonLd(jsonLd) }}
+      />
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <h1
           className="text-4xl md:text-5xl font-bold"

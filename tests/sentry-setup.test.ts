@@ -25,8 +25,13 @@ async function loadConfig(dsn: string | undefined, tag: string) {
 }
 
 test('the build is untouched by Sentry unless an EU address is set', async () => {
-  assert.deepEqual((await loadConfig(undefined, 'unset')).default, {});
-  assert.deepEqual((await loadConfig(DSN.replace('.de.', '.us.'), 'us')).default, {});
+  const unsetMod = await loadConfig(undefined, 'unset');
+  assert.strictEqual(unsetMod.default, unsetMod.nextConfig);
+  assert.equal(unsetMod.default.env?._sentryTunnelRoute, undefined);
+
+  const usMod = await loadConfig(DSN.replace('.de.', '.us.'), 'us');
+  assert.strictEqual(usMod.default, usMod.nextConfig);
+  assert.equal(usMod.default.env?._sentryTunnelRoute, undefined);
 });
 
 test('with an EU address the build is wrapped, tunnelled and drops its source maps', async () => {
