@@ -8,7 +8,7 @@
 ## 2. Build
 
 - [x] 2.1 `.github/workflows/code-health.yml` calling `knip.yml` and `code-duplication.yml` pinned to
-      `ca2a766`, `baseline-count: 46`. Verify: `actionlint` exits 0; the new test passes.
+      `ca2a766`, `baseline-count: 46`, `knip-version: '6.56.2'`. Verify: `actionlint` exits 0; the new test passes.
 - [x] 2.2 `knip.json` entries and `.knip-suppressions.json`. Verify: Knip exits 0 with "(11 suppressed)";
       adding an unused export to `app/lib/guides.ts` makes it exit 1.
 - [x] 2.3 README "CI" section.

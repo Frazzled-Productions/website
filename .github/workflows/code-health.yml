@@ -29,6 +29,9 @@ jobs:
     uses: Frazzled-Productions/.github/.github/workflows/knip.yml@ca2a766e85ed198ef702a55b9e8d7604375613e6
     with:
       job-name: Knip dead-code scan
+      # The reusable default (6.59.0, published 27 December 2026) is newer than .npmrc's 7-day
+      # min-release-age allows, so npx refuses it. Raise this as Dependabot-aged releases allow.
+      knip-version: '6.56.2'
 
   duplication:
     uses: Frazzled-Productions/.github/.github/workflows/code-duplication.yml@ca2a766e85ed198ef702a55b9e8d7604375613e6
