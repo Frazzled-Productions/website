@@ -16,4 +16,4 @@
 ## 3. Checks
 
 - [x] 3.1 `npm run check:node-version`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
-- [ ] 3.2 CI green on the PR, including both new jobs.
+- [x] 3.2 CI green on the PR, including both new jobs. Done: run 52479627397, Knip and duplication pass at 686bd6e.
