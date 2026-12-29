@@ -172,6 +172,12 @@ at `/<app>/guides/<slug>`. OpenSpec change `add-app-guides` has the rules; in sh
 
 Pull requests and pushes to `main` run lint, type-check, build and tests via GitHub Actions (see `.github/workflows/ci.yml`).
 
+`.github/workflows/code-health.yml` fails a pull request that adds dead code (Knip: an unused file,
+export, type or dependency) or a new duplicated block (jscpd). Debt already on `main` is ratcheted:
+`.knip-suppressions.json` lists the unused exports and types it allows, and the jscpd allowance is the
+clones on the PR's base, capped at `baseline-count`. After removing debt, run
+`npx knip --prune-suppressions` and lower `baseline-count`, so it cannot come back.
+
 ## Deployment
 
 The site is served at [frazzledproductions.com](https://frazzledproductions.com) and www by the
