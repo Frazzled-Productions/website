@@ -1,4 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["open-next.config.ts", "scripts/*.mjs"]
+  "entry": ["open-next.config.ts", "scripts/smoke.mjs", "scripts/support-focus.mjs"]
 }

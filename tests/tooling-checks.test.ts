@@ -203,6 +203,23 @@ test('code health: Knip and jscpd gate every PR, with the debt on main ratcheted
   assert.equal(symbols.length, 11, 'the suppressions only shrink: prune them when debt is removed');
 });
 
+test('code health: knip.json names each entry point, so an orphan script is still reported', async () => {
+  const { existsSync, readdirSync, readFileSync } = await import('node:fs');
+  const root = join(scripts, '..');
+  const { entry } = JSON.parse(readFileSync(join(root, 'knip.json'), 'utf8')) as { entry: string[] };
+  for (const path of entry) {
+    assert.doesNotMatch(path, /[*?{}[\]!]/, `${path}: a glob would make any matching file an entry point`);
+    assert.ok(existsSync(join(root, path)), `${path} does not exist`);
+  }
+  // Knip finds scripts run from package.json itself; every other script must be named in knip.json.
+  const pkgScripts = Object.values(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts).join('\n');
+  for (const file of readdirSync(scripts)) {
+    const path = `scripts/${file}`;
+    assert.ok(entry.includes(path) || pkgScripts.includes(path),
+      `${path} is neither run from package.json nor a knip.json entry: delete it or name it`);
+  }
+});
+
 // --- check-required-routes.mjs (#30) --------------------------------------------------------------
 
 function routesRepo(routes: unknown, pages: string[]): Files {

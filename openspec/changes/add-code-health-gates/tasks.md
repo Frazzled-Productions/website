@@ -12,6 +12,9 @@
 - [x] 2.2 `knip.json` entries and `.knip-suppressions.json`. Verify: Knip exits 0 with "(11 suppressed)";
       adding an unused export to `app/lib/guides.ts` makes it exit 1.
 - [x] 2.3 README "CI" section.
+- [x] 2.4 (review) `knip.json` names each script entry point by path, not `scripts/*.mjs`; test "code
+      health: knip.json names each entry point, so an orphan script is still reported". Verify: an
+      unreferenced `scripts/orphan-probe.mjs` makes Knip exit 1 and the test fail.
 
 ## 3. Checks
 
