@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Kit } from "../lib/affiliate-resources";
+import { AffiliateLink } from "./AffiliateLink";
 
 export function kitMetadata(kit: Kit): Metadata {
   return {
@@ -11,42 +12,185 @@ export function kitMetadata(kit: Kit): Metadata {
   };
 }
 
-export function KitLink({ kit }: { kit: Kit }) {
+export function FeatureGrid({ features }: { features: ReadonlyArray<{ title: string; body: string }> }) {
   return (
-    <p className="rc-prose mb-10">
-      <Link href={kit.path}>{kit.title}</Link>
-    </p>
+    <div className="grid gap-6 sm:grid-cols-2 mb-16">
+      {features.map((feature) => (
+        <div key={feature.title} className="project-card p-6 rounded-lg">
+          <h2
+            className="text-lg font-bold mb-2"
+            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
+          >
+            {feature.title}
+          </h2>
+          <p className="leading-relaxed" style={{ color: "var(--text-muted)" }}>
+            {feature.body}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ToolCallout({
+  heading,
+  summary,
+  href,
+  cta,
+  pillClass,
+  compact = false,
+}: {
+  heading: string;
+  summary: string;
+  href: string;
+  cta: string;
+  pillClass: "rc-pill" | "ly-pill";
+  compact?: boolean;
+}) {
+  return (
+    <aside
+      aria-label={heading}
+      className={`project-card ${compact ? "p-5 my-8" : "p-6 mb-6"} flex flex-wrap items-center justify-between gap-4`}
+    >
+      <div className="max-w-lg">
+        <h2
+          className="text-lg font-bold mb-1"
+          style={{ fontFamily: "var(--display)", color: "var(--text)", marginTop: 0 }}
+        >
+          {heading}
+        </h2>
+        <p className="text-sm leading-relaxed mb-0" style={{ color: "var(--text-muted)" }}>
+          {summary}
+        </p>
+      </div>
+      <Link
+        href={href}
+        className={`${pillClass} font-bold shrink-0`}
+        style={{ color: "var(--accent)", borderColor: "var(--accent)", textDecoration: "none" }}
+      >
+        {cta}
+      </Link>
+    </aside>
+  );
+}
+
+export function KitCallout({ kit, compact = false }: { kit: Kit; compact?: boolean }) {
+  return (
+    <ToolCallout
+      heading={kit.calloutHeading}
+      summary={kit.calloutSummary}
+      href={kit.path}
+      cta={kit.calloutCta}
+      pillClass={kit.pillClass}
+      compact={compact}
+    />
   );
 }
 
 export function ResourceKit({ kit }: { kit: Kit }) {
-  const links = kit.items.flatMap((item) => item.links);
-  const paid = links.some((link) => link.paid);
-  const associate = links.some((link) => link.paid && (link.shop === "UK" || link.shop === "US"));
+  const allLinks = kit.categories.flatMap((category) => category.picks.flatMap((pick) => pick.links));
+  const paid = allLinks.some((link) => link.paid);
+  const unpaid = allLinks.some((link) => !link.paid);
+  const associate = allLinks.some((link) => link.paid && (link.shop === "UK" || link.shop === "US"));
+
   return (
     <div className="rc-prose">
-      <h1 className="text-4xl md:text-5xl font-bold mb-6" style={{ fontFamily: "var(--display)", color: "var(--text)" }}>
+      <h1
+        className="text-4xl md:text-5xl font-bold mb-5"
+        style={{ fontFamily: "var(--display)", color: "var(--text)" }}
+      >
         {kit.title}
       </h1>
-      <aside className="rounded-xl border p-5 mb-6" style={{ borderColor: "var(--accent)" }}>
-        <strong>{paid ? "Ad · Affiliate links" : "Affiliate disclosure"}</strong>
-        <div>
+      <p className="text-lg leading-relaxed mb-6">{kit.intro}</p>
+
+      <aside className="kit-disclosure rounded-xl border p-5 mb-8" aria-label="Affiliate disclosure">
+        <strong className="block mb-1">{paid ? "Ad · Affiliate links" : "Affiliate disclosure"}</strong>
+        <p className="mb-0 text-sm leading-relaxed">
           {paid
             ? "If you buy through a link marked Ad, Frazzled Productions Ltd may earn a small commission at no extra cost to you."
             : "Frazzled Productions Ltd earns no commission from these recommendations."}
           {associate && " As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases."}
-        </div>
+          {paid && unpaid && " Retailers without an Ad label are unpaid recommendations."}
+          {" Prices are typical UK and US retail ranges and change with sales and stock."}
+        </p>
       </aside>
-      <p className="text-lg">{kit.description}</p>
-      {kit.items.map(({ title, advice, links }) => (
-        <section key={title} aria-label={title}>
-          <h2>{title}</h2>
-          <p>{advice}</p>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 font-bold">
-            {links.map(({ shop, href, label, paid }) => (
-              <a key={shop} href={href} rel={paid ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}>
-                {paid && "Ad · "}{label}<span className="sr-only"> for {title}</span>
-              </a>
+
+      <nav aria-label="Kit categories" className="flex flex-wrap gap-2 mb-10">
+        {kit.categories.map((category) => (
+          <a key={category.id} href={`#${category.id}`} className="kit-jump-link">
+            {category.title}
+          </a>
+        ))}
+      </nav>
+
+      {kit.categories.map((category) => (
+        <section
+          key={category.id}
+          id={category.id}
+          aria-label={category.title}
+          className="mb-14 scroll-mt-8"
+        >
+          <h2 className="mt-0 mb-2">{category.title}</h2>
+          <p className="mb-6">{category.summary}</p>
+          <div className="grid gap-5">
+            {category.picks.map((pick) => (
+              <article key={pick.id} className="kit-card p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="kit-tier" data-tier={pick.tier}>
+                      {pick.tier}
+                    </span>
+                    <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+                      {pick.brand}
+                    </span>
+                  </div>
+                  <span className="kit-price-badge">{pick.priceRange}</span>
+                </div>
+
+                <h3 className="mt-0 mb-3 text-xl font-bold" style={{ color: "var(--text)" }}>
+                  {pick.name}
+                </h3>
+
+                <dl className="kit-verdict grid gap-3 sm:grid-cols-2 mb-5">
+                  <div className="kit-verdict-box">
+                    <dt className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "var(--text)" }}>
+                      Why get it
+                    </dt>
+                    <dd className="m-0 text-sm leading-relaxed">{pick.whyGetIt}</dd>
+                  </div>
+                  <div className="kit-verdict-box">
+                    <dt className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: "var(--text)" }}>
+                      Why skip it
+                    </dt>
+                    <dd className="m-0 text-sm leading-relaxed">{pick.whySkipIt}</dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-3">
+                  {pick.links.map(({ shop, href, label, paid: isPaid }) => (
+                    <AffiliateLink
+                      key={shop}
+                      href={href}
+                      paid={isPaid}
+                      className="kit-retailer-link"
+                      tracking={{
+                        app: kit.app,
+                        hub: kit.path,
+                        item_id: pick.id,
+                        item_name: pick.name,
+                        category: category.title,
+                        price_tier: pick.tier,
+                        retailer: label,
+                        paid: isPaid,
+                      }}
+                    >
+                      {isPaid && "Ad · "}
+                      {label}
+                      <span className="sr-only"> for {pick.name}</span>
+                    </AffiliateLink>
+                  ))}
+                </div>
+              </article>
             ))}
           </div>
         </section>

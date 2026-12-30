@@ -39,6 +39,8 @@ Environment variables (see `.env.example`):
 | --- | --- |
 | `KOFI_URL` | Full URL of the studio's Ko-fi page (e.g. `https://ko-fi.com/frazzledproductions`). The home page's **Support** section only renders when this is set at build, so the donation mechanism stays off the live site until it is set as the `KOFI_URL` repository variable, which `deploy.yml` passes to the production build. |
 | `NEXT_PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics site token (a public site tag, not a secret). When set at build, every page loads the Cloudflare Web Analytics beacon; unset (local and preview builds) means no beacon. Set as a repository variable for production only. |
+| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog EU project API key (a public write-only key, not a secret) for cookieless, zero-PII `affiliate_link_clicked` events on `/roast-conductor/kit` and `/loop-year/supplies`. Unset locally and in previews, so clicks gracefully no-op. |
+| `NEXT_PUBLIC_POSTHOG_HOST` | Optional HTTPS host override for PostHog EU click capture; defaults to `https://eu.i.posthog.com`. |
 | `NEXT_PUBLIC_SENTRY_DSN` | Address of the Sentry project `website` for anonymous error reports. Only a Sentry EU address (`*.ingest.de.sentry.io`) is accepted; unset or anything else means no error reports. Set as a repository variable for production only. |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Used at build to upload source maps to Sentry, so stack traces are readable. The first two are repository variables; the token is a secret in the `production` environment. Without the token no source maps are made. |
 
@@ -77,15 +79,17 @@ app/
   fan-projects/
     page.tsx          Fan projects page (Poké Memory card; no Ko-fi, website #119)
   components/
+    AffiliateLink.tsx Outbound retailer anchor firing cookieless, zero-PII click events
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
-    AppGuidesList.tsx Published guides and optional kit link on each product page
+    AppGuidesList.tsx Published guides list on each product page
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
-    ResourceKit.tsx   Shared kit and commission disclosure
+    ResourceKit.tsx   Shared tiered kit hub, hero callout and commission disclosure
     GuideIndex.tsx    The list of one app's published guides, for its guides index page
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event
   lib/
-    affiliate-resources.ts   Kit copy, destinations and optional tracking
+    affiliate-resources.ts   Community-researched tiered kit copy, destinations and optional tracking
+    affiliate-tracking.ts    Zero-PII PostHog EU affiliate click fetch tracker and traffic-source classifier
     blanket-planner.ts Pure logic for the temperature blanket palette planner (bands, presets, 30-day strip)
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build

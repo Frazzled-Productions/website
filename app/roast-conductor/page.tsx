@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
+import { FeatureGrid, KitCallout, ToolCallout } from "../components/ResourceKit";
+import { kitchen } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
 const description =
@@ -137,6 +139,13 @@ export default function RoastConductorPage() {
         >
           On the App Store
         </a>
+        <Link
+          href={kitchen.path}
+          className="rc-pill font-bold"
+          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
+        >
+          {kitchen.navLabel}
+        </Link>
       </div>
       <p
         className="text-lg md:text-xl leading-relaxed mb-12"
@@ -158,42 +167,17 @@ export default function RoastConductorPage() {
         </ol>
       </figure>
 
-      <div className="project-card p-6 mb-10 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2
-            className="text-lg font-bold mb-1"
-            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-          >
-            Try the Sunday roast timing calculator
-          </h2>
-          <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            Choose your joint, weight, sides and serving time to build a backwards timetable and spot oven clashes in your browser.
-          </p>
-        </div>
-        <Link
-          href="/roast-conductor/calculator"
-          className="rc-pill font-bold shrink-0"
-          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
-        >
-          Open timing calculator
-        </Link>
-      </div>
+      <KitCallout kit={kitchen} />
 
-      <div className="grid gap-6 sm:grid-cols-2 mb-16">
-        {features.map((feature) => (
-          <div key={feature.title} className="project-card p-6 rounded-lg">
-            <h2
-              className="text-lg font-bold mb-2"
-              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-            >
-              {feature.title}
-            </h2>
-            <p className="leading-relaxed" style={{ color: "var(--text-muted)" }}>
-              {feature.body}
-            </p>
-          </div>
-        ))}
-      </div>
+      <ToolCallout
+        heading="Try the Sunday roast timing calculator"
+        summary="Choose your joint, weight, sides and serving time to build a backwards timetable and spot oven clashes in your browser."
+        href="/roast-conductor/calculator"
+        cta="Open timing calculator"
+        pillClass="rc-pill"
+      />
+
+      <FeatureGrid features={features} />
 
       <div className="rc-prose">
         <h2>What’s included</h2>

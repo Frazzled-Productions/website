@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { kitForApp } from "../lib/affiliate-resources";
 import { APPS, formatGuideDate, type Guide, type GuideApp } from "../lib/guides";
+import { KitCallout } from "./ResourceKit";
 
 // The guide index for one app, shared by every app section's /guides page.
 // The page itself returns a 404 when there is nothing published, so this always has guides.
 export function GuideIndex({ app, guides }: { app: GuideApp; guides: Guide[] }) {
   const { name, path } = APPS[app];
+  const kit = kitForApp(app);
   return (
     <div className="rc-prose">
       <h1
@@ -17,6 +20,7 @@ export function GuideIndex({ app, guides }: { app: GuideApp; guides: Guide[] }) 
         Practical guides from the makers of <Link href={path}>{name}</Link>, with the sources
         for every figure.
       </p>
+      {kit && <KitCallout kit={kit} compact />}
       <ul style={{ listStyle: "none", paddingLeft: 0 }}>
         {guides.map((guide) => (
           <li key={guide.slug} className="mt-8">

@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           >
             Website privacy notice
           </h1>
-          <p>Effective 22 December 2026</p>
+          <p>Effective 30 December 2026</p>
 
           <p className="text-lg">
             <strong>In short:</strong> this website has no accounts, no sign-up
@@ -111,6 +111,25 @@ export default function PrivacyPage() {
             number, nothing else: no IP address, no device details, no page
             address and no time of day. We keep the totals for as long as they
             help us see how the site is used. It counts clicks, not visitors.
+          </p>
+          <p>
+            When you click a retailer link on our{" "}
+            <Link href="/roast-conductor/kit">Roast Conductor kitchen kit</Link>{" "}
+            or <Link href="/loop-year/supplies">Loop Year supplies</Link> pages,
+            your browser may send a single anonymous click event to{" "}
+            <a
+              href="https://posthog.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PostHog EU Cloud
+            </a>{" "}
+            (eu.i.posthog.com), hosted in the European Union. It records only the
+            product, category, price tier, retailer, whether the link is an
+            affiliate link, and a coarse traffic source bucket (in-app, search,
+            social, internal, direct or referral). It sets no cookies, uses no
+            browser storage, strips IP addresses and never forwards raw referrer
+            URLs or personal details.
           </p>
 
           <h2>Error reports</h2>

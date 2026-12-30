@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
+import { FeatureGrid, KitCallout, ToolCallout } from "../components/ResourceKit";
+import { supplies } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
 const description =
@@ -111,6 +113,13 @@ export default function LoopYearPage() {
         <a href="https://apps.apple.com/app/id6821422004" className="store-link font-bold">
           Download on the App Store
         </a>
+        <Link
+          href={supplies.path}
+          className="ly-pill font-bold"
+          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
+        >
+          {supplies.navLabel}
+        </Link>
       </div>
       <p
         className="text-lg md:text-xl leading-relaxed mb-12"
@@ -123,42 +132,17 @@ export default function LoopYearPage() {
 
       <div className="yarn mb-10" aria-hidden="true" />
 
-      <div className="project-card p-6 mb-10 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2
-            className="text-lg font-bold mb-1"
-            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-          >
-            Try the temperature blanket palette planner
-          </h2>
-          <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            Pick °C or °F, a climate preset and 8 to 12 yarn colours to test your bands on a 30-day sample strip in your browser.
-          </p>
-        </div>
-        <Link
-          href="/loop-year/planner"
-          className="ly-pill font-bold shrink-0"
-          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
-        >
-          Open palette planner
-        </Link>
-      </div>
+      <KitCallout kit={supplies} />
 
-      <div className="grid gap-6 sm:grid-cols-2 mb-16">
-        {features.map((feature) => (
-          <div key={feature.title} className="project-card p-6 rounded-lg">
-            <h2
-              className="text-lg font-bold mb-2"
-              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-            >
-              {feature.title}
-            </h2>
-            <p className="leading-relaxed" style={{ color: "var(--text-muted)" }}>
-              {feature.body}
-            </p>
-          </div>
-        ))}
-      </div>
+      <ToolCallout
+        heading="Try the temperature blanket palette planner"
+        summary="Pick °C or °F, a climate preset and 8 to 12 yarn colours to test your bands on a 30-day sample strip in your browser."
+        href="/loop-year/planner"
+        cta="Open palette planner"
+        pillClass="ly-pill"
+      />
+
+      <FeatureGrid features={features} />
 
       <div className="rc-prose">
         <h2>What’s included</h2>
