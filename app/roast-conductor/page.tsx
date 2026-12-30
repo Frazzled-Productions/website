@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { kitchen } from "../lib/affiliate-resources";
 import { AppGuidesList } from "../components/AppGuidesList";
 import { serialiseJsonLd } from "../lib/json-ld";
 
@@ -223,6 +224,9 @@ export default function RoastConductorPage() {
         </p>
       </div>
 
+      <p className="rc-prose mb-10">
+        <Link href={kitchen.path}>{kitchen.title}</Link>
+      </p>
       <AppGuidesList app="roast-conductor" />
     </>
   );

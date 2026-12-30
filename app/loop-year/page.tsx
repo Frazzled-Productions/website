@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { supplies } from "../lib/affiliate-resources";
 import { AppGuidesList } from "../components/AppGuidesList";
 import { serialiseJsonLd } from "../lib/json-ld";
 
@@ -186,6 +187,9 @@ export default function LoopYearPage() {
         </p>
       </div>
 
+      <p className="rc-prose mb-10">
+        <Link href={supplies.path}>{supplies.title}</Link>
+      </p>
       <AppGuidesList app="loop-year" />
     </>
   );
