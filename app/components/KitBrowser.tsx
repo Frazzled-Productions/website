@@ -2,8 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { Destination, Kit, Market } from "../lib/affiliate-resources";
+import type { Destination, Kit, Market, UnitKind } from "../lib/affiliate-resources";
 import { AffiliateLink } from "./AffiliateLink";
+
+function unitKindLabel(kind: UnitKind, market: Market): string {
+  switch (kind) {
+    case "single":
+      return "Single items";
+    case "set":
+      return "Complete sets";
+    case "assortment":
+      return market === "US" ? "Multi-color packs" : "Multi-colour packs";
+    case "bundle":
+      return "Starter bundles";
+  }
+}
 
 function readHashMarket(): Market | null {
   if (typeof window === "undefined") return null;
@@ -74,7 +87,7 @@ export function KitBrowser({ kit, initialMarket = "UK" }: { kit: Kit; initialMar
             ? "Some links on this page are affiliate links. If you buy through them, Frazzled Productions Ltd may earn a small commission at no extra cost to you."
             : "Frazzled Productions Ltd earns no commission from these recommendations."}
           {associate && " As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases."}
-          {paid && unpaid && " Specialist retailers without affiliate programmes are unpaid editorial recommendations."}
+          {paid && unpaid && " Specialist retailers without active affiliate links yet are unpaid recommendations."}
           {" Prices are typical retail ranges and change with sales and stock."}
         </p>
       </aside>
@@ -171,11 +184,12 @@ export function KitBrowser({ kit, initialMarket = "UK" }: { kit: Kit; initialMar
           key={category.id}
           id={category.id}
           aria-label={category.title}
+          data-unit-kind={category.unitKind}
           className="kit-category-head mb-14 scroll-mt-8"
         >
           <div className="mb-5">
             <span className="feature-index" aria-hidden="true">
-              {String(categoryIndex + 1).padStart(2, "0")}
+              {String(categoryIndex + 1).padStart(2, "0")} · {unitKindLabel(category.unitKind, market)}
             </span>
             <h2 className="!mt-0 !mb-2 text-2xl sm:text-3xl tracking-tight">{category.title}</h2>
             <p className="!mb-0 max-w-2xl">{category.summary}</p>
@@ -203,7 +217,7 @@ export function KitBrowser({ kit, initialMarket = "UK" }: { kit: Kit; initialMar
 
           <div className="grid gap-5">
             {category.picks.map((pick) => (
-              <article key={pick.id} data-tier={pick.tier} className="kit-card">
+              <article key={pick.id} data-tier={pick.tier} data-unit-kind={pick.unitKind} className="kit-card">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="kit-tier" data-tier={pick.tier}>

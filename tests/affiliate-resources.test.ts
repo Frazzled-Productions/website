@@ -9,6 +9,7 @@ import {
   type Destination,
   type Kit,
   type Market,
+  type UnitKind,
 } from "../app/lib/affiliate-resources.ts";
 import {
   AFFILIATE_CLICK_EVENT,
@@ -23,8 +24,21 @@ import { CONTENT_SECURITY_POLICY } from "../next.config.ts";
 import { renderTsxModule } from "./render-tsx.ts";
 
 const DIRECT_ASIN_PATH = /^\/dp\/[A-Z0-9]{10}$/;
+const AMAZON_UK_CANONICAL = /^https:\/\/www\.amazon\.co\.uk\/dp\/[A-Z0-9]{10}\?tag=frazzledltd-21$/;
+const AMAZON_US_CANONICAL = /^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}\?tag=frazzledltd-20$/;
 const GENERIC_CATEGORY_PATH =
   /^\/?$|\/collections\/|\/en-(?:gb|us)\/l\/|\/(?:yarn|packs|products)\/?$/i;
+
+// Rule 1 allowlist: approved Amazon Associates stores + actively applied-for partner shops only.
+const APPLIED_PARTNER_HOSTS: Record<string, string> = {
+  LoveCrafts: "www.lovecrafts.com",
+  "The Knitting Network": "www.theknittingnetwork.co.uk",
+  WoolBox: "www.woolbox.co.uk",
+  "Knit Picks": "www.knitpicks.com",
+  Lakeland: "www.lakeland.co.uk",
+};
+
+const VALID_UNIT_KINDS = new Set<UnitKind>(["single", "set", "assortment", "bundle"]);
 
 function assertDirectProductLink(link: Destination, market: Market, context: string) {
   const url = new URL(link.href);
@@ -36,18 +50,30 @@ function assertDirectProductLink(link: Destination, market: Market, context: str
   if (isAmazon) {
     const expectedHost = market === "UK" ? "www.amazon.co.uk" : "www.amazon.com";
     const expectedTag = market === "UK" ? "frazzledltd-21" : "frazzledltd-20";
+    const expectedPattern = market === "UK" ? AMAZON_UK_CANONICAL : AMAZON_US_CANONICAL;
     assert.equal(url.hostname, expectedHost, `${context} must target ${expectedHost}`);
     assert.match(url.pathname, DIRECT_ASIN_PATH, `${context} must use canonical /dp/<ASIN>`);
     assert.equal(url.searchParams.get("tag"), expectedTag, `${context} must carry ${expectedTag}`);
+    assert.match(link.href, expectedPattern, `${context} must match canonical tagged Amazon URL`);
     assert.equal(link.paid, true, `${context} must be marked paid`);
   } else {
-    assert.equal(url.searchParams.has("tag"), false, `${context} unpaid link must omit Amazon tag`);
+    const expectedHost = APPLIED_PARTNER_HOSTS[link.retailer];
+    assert.ok(
+      expectedHost,
+      `${context} links to disallowed or unapplied retailer "${link.retailer}" (${link.href})`,
+    );
+    assert.equal(
+      url.hostname,
+      expectedHost,
+      `${context} host "${url.hostname}" must match allowlisted host "${expectedHost}"`,
+    );
+    assert.equal(url.searchParams.has("tag"), false, `${context} unpaid partner link must omit Amazon tag`);
     assert.doesNotMatch(
       url.pathname,
       GENERIC_CATEGORY_PATH,
       `${context} must point to a specific product page, not a generic category URL (${link.href})`,
     );
-    assert.equal(link.paid, false, `${context} specialist retailer must be unpaid`);
+    assert.equal(link.paid, false, `${context} applied-for partner must stay unpaid until approved`);
   }
 }
 
@@ -94,13 +120,17 @@ for (const kit of [supplies, kitchen]) {
         }
       }
 
-      const expectedMinCategories = kit.app === "roast-conductor" ? 7 : 6;
+      const expectedMinCategories = 8;
       assert.ok(
         region.categories.length >= expectedMinCategories,
         `${kit.path} (${market}) should have at least ${expectedMinCategories} task-first categories`,
       );
 
       for (const category of region.categories) {
+        assert.ok(
+          VALID_UNIT_KINDS.has(category.unitKind),
+          `${category.id} (${market}) must declare a valid unitKind`,
+        );
         assert.ok(category.pickThisIf.length >= 3, `${category.id} (${market}) must include Pick this if guidance`);
         const tiers = new Set(category.picks.map((pick) => pick.tier));
         assert.ok(tiers.has("Budget"), `${category.id} (${market}) must include a Budget pick`);
@@ -108,6 +138,11 @@ for (const kit of [supplies, kitchen]) {
         assert.ok(tiers.has("Splurge"), `${category.id} (${market}) must include a Splurge pick`);
 
         for (const pick of category.picks) {
+          assert.equal(
+            pick.unitKind,
+            category.unitKind,
+            `${pick.id} (${market}) has unitKind "${pick.unitKind}" inside "${category.id}" (${category.unitKind}) - single items and sets must never mix`,
+          );
           assert.ok(
             pick.priceRange.includes(currencySymbol),
             `${pick.id} priceRange must include ${currencySymbol}`,
@@ -143,33 +178,63 @@ for (const kit of [supplies, kitchen]) {
   });
 }
 
-test("Roast Conductor and Loop Year cover task-first categories, equal Crochet & Knitting, and planner links", () => {
-  const rcCategoriesUk = kitchen.regions.UK.categories.map((c) => c.id);
-  assert.deepEqual(rcCategoriesUk, [
-    "instant-read-thermometers",
-    "leave-in-probes",
-    "oven-thermometers",
-    "roasting-tins",
-    "potato-trays-and-basting",
-    "carving",
-    "gravy-making",
-  ]);
+test("Roast Conductor and Loop Year separate single tools from sets and enforce strict unitKind purity", () => {
+  const expectedRoastCategories = [
+    ["instant-read-thermometers", "single"],
+    ["leave-in-probes", "single"],
+    ["oven-thermometers", "single"],
+    ["roasting-pan-sets", "set"],
+    ["potato-roasting-trays", "single"],
+    ["carving-knives", "single"],
+    ["carving-boards", "single"],
+    ["gravy-fat-separators", "single"],
+  ] as const;
+
+  const expectedLoopYearCategories = [
+    ["colour-packs-and-bundles", "assortment"],
+    ["individual-yarns", "single"],
+    ["single-crochet-hooks", "single"],
+    ["crochet-hook-sets", "set"],
+    ["single-circular-needles", "single"],
+    ["interchangeable-needle-sets", "set"],
+    ["blocking-mats", "set"],
+    ["yarn-storage", "single"],
+  ] as const;
+
   for (const market of ["UK", "US"] as const) {
+    assert.deepEqual(
+      kitchen.regions[market].categories.map((c) => [c.id, c.unitKind]),
+      expectedRoastCategories,
+      `Roast Conductor (${market}) must keep single tools and pan+rack sets in distinct categories`,
+    );
     const titles = kitchen.regions[market].categories.map((c) => c.title).join(" ");
     assert.doesNotMatch(titles, /gravy boat|gravy jug/i, "Roast Conductor must cut gravy boat filler");
-  }
 
-  const lyCategoriesUk = supplies.regions.UK.categories.map((c) => c.id);
-  assert.deepEqual(lyCategoriesUk, [
-    "colour-packs-and-bundles",
-    "individual-yarns",
-    "crochet-hooks",
-    "knitting-needles",
-    "blocking-and-finishing",
-    "tracking-and-storage",
-  ]);
+    assert.deepEqual(
+      supplies.regions[market].categories.map((c) => [c.id, c.unitKind]),
+      expectedLoopYearCategories,
+      `Loop Year (${market}) must separate single hooks/needles/balls from sets and multi-colour packs`,
+    );
 
-  for (const market of ["UK", "US"] as const) {
+    // Every single category across both guides must have strictly uniform unitKind across all picks.
+    for (const kit of [kitchen, supplies]) {
+      for (const bundle of kit.regions[market].bundles) {
+        assert.equal(bundle.unitKind, "bundle", `${bundle.id} must have unitKind "bundle"`);
+      }
+      for (const cat of kit.regions[market].categories) {
+        const distinctKinds = new Set(cat.picks.map((p) => p.unitKind));
+        assert.equal(
+          distinctKinds.size,
+          1,
+          `${kit.path} (${market}) category "${cat.id}" mixes unit kinds: ${[...distinctKinds].join(", ")}`,
+        );
+        assert.ok(
+          distinctKinds.has(cat.unitKind),
+          `${kit.path} (${market}) category "${cat.id}" pick unitKind must match category unitKind`,
+        );
+      }
+    }
+
     const bundleTitles = supplies.regions[market].bundles.map((b) => b.title).join(" ");
     assert.match(bundleTitles, /Crochet/i, `${market} Loop Year must include a Crochet starter bundle`);
     assert.match(bundleTitles, /Knitting/i, `${market} Loop Year must include a Knitting starter bundle`);
@@ -177,6 +242,17 @@ test("Roast Conductor and Loop Year cover task-first categories, equal Crochet &
     const individualYarnCat = supplies.regions[market].categories[1];
     assert.equal(yarnPackCat.toolLink?.href, "/loop-year/planner");
     assert.equal(individualYarnCat.toolLink?.href, "/loop-year/planner");
+
+    // Pack/colour truth: multi-colour pack links must never point at single-colour Value Packs.
+    for (const packPick of yarnPackCat.picks) {
+      for (const link of packPick.links) {
+        assert.doesNotMatch(
+          link.href,
+          /10-ball-value-pack|value-pack-5-x-100g/i,
+          `${packPick.id} must not link a single-colour value pack in the multi-colour assortment category`,
+        );
+      }
+    }
   }
 });
 
@@ -270,11 +346,11 @@ const sampleClick: AffiliateClickPayload = {
   app: "roast-conductor",
   hub: "/roast-conductor/kit",
   item_id: "uk-eti-thermapen-one",
-  item_name: "ETI Thermapen ONE",
+  item_name: "ETI Thermapen ONE Digital Meat Thermometer",
   category: "Instant-read thermometers",
   price_tier: "Splurge",
-  retailer: "Thermapen UK",
-  paid: false,
+  retailer: "Amazon UK",
+  paid: true,
   region: "uk",
 };
 
@@ -316,11 +392,11 @@ test("trackAffiliateClick sends exact zero-PII payload with region to PostHog EU
       app: "roast-conductor",
       hub: "/roast-conductor/kit",
       item_id: "uk-eti-thermapen-one",
-      item_name: "ETI Thermapen ONE",
+      item_name: "ETI Thermapen ONE Digital Meat Thermometer",
       category: "Instant-read thermometers",
       price_tier: "Splurge",
-      retailer: "Thermapen UK",
-      paid: false,
+      retailer: "Amazon UK",
+      paid: true,
       region: "uk",
       traffic_source: "in_app",
       app_source: "roast_conductor_app",
