@@ -116,12 +116,14 @@ jobs:
         /privacy
         /roast-conductor
         /roast-conductor/calculator
+        /roast-conductor/kit
         /roast-conductor/privacy
         /roast-conductor/sample-recipe
         /roast-conductor/support
         /roast-conductor/terms
         /loop-year
         /loop-year/planner
+        /loop-year/supplies
         /loop-year/privacy
         /loop-year/support
         /loop-year/terms

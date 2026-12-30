@@ -1,9 +1,22 @@
 import Link from "next/link";
 import { APPS, publishedGuides, type GuideApp } from "../lib/guides";
 
-// The "Guides" section at the foot of an app's product page. Read from content/ at build;
-// renders nothing while the app has no published guide, so the page is unchanged until then.
+import { kitchen, supplies } from "../lib/affiliate-resources";
+import { KitLink } from "./ResourceKit";
+
+const kits = { "loop-year": supplies, "roast-conductor": kitchen, koinori: null };
+
 export function AppGuidesList({ app }: { app: GuideApp }) {
+  const kit = kits[app];
+  return (
+    <>
+      <GuideLinks app={app} />
+      {kit && <KitLink kit={kit} />}
+    </>
+  );
+}
+
+function GuideLinks({ app }: { app: GuideApp }) {
   const guides = publishedGuides(app);
   if (guides.length === 0) return null;
   const { path } = APPS[app];

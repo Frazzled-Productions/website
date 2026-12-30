@@ -78,12 +78,14 @@ app/
     page.tsx          Fan projects page (Poké Memory card; no Ko-fi, website #119)
   components/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
-    AppGuidesList.tsx The "Guides" list on an app's product page (nothing while none is published)
+    AppGuidesList.tsx Published guides and optional kit link on each product page
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
+    ResourceKit.tsx   Shared kit and commission disclosure
     GuideIndex.tsx    The list of one app's published guides, for its guides index page
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event
   lib/
+    affiliate-resources.ts   Kit copy, destinations and optional tracking
     blanket-planner.ts Pure logic for the temperature blanket palette planner (bands, presets, 30-day strip)
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
@@ -111,6 +113,8 @@ app/
       page.tsx        Loop Year guides index (a 404 until a guide is published)
       [slug]/
         page.tsx      One published Loop Year guide (drafts are 404s)
+    supplies/
+      page.tsx        loop-year equipment guide
     planner/
       BlanketPlanner.tsx Interactive client component for the temperature blanket palette planner
       page.tsx        Temperature blanket palette planner page (/loop-year/planner)
@@ -125,6 +129,8 @@ app/
   roast-conductor/
     layout.tsx        Shared header, navigation and footer for the Roast Conductor pages
     page.tsx          Roast Conductor product page
+    kit/
+      page.tsx        roast-conductor equipment guide
     calculator/
       RoastCalculator.tsx Interactive client component for the Sunday roast timing calculator
       page.tsx        Sunday roast timing calculator page (/roast-conductor/calculator)
