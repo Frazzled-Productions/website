@@ -188,7 +188,9 @@ November 2026). The two hostnames are Worker Custom Domains attached in Cloudfla
 `.github/workflows/deploy.yml` deploys with wrangler:
 
 - **Push to `main`:** tests, `npm run cf:build`, D1 migrations applied to `website-events` and to
-  `website-events-preview`, then `npm run cf:deploy` to the Worker `website`.
+  `website-events-preview`, `npm run cf:deploy` to the Worker `website`, then the shared post-deploy
+  smoke check (`Frazzled-Productions/.github` `web-deploy-smoke.yml`) verifying HTTP 200 and the 6
+  security headers across all live routes on `https://frazzledproductions.com`.
 - **Pull request:** tests and the same build without the analytics token, with no Cloudflare token;
   the built `.open-next/` is kept for a day as the artefact `preview-bundle`. When that run passes
   for a branch of this repo into `main`, `.github/workflows/preview-upload.yml` uploads it as a preview

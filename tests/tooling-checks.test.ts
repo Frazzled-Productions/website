@@ -257,3 +257,65 @@ test('routes: the real list names every App Store page and they all exist', asyn
   assert.deepEqual(routes, ['/roast-conductor/privacy', '/roast-conductor/support', '/loop-year/privacy', '/loop-year/support', '/loop-year/terms']);
   for (const route of routes) assert.ok(existsSync(join(root, 'app', route, 'page.tsx')), route);
 });
+
+// --- Post-deploy live smoke gate ------------------------------------------------------------------
+
+test('deploy: production deploys run the pinned shared web-deploy-smoke workflow over live routes', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parse } = await import('yaml');
+  const { SITEMAP_PATHS } = await import('../app/sitemap.ts');
+  const { SECURITY_HEADERS } = await import('../next.config.ts');
+
+  const root = join(scripts, '..');
+  const deploy = parse(readFileSync(join(root, '.github', 'workflows', 'deploy.yml'), 'utf8')) as {
+    jobs: {
+      production: { outputs?: Record<string, string> };
+      smoke?: {
+        needs?: string | string[];
+        if?: string;
+        permissions?: Record<string, string>;
+        uses?: string;
+        with?: { 'base-url'?: string; paths?: string };
+      };
+    };
+  };
+
+  assert.equal(deploy.jobs.production.outputs?.deployed, '${{ steps.ready.outputs.ok }}');
+
+  const smoke = deploy.jobs.smoke;
+  assert.ok(smoke, 'deploy.yml must define a smoke job');
+  assert.equal(smoke.needs, 'production');
+  assert.match(smoke.if ?? '', /github\.event_name == 'push'/);
+  assert.match(smoke.if ?? '', /needs\.production\.outputs\.deployed == 'true'/);
+  assert.deepEqual(smoke.permissions, {});
+  assert.equal(
+    smoke.uses,
+    'Frazzled-Productions/.github/.github/workflows/web-deploy-smoke.yml@0ac494b03847f8b14ebb7c3e383815e0b44c4216',
+  );
+  assert.equal(smoke.with?.['base-url'], 'https://frazzledproductions.com');
+
+  const smokePaths = (smoke.with?.paths ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  assert.deepEqual([...smokePaths].sort(), [...SITEMAP_PATHS].sort());
+
+  const { routes: requiredRoutes } = JSON.parse(
+    readFileSync(join(root, 'required-routes.json'), 'utf8'),
+  ) as { routes: string[] };
+  for (const route of ['/', '/privacy', ...requiredRoutes]) {
+    assert.ok(smokePaths.includes(route), `smoke paths missing ${route}`);
+  }
+
+  const configuredHeaders = new Set<string>(SECURITY_HEADERS.map((h) => h.key));
+  for (const required of [
+    'Content-Security-Policy',
+    'Strict-Transport-Security',
+    'X-Frame-Options',
+    'X-Content-Type-Options',
+    'Referrer-Policy',
+    'Permissions-Policy',
+  ]) {
+    assert.ok(configuredHeaders.has(required), `SECURITY_HEADERS missing ${required}`);
+  }
+});
