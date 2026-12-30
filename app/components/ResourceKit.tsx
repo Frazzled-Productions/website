@@ -44,7 +44,7 @@ export function ResourceKit({ kit }: { kit: Kit }) {
           <p>{advice}</p>
           <div className="flex flex-wrap gap-x-6 gap-y-3 font-bold">
             {links.map(({ shop, href, label, paid }) => (
-              <a key={shop} href={href} rel={paid ? "noopener noreferrer sponsored nofollow" : "noopener noreferrer nofollow"}>
+              <a key={shop} href={href} rel={paid ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}>
                 {paid && "Ad · "}{label}<span className="sr-only"> for {title}</span>
               </a>
             ))}

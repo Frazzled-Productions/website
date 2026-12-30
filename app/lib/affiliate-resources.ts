@@ -4,7 +4,10 @@ type Shop = Market | YarnShop;
 
 // Add approved Associates tracking IDs by marketplace. Configure OneLink and
 // link the stores in Associates Central separately before relying on localisation.
-const amazonTags: Partial<Record<Market, string>> = {};
+const amazonTags: Partial<Record<Market, string>> = {
+  UK: "frazzledltd-21",
+  US: "frazzledltd-20",
+};
 
 // Add each network's approved tracking ID and deep-link builder here together.
 // Do not guess query parameters or include network credentials in public URLs.
