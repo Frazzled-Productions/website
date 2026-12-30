@@ -176,7 +176,7 @@ const ukRoast: RegionalCatalog = {
       unitKind: "bundle",
       title: "All-out Sunday roast bundle",
       subtitle: "Buy-once UK cookware for big rib roasts, Christmas turkey and clean table carving.",
-      totalEstimate: "~£308-£342 total",
+      totalEstimate: "~£308-£340 total",
       items: [
         {
           id: "bundle-uk-thermapen-one",
@@ -2093,9 +2093,9 @@ const usSupplies: RegionalCatalog = {
           "single",
           "Yarwo Padded Divided Knitting & Crochet Tote Bag",
           "Yarwo",
-          "Heavy-duty padded nylon · 2 main dividers + 4 yarn pockets · single bag",
+          "Heavy-duty padded nylon · two main sections plus four yarn pockets · single bag",
           "$32-$38",
-          "Thick padded walls stand upright beside an armchair even when empty, with two main compartments and four open pockets keeping active temperature colors untangled.",
+          "Thick padded walls stand upright beside an armchair even when empty, with two main sections plus four open yarn pockets keeping active temperature colors untangled.",
           "Slightly firmer nylon shell folds less flat for suitcase packing than soft canvas totes.",
           [amazonProduct("US", "B08HK81VBJ")],
         ),
