@@ -639,3 +639,100 @@ a.project-card:hover, article[data-brand].project-card:hover {
 .ly-strip-row[data-matched="true"] {
   box-shadow: inset 6px 0 0 var(--bg), inset 10px 0 0 var(--text);
 }
+
+/* Curated resource kit hubs (/roast-conductor/kit and /loop-year/supplies) */
+.kit-disclosure {
+  border-color: var(--accent);
+  background: var(--card);
+}
+
+.kit-jump-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid var(--rc-border, var(--line));
+  background: var(--card);
+  color: var(--text) !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.kit-jump-link:hover {
+  border-color: var(--accent);
+  color: var(--accent) !important;
+  opacity: 1 !important;
+}
+
+.kit-card {
+  background: var(--card);
+  border: 1px solid var(--rc-border, var(--line));
+  border-radius: 18px;
+}
+
+.kit-tier {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.kit-tier[data-tier="Budget"] {
+  background: light-dark(#E8F5EC, #163322);
+  color: light-dark(#165B33, #8EE0AD);
+}
+
+.kit-tier[data-tier="Mid-Range"] {
+  background: light-dark(#E8F0FE, #172846);
+  color: light-dark(#1D428A, #9DC0FF);
+}
+
+.kit-tier[data-tier="Splurge"] {
+  background: light-dark(#FBF0E4, #382313);
+  color: light-dark(#7C3A0A, #FFC58A);
+}
+
+.kit-price-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  font: 600 0.8rem/1.4 var(--body);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--rc-surface, var(--bg));
+  border: 1px solid var(--rc-border, var(--line));
+  border-radius: 9999px;
+}
+
+.kit-verdict-box {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--rc-border, var(--line));
+  background: var(--rc-surface, var(--bg));
+}
+
+.kit-retailer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--accent);
+  background: var(--rc-surface, var(--bg));
+  color: var(--accent) !important;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.kit-retailer-link:hover {
+  background: var(--accent);
+  color: var(--bg) !important;
+  opacity: 1 !important;
+}

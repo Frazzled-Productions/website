@@ -29,6 +29,7 @@ export default function RoastConductorLayout({
         >
           <Link href="/roast-conductor" className="rc-nav-link">Roast Conductor</Link>
           <Link href="/roast-conductor/calculator" className="rc-nav-link">Timing calculator</Link>
+          <Link href="/roast-conductor/kit" className="rc-nav-link">Kitchen kit</Link>
           <Link href="/roast-conductor/support" className="rc-nav-link">Support</Link>
           <Link href="/roast-conductor/privacy" className="rc-nav-link">Privacy policy</Link>
           <Link href="/roast-conductor/terms" className="rc-nav-link">Terms of use</Link>

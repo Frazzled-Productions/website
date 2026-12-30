@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
+import { KitCallout } from "../components/ResourceKit";
+import { supplies } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
 const description =
@@ -111,6 +113,13 @@ export default function LoopYearPage() {
         <a href="https://apps.apple.com/app/id6821422004" className="store-link font-bold">
           Download on the App Store
         </a>
+        <Link
+          href={supplies.path}
+          className="ly-pill font-bold"
+          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
+        >
+          {supplies.navLabel}
+        </Link>
       </div>
       <p
         className="text-lg md:text-xl leading-relaxed mb-12"
@@ -122,6 +131,8 @@ export default function LoopYearPage() {
       </p>
 
       <div className="yarn mb-10" aria-hidden="true" />
+
+      <KitCallout kit={supplies} />
 
       <div className="project-card p-6 mb-10 flex flex-wrap items-center justify-between gap-4">
         <div>

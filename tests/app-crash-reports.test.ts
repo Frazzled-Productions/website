@@ -52,5 +52,5 @@ test('the website notice covers its own error reports', () => {
   assert.match(section, /Sentry/);
   assert.match(section, /stored in the EU \(Germany\)/);
   assert.match(section, /no IP address, cookies/);
-  assert.match(notice, /Effective 22 December 2026/);
+  assert.match(notice, /Effective 30 December 2026/);
 });

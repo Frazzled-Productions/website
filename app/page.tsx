@@ -136,6 +136,12 @@ export default function Home() {
             >
               Timing calculator
             </Link>
+            <Link
+              href="/roast-conductor/kit"
+              className="rc-nav-link font-medium underline underline-offset-4"
+            >
+              Kitchen kit
+            </Link>
             <Link href="/roast-conductor/support" className="rc-nav-link hover:underline">
               Support
             </Link>
@@ -187,6 +193,12 @@ export default function Home() {
               className="rc-nav-link font-medium underline underline-offset-4"
             >
               Palette planner
+            </Link>
+            <Link
+              href="/loop-year/supplies"
+              className="rc-nav-link font-medium underline underline-offset-4"
+            >
+              Yarn &amp; supplies
             </Link>
             <Link href="/loop-year/support" className="rc-nav-link hover:underline">
               Support

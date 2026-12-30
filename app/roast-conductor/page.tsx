@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
+import { KitCallout } from "../components/ResourceKit";
+import { kitchen } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
 const description =
@@ -137,6 +139,13 @@ export default function RoastConductorPage() {
         >
           On the App Store
         </a>
+        <Link
+          href={kitchen.path}
+          className="rc-pill font-bold"
+          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
+        >
+          {kitchen.navLabel}
+        </Link>
       </div>
       <p
         className="text-lg md:text-xl leading-relaxed mb-12"
@@ -157,6 +166,8 @@ export default function RoastConductorPage() {
           <li>13:57 · Microwave · Peas</li>
         </ol>
       </figure>
+
+      <KitCallout kit={kitchen} />
 
       <div className="project-card p-6 mb-10 flex flex-wrap items-center justify-between gap-4">
         <div>

@@ -3,15 +3,16 @@ import { withSentryConfig, type SentryBuildOptions } from "@sentry/nextjs/config
 import { sentryDsn } from "./app/lib/sentry-privacy.ts";
 
 // Content Security Policy for static prerendered pages on Cloudflare Workers.
-// Allows Cloudflare Web Analytics (production only), the optional Ko-fi embed modal,
-// same-origin click counts (/api/event) and the same-origin Sentry tunnel (/monitoring).
+// Allows Cloudflare Web Analytics (production only), PostHog EU cookieless click capture,
+// the optional Ko-fi embed modal, same-origin click counts (/api/event) and the same-origin
+// Sentry tunnel (/monitoring).
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://cloudflareinsights.com",
+  "connect-src 'self' https://cloudflareinsights.com https://eu.i.posthog.com",
   "frame-src https://ko-fi.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",

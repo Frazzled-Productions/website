@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { kitForApp } from "../lib/affiliate-resources";
 import {
   APPS,
   appStoreUrl,
@@ -8,12 +9,14 @@ import {
   type Guide,
 } from "../lib/guides";
 import { serialiseJsonLd } from "../lib/json-ld";
+import { KitCallout } from "./ResourceKit";
 
 // One guide page, shared by the [slug] guide routes of every app section.
 // Rendered at build: the guide was read from content/ by app/lib/guides.ts, whose renderer
 // escapes any raw HTML, so the body is our own markdown turned into plain elements.
 export function GuideArticle({ guide }: { guide: Guide }) {
   const app = APPS[guide.app];
+  const kit = kitForApp(guide.app);
   const storeUrl = appStoreUrl(guide.app, guide.campaign);
   const joinUrl = waitlistUrl(guide.app, guide.campaign);
   return (
@@ -43,6 +46,8 @@ export function GuideArticle({ guide }: { guide: Guide }) {
       </p>
 
       <div dangerouslySetInnerHTML={{ __html: guide.html }} />
+
+      {kit && <KitCallout kit={kit} compact />}
 
       <aside className="project-card p-6 rounded-lg my-12">
         <h2 style={{ marginTop: 0 }}>{app.name}</h2>
