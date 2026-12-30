@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -32,6 +33,75 @@ const studioJsonLd = [
     url: "https://frazzledproductions.com",
   },
 ];
+
+type LiveAppCardProps = {
+  brand: "roast" | "loop";
+  title: string;
+  basePath: "/roast-conductor" | "/loop-year";
+  appStoreUrl: string;
+  description: string;
+  preview: ReactNode;
+  extraLinks: ReactNode;
+  spaced?: boolean;
+};
+
+function LiveAppCard({
+  brand,
+  title,
+  basePath,
+  appStoreUrl,
+  description,
+  preview,
+  extraLinks,
+  spaced = false,
+}: LiveAppCardProps) {
+  return (
+    <article data-brand={brand} className={`project-card relative p-6 sm:p-8 rounded-lg${spaced ? " mt-6" : ""}`}>
+      <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+        <h3
+          className="text-2xl font-bold"
+          style={{ fontFamily: "var(--display)", color: "var(--text)" }}
+        >
+          <Link href={basePath} className="after:absolute after:inset-0 hover:underline">
+            {title}
+          </Link>
+        </h3>
+        <span
+          className="text-xs font-semibold tracking-widest px-3 py-1 rounded-full border"
+          style={{
+            fontFamily: "var(--body)",
+            color: "var(--accent)",
+            borderColor: "var(--accent)",
+          }}
+        >
+          Live
+        </span>
+      </div>
+      <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
+        {description}
+      </p>
+      {preview}
+      <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <a
+          href={appStoreUrl}
+          className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
+        >
+          Download on the App Store
+        </a>
+        {extraLinks}
+        <Link href={`${basePath}/support`} className="rc-nav-link hover:underline">
+          Support
+        </Link>
+        <Link href={`${basePath}/privacy`} className="rc-nav-link hover:underline">
+          Privacy
+        </Link>
+        <Link href={`${basePath}/terms`} className="rc-nav-link hover:underline">
+          Terms
+        </Link>
+      </div>
+    </article>
+  );
+}
 
 export default function Home() {
   // Donation mechanism (issue #7). The Ko-fi page URL lives in an env var, so the
@@ -93,124 +163,63 @@ export default function Home() {
         </h2>
 
         {/* Roast Conductor */}
-        <article data-brand="roast" className="project-card relative p-6 sm:p-8 rounded-lg">
-          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
-            <h3
-              className="text-2xl font-bold"
-              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-            >
-              <Link href="/roast-conductor" className="after:absolute after:inset-0 hover:underline">
-                Roast Conductor
+        <LiveAppCard
+          brand="roast"
+          title="Roast Conductor"
+          basePath="/roast-conductor"
+          appStoreUrl="https://apps.apple.com/app/id6821368790"
+          description="An iPhone and iPad app that plans a Sunday roast backwards from when you want to eat. It’ll even spot when the beef and the Yorkshires need the oven at different temperatures."
+          preview={
+            <div className="roast-mini-strip mt-5 text-xs font-medium" aria-hidden="true">
+              <span>13:00 Oven · Roasties</span>
+              <span>13:35 Rest · Beef</span>
+              <span>14:00 Serve</span>
+            </div>
+          }
+          extraLinks={
+            <>
+              <Link
+                href="/roast-conductor/calculator"
+                className="rc-nav-link font-medium underline underline-offset-4"
+              >
+                Timing calculator
               </Link>
-            </h3>
-            <span
-              className="text-xs font-semibold tracking-widest px-3 py-1 rounded-full border"
-              style={{
-                fontFamily: "var(--body)",
-                color: "var(--accent)",
-                borderColor: "var(--accent)",
-              }}
-            >
-              Live
-            </span>
-          </div>
-          <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            An iPhone and iPad app that plans a Sunday roast backwards from when you want to eat.
-            It’ll even spot when the beef and the Yorkshires need the oven at different temperatures.
-          </p>
-          <div className="roast-mini-strip mt-5 text-xs font-medium" aria-hidden="true">
-            <span>13:00 Oven · Roasties</span>
-            <span>13:35 Rest · Beef</span>
-            <span>14:00 Serve</span>
-          </div>
-          <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <a
-              href="https://apps.apple.com/app/id6821368790"
-              className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
-            >
-              Download on the App Store
-            </a>
-            <Link
-              href="/roast-conductor/calculator"
-              className="rc-nav-link font-medium underline underline-offset-4"
-            >
-              Timing calculator
-            </Link>
-            <Link
-              href="/roast-conductor/kit"
-              className="rc-nav-link font-medium underline underline-offset-4"
-            >
-              Kitchen kit
-            </Link>
-            <Link href="/roast-conductor/support" className="rc-nav-link hover:underline">
-              Support
-            </Link>
-            <Link href="/roast-conductor/privacy" className="rc-nav-link hover:underline">
-              Privacy
-            </Link>
-            <Link href="/roast-conductor/terms" className="rc-nav-link hover:underline">
-              Terms
-            </Link>
-          </div>
-        </article>
+              <Link
+                href="/roast-conductor/kit"
+                className="rc-nav-link font-medium underline underline-offset-4"
+              >
+                Kitchen kit
+              </Link>
+            </>
+          }
+        />
 
         {/* Loop Year */}
-        <article data-brand="loop" className="project-card relative p-6 sm:p-8 rounded-lg mt-6">
-          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
-            <h3
-              className="text-2xl font-bold"
-              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-            >
-              <Link href="/loop-year" className="after:absolute after:inset-0 hover:underline">
-                Loop Year
+        <LiveAppCard
+          brand="loop"
+          title="Loop Year"
+          basePath="/loop-year"
+          appStoreUrl="https://apps.apple.com/app/id6821422004"
+          description="Knitting or crocheting a temperature blanket? Loop Year checks the local weather and tells you which yarn to use for each row, even if you’re a fortnight behind."
+          preview={<div className="yarn yarn-sm mt-5" aria-hidden="true" />}
+          spaced
+          extraLinks={
+            <>
+              <Link
+                href="/loop-year/planner"
+                className="rc-nav-link font-medium underline underline-offset-4"
+              >
+                Palette planner
               </Link>
-            </h3>
-            <span
-              className="text-xs font-semibold tracking-widest px-3 py-1 rounded-full border"
-              style={{
-                fontFamily: "var(--body)",
-                color: "var(--accent)",
-                borderColor: "var(--accent)",
-              }}
-            >
-              Live
-            </span>
-          </div>
-          <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
-            Knitting or crocheting a temperature blanket? Loop Year checks the local weather
-            and tells you which yarn to use for each row, even if you’re a fortnight behind.
-          </p>
-          <div className="yarn yarn-sm mt-5" aria-hidden="true" />
-          <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <a
-              href="https://apps.apple.com/app/id6821422004"
-              className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
-            >
-              Download on the App Store
-            </a>
-            <Link
-              href="/loop-year/planner"
-              className="rc-nav-link font-medium underline underline-offset-4"
-            >
-              Palette planner
-            </Link>
-            <Link
-              href="/loop-year/supplies"
-              className="rc-nav-link font-medium underline underline-offset-4"
-            >
-              Yarn &amp; supplies
-            </Link>
-            <Link href="/loop-year/support" className="rc-nav-link hover:underline">
-              Support
-            </Link>
-            <Link href="/loop-year/privacy" className="rc-nav-link hover:underline">
-              Privacy
-            </Link>
-            <Link href="/loop-year/terms" className="rc-nav-link hover:underline">
-              Terms
-            </Link>
-          </div>
-        </article>
+              <Link
+                href="/loop-year/supplies"
+                className="rc-nav-link font-medium underline underline-offset-4"
+              >
+                Yarn &amp; supplies
+              </Link>
+            </>
+          }
+        />
 
         {/* Koinori is not out yet: the card goes to the waitlist on koinori.com (#113). A plain
             link, not TrackedLink: the privacy notice counts clicks on two links only. */}

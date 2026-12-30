@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
-import { KitCallout } from "../components/ResourceKit";
+import { FeatureGrid, KitCallout, ToolCallout } from "../components/ResourceKit";
 import { supplies } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
@@ -134,42 +134,15 @@ export default function LoopYearPage() {
 
       <KitCallout kit={supplies} />
 
-      <div className="project-card p-6 mb-10 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2
-            className="text-lg font-bold mb-1"
-            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-          >
-            Try the temperature blanket palette planner
-          </h2>
-          <p className="text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
-            Pick °C or °F, a climate preset and 8 to 12 yarn colours to test your bands on a 30-day sample strip in your browser.
-          </p>
-        </div>
-        <Link
-          href="/loop-year/planner"
-          className="ly-pill font-bold shrink-0"
-          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
-        >
-          Open palette planner
-        </Link>
-      </div>
+      <ToolCallout
+        heading="Try the temperature blanket palette planner"
+        summary="Pick °C or °F, a climate preset and 8 to 12 yarn colours to test your bands on a 30-day sample strip in your browser."
+        href="/loop-year/planner"
+        cta="Open palette planner"
+        pillClass="ly-pill"
+      />
 
-      <div className="grid gap-6 sm:grid-cols-2 mb-16">
-        {features.map((feature) => (
-          <div key={feature.title} className="project-card p-6 rounded-lg">
-            <h2
-              className="text-lg font-bold mb-2"
-              style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-            >
-              {feature.title}
-            </h2>
-            <p className="leading-relaxed" style={{ color: "var(--text-muted)" }}>
-              {feature.body}
-            </p>
-          </div>
-        ))}
-      </div>
+      <FeatureGrid features={features} />
 
       <div className="rc-prose">
         <h2>What’s included</h2>

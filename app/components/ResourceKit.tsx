@@ -12,10 +12,44 @@ export function kitMetadata(kit: Kit): Metadata {
   };
 }
 
-export function KitCallout({ kit, compact = false }: { kit: Kit; compact?: boolean }) {
+export function FeatureGrid({ features }: { features: ReadonlyArray<{ title: string; body: string }> }) {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 mb-16">
+      {features.map((feature) => (
+        <div key={feature.title} className="project-card p-6 rounded-lg">
+          <h2
+            className="text-lg font-bold mb-2"
+            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
+          >
+            {feature.title}
+          </h2>
+          <p className="leading-relaxed" style={{ color: "var(--text-muted)" }}>
+            {feature.body}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ToolCallout({
+  heading,
+  summary,
+  href,
+  cta,
+  pillClass,
+  compact = false,
+}: {
+  heading: string;
+  summary: string;
+  href: string;
+  cta: string;
+  pillClass: "rc-pill" | "ly-pill";
+  compact?: boolean;
+}) {
   return (
     <aside
-      aria-label={kit.calloutHeading}
+      aria-label={heading}
       className={`project-card ${compact ? "p-5 my-8" : "p-6 mb-6"} flex flex-wrap items-center justify-between gap-4`}
     >
       <div className="max-w-lg">
@@ -23,20 +57,33 @@ export function KitCallout({ kit, compact = false }: { kit: Kit; compact?: boole
           className="text-lg font-bold mb-1"
           style={{ fontFamily: "var(--display)", color: "var(--text)", marginTop: 0 }}
         >
-          {kit.calloutHeading}
+          {heading}
         </h2>
         <p className="text-sm leading-relaxed mb-0" style={{ color: "var(--text-muted)" }}>
-          {kit.calloutSummary}
+          {summary}
         </p>
       </div>
       <Link
-        href={kit.path}
-        className={`${kit.pillClass} font-bold shrink-0`}
+        href={href}
+        className={`${pillClass} font-bold shrink-0`}
         style={{ color: "var(--accent)", borderColor: "var(--accent)", textDecoration: "none" }}
       >
-        {kit.calloutCta}
+        {cta}
       </Link>
     </aside>
+  );
+}
+
+export function KitCallout({ kit, compact = false }: { kit: Kit; compact?: boolean }) {
+  return (
+    <ToolCallout
+      heading={kit.calloutHeading}
+      summary={kit.calloutSummary}
+      href={kit.path}
+      cta={kit.calloutCta}
+      pillClass={kit.pillClass}
+      compact={compact}
+    />
   );
 }
 
