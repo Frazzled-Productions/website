@@ -1012,6 +1012,217 @@ a.project-card:hover, article[data-brand].project-card:hover {
   background: var(--card);
 }
 
+.kit-region-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid var(--rc-border, var(--line));
+  background: var(--rc-surface, var(--card));
+}
+
+.kit-region-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.kit-region-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.kit-region-note {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.kit-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--rc-border, var(--line));
+  background: var(--bg);
+}
+
+.kit-segment-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 5.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.kit-segment-btn:hover {
+  border-color: var(--accent);
+}
+
+.kit-segment-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.kit-bundles-section {
+  padding-top: 1.5rem;
+  border-top: 2px solid var(--rc-border, var(--line));
+}
+
+[data-app="loop-year"] .kit-bundles-section {
+  border-top: 2px dashed var(--line);
+}
+
+.kit-bundles-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .kit-bundles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kit-bundle-card {
+  min-width: 0;
+  padding: clamp(1rem, 4vw, 1.4rem);
+  background: var(--rc-surface, var(--card));
+  border: 1px solid var(--rc-border, var(--line));
+  border-top: 3px solid var(--accent);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.kit-bundle-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.kit-bundle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rc-border, var(--line));
+  margin-bottom: 0 !important;
+}
+
+.kit-bundle-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1 1 11rem;
+}
+
+.kit-bundle-role {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.kit-bundle-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.kit-bundle-price {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.kit-tool-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--rc-border, var(--line));
+  background: var(--card);
+}
+
+.kit-tool-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  color: var(--accent) !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.kit-tool-cta:hover {
+  background: var(--accent);
+  color: var(--bg) !important;
+}
+
+.kit-quick-guide {
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--accent);
+}
+
+.kit-quick-guide-title {
+  margin: 0 0 0.5rem !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.kit-quick-guide-list {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.kit-quick-guide-item {
+  margin: 0 !important;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.kit-spec-line {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .kit-jump-link {
   display: inline-flex;
   align-items: center;

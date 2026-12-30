@@ -28,9 +28,10 @@ export type AffiliateClickPayload = {
   item_id: string;
   item_name: string;
   category: string;
-  price_tier: "Budget" | "Mid-Range" | "Splurge";
+  price_tier: "Budget" | "Mid-Range" | "Splurge" | "Bundle";
   retailer: string;
   paid: boolean;
+  region?: "uk" | "us";
   traffic_source?: TrafficSource;
   app_source?: string;
 };
@@ -167,6 +168,7 @@ function buildAffiliateClickBody(
       price_tier: payload.price_tier,
       retailer: payload.retailer,
       paid: payload.paid,
+      ...(payload.region ? { region: payload.region } : {}),
       traffic_source: trafficSource,
       ...(appSource ? { app_source: appSource } : {}),
     },

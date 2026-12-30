@@ -2,7 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { kitchen, supplies, searches, type Kit } from "../app/lib/affiliate-resources.ts";
+import {
+  amazonProduct,
+  kitchen,
+  supplies,
+  type Destination,
+  type Kit,
+  type Market,
+} from "../app/lib/affiliate-resources.ts";
 import {
   AFFILIATE_CLICK_EVENT,
   DEFAULT_POSTHOG_HOST,
@@ -15,86 +22,217 @@ import {
 import { CONTENT_SECURITY_POLICY } from "../next.config.ts";
 import { renderTsxModule } from "./render-tsx.ts";
 
+const DIRECT_ASIN_PATH = /^\/dp\/[A-Z0-9]{10}$/;
+const GENERIC_CATEGORY_PATH =
+  /^\/?$|\/collections\/|\/en-(?:gb|us)\/l\/|\/(?:yarn|packs|products)\/?$/i;
+
+function assertDirectProductLink(link: Destination, market: Market, context: string) {
+  const url = new URL(link.href);
+  assert.equal(url.protocol, "https:", `${context} must use https`);
+  assert.equal(url.searchParams.has("k"), false, `${context} must never be a search query URL`);
+  assert.notEqual(url.pathname, "/s", `${context} must never use Amazon /s search`);
+
+  const isAmazon = link.retailer === "Amazon UK" || link.retailer === "Amazon US";
+  if (isAmazon) {
+    const expectedHost = market === "UK" ? "www.amazon.co.uk" : "www.amazon.com";
+    const expectedTag = market === "UK" ? "frazzledltd-21" : "frazzledltd-20";
+    assert.equal(url.hostname, expectedHost, `${context} must target ${expectedHost}`);
+    assert.match(url.pathname, DIRECT_ASIN_PATH, `${context} must use canonical /dp/<ASIN>`);
+    assert.equal(url.searchParams.get("tag"), expectedTag, `${context} must carry ${expectedTag}`);
+    assert.equal(link.paid, true, `${context} must be marked paid`);
+  } else {
+    assert.equal(url.searchParams.has("tag"), false, `${context} unpaid link must omit Amazon tag`);
+    assert.doesNotMatch(
+      url.pathname,
+      GENERIC_CATEGORY_PATH,
+      `${context} must point to a specific product page, not a generic category URL (${link.href})`,
+    );
+    assert.equal(link.paid, false, `${context} specialist retailer must be unpaid`);
+  }
+}
+
 for (const kit of [supplies, kitchen]) {
-  test(kit.path + " discloses before any link and renders tiered picks with verdicts", () => {
-    const { html, exports } = renderTsxModule(path.resolve("app" + kit.path, "page.tsx"));
-    assert.match(html, /Ad · Affiliate links/);
-    assert.match(html, /may earn a small commission at no extra cost to you/);
-    assert.match(html, /As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases/);
-    assert.ok(html.indexOf("Amazon Associate") < html.indexOf("<a "), "disclosure must precede all links");
+  test(`${kit.path} renders cookieless UK/US guides with direct product links, bundles and clean upfront disclosure`, () => {
+    const { html: defaultHtml, exports } = renderTsxModule(path.resolve("app" + kit.path, "page.tsx"));
     assert.equal((exports.metadata as { alternates: { canonical: string } }).alternates.canonical, kit.path);
 
-    assert.ok(kit.categories.length >= 5, `${kit.path} should include at least 5 curated categories`);
-    for (const category of kit.categories) {
-      const tiers = new Set(category.picks.map((pick) => pick.tier));
-      assert.ok(tiers.has("Budget"), `${category.id} must include a Budget pick`);
-      assert.ok(tiers.has("Mid-Range"), `${category.id} must include a Mid-Range pick`);
-      assert.ok(tiers.has("Splurge"), `${category.id} must include a Splurge pick`);
+    // Default SSR renders UK mode with upfront disclosure before any anchor.
+    assert.match(defaultHtml, /data-market="uk"/);
+    assert.match(defaultHtml, /Affiliate disclosure/);
+    assert.match(defaultHtml, /may earn a small commission at no extra cost to you/);
+    assert.match(defaultHtml, /As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases/);
+    assert.ok(defaultHtml.indexOf("Amazon Associate") < defaultHtml.indexOf("<a "), "disclosure must precede all links");
+    assert.doesNotMatch(defaultHtml, /Ad ·/, "individual cards and buttons must not show per-item Ad badges");
+    assert.match(defaultHtml, /UK \(£\)/);
+    assert.match(defaultHtml, /US \(\$\)/);
 
-      for (const pick of category.picks) {
-        assert.match(pick.priceRange, /£/, `${pick.id} must include GBP price range`);
-        assert.match(pick.priceRange, /\$/, `${pick.id} must include USD price range`);
-        assert.ok(pick.whyGetIt.length > 20, `${pick.id} must include Why get it guidance`);
-        assert.ok(pick.whySkipIt.length > 20, `${pick.id} must include Why skip it caveats`);
-        assert.doesNotMatch(pick.brand, /^(Studio Accessories|Tableware)$/i, `${pick.id} must name a real brand`);
-        const escapedName = pick.name.replaceAll("&", "&amp;");
-        assert.ok(html.includes(escapedName), `rendered page must include ${pick.name}`);
-        assert.ok(html.includes(`data-tier="${pick.tier}"`), `rendered page must badge tier ${pick.tier}`);
+    for (const market of ["UK", "US"] as const) {
+      const region = kit.regions[market];
+      const { html } = renderTsxModule(path.resolve("app/components/ResourceKit.tsx"), "ResourceKit", {
+        kit,
+        initialMarket: market,
+      });
+      const currencySymbol = market === "UK" ? "£" : "$";
+      assert.doesNotMatch(html, /Ad ·/, `${kit.path} (${market}) must not display per-item Ad badges`);
+      assert.ok(region.bundles.length >= 2, `${kit.path} (${market}) should include at least 2 starter bundles`);
 
-        for (const { href, shop, label } of pick.links) {
-          const url = new URL(href);
-          assert.equal(url.protocol, "https:");
-          const amazon = shop === "UK" || shop === "US";
-          if (amazon) {
-            assert.equal(url.hostname, shop === "UK" ? "www.amazon.co.uk" : "www.amazon.com");
-            assert.equal(url.searchParams.get("tag"), shop === "UK" ? "frazzledltd-21" : "frazzledltd-20");
-          } else {
-            assert.equal(url.searchParams.has("tag"), false);
-          }
-          const rel = amazon ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow";
-          const text = amazon ? "Ad · " + label : label;
+      for (const bundle of region.bundles) {
+        assert.ok(bundle.items.length >= 3, `${bundle.id} should contain at least 3 direct items`);
+        for (const item of bundle.items) {
+          assertDirectProductLink(item.link, market, `${bundle.id}/${item.id}`);
           assert.ok(
-            html.includes(`href="${href.replaceAll("&", "&amp;")}" rel="${rel}"`),
-            `missing expected anchor attributes for ${pick.id} (${shop})`,
+            item.priceRange.includes(currencySymbol),
+            `${item.id} priceRange must match ${market} currency`,
           );
-          assert.ok(html.includes(`${text}<span class="sr-only"> for ${escapedName}`), `missing label for ${pick.id} (${shop})`);
+          const rel = item.link.paid
+            ? "noopener noreferrer nofollow sponsored"
+            : "noopener noreferrer nofollow";
+          assert.ok(
+            html.includes(`href="${item.link.href.replaceAll("&", "&amp;")}" rel="${rel}"`),
+            `missing anchor attributes for bundle item ${item.id}`,
+          );
         }
       }
-    }
 
-    assert.match(html, /Why get it/);
-    assert.match(html, /Why skip it/);
+      const expectedMinCategories = kit.app === "roast-conductor" ? 7 : 6;
+      assert.ok(
+        region.categories.length >= expectedMinCategories,
+        `${kit.path} (${market}) should have at least ${expectedMinCategories} task-first categories`,
+      );
+
+      for (const category of region.categories) {
+        assert.ok(category.pickThisIf.length >= 3, `${category.id} (${market}) must include Pick this if guidance`);
+        const tiers = new Set(category.picks.map((pick) => pick.tier));
+        assert.ok(tiers.has("Budget"), `${category.id} (${market}) must include a Budget pick`);
+        assert.ok(tiers.has("Mid-Range"), `${category.id} (${market}) must include a Mid-Range pick`);
+        assert.ok(tiers.has("Splurge"), `${category.id} (${market}) must include a Splurge pick`);
+
+        for (const pick of category.picks) {
+          assert.ok(
+            pick.priceRange.includes(currencySymbol),
+            `${pick.id} priceRange must include ${currencySymbol}`,
+          );
+          assert.ok(pick.spec.length > 5, `${pick.id} must include market-specific spec summary`);
+          assert.ok(pick.whyGetIt.length > 20, `${pick.id} must include Why get it guidance`);
+          assert.ok(pick.whySkipIt.length > 20, `${pick.id} must include Why skip it caveats`);
+          const escapedName = pick.name.replaceAll("&", "&amp;").replaceAll("'", "&#x27;");
+          assert.ok(html.includes(escapedName), `rendered ${market} page must include ${pick.name}`);
+          assert.ok(html.includes(`data-tier="${pick.tier}"`), `rendered ${market} page must badge tier ${pick.tier}`);
+
+          for (const link of pick.links) {
+            assertDirectProductLink(link, market, `${pick.id}/${link.retailer}`);
+            const rel = link.paid
+              ? "noopener noreferrer nofollow sponsored"
+              : "noopener noreferrer nofollow";
+            assert.ok(
+              html.includes(`href="${link.href.replaceAll("&", "&amp;")}" rel="${rel}"`),
+              `missing expected anchor attributes for ${pick.id} (${link.retailer})`,
+            );
+            assert.ok(
+              html.includes(`${link.retailer}<span class="sr-only"> for ${escapedName}`),
+              `missing clean retailer button label for ${pick.id} (${link.retailer})`,
+            );
+          }
+        }
+      }
+
+      assert.match(html, /Pick this if\.\.\./);
+      assert.match(html, /Why get it/);
+      assert.match(html, /Why skip it/);
+    }
   });
 }
 
-function renderWithLinks(links: ReturnType<typeof searches>): string {
-  const samplePick = { ...kitchen.categories[2].picks[0], links };
+test("Roast Conductor and Loop Year cover task-first categories, equal Crochet & Knitting, and planner links", () => {
+  const rcCategoriesUk = kitchen.regions.UK.categories.map((c) => c.id);
+  assert.deepEqual(rcCategoriesUk, [
+    "instant-read-thermometers",
+    "leave-in-probes",
+    "oven-thermometers",
+    "roasting-tins",
+    "potato-trays-and-basting",
+    "carving",
+    "gravy-making",
+  ]);
+  for (const market of ["UK", "US"] as const) {
+    const titles = kitchen.regions[market].categories.map((c) => c.title).join(" ");
+    assert.doesNotMatch(titles, /gravy boat|gravy jug/i, "Roast Conductor must cut gravy boat filler");
+  }
+
+  const lyCategoriesUk = supplies.regions.UK.categories.map((c) => c.id);
+  assert.deepEqual(lyCategoriesUk, [
+    "colour-packs-and-bundles",
+    "individual-yarns",
+    "crochet-hooks",
+    "knitting-needles",
+    "blocking-and-finishing",
+    "tracking-and-storage",
+  ]);
+
+  for (const market of ["UK", "US"] as const) {
+    const bundleTitles = supplies.regions[market].bundles.map((b) => b.title).join(" ");
+    assert.match(bundleTitles, /Crochet/i, `${market} Loop Year must include a Crochet starter bundle`);
+    assert.match(bundleTitles, /Knitting/i, `${market} Loop Year must include a Knitting starter bundle`);
+    const yarnPackCat = supplies.regions[market].categories[0];
+    const individualYarnCat = supplies.regions[market].categories[1];
+    assert.equal(yarnPackCat.toolLink?.href, "/loop-year/planner");
+    assert.equal(individualYarnCat.toolLink?.href, "/loop-year/planner");
+  }
+});
+
+test("KitBrowser switcher is strictly cookieless with zero cookies or storage APIs", () => {
+  const kitBrowserSource = readFileSync(path.resolve("app/components/KitBrowser.tsx"), "utf8");
+  assert.doesNotMatch(
+    kitBrowserSource,
+    /\b(localStorage|sessionStorage|document\.cookie|indexedDB)\b/,
+    "KitBrowser must never touch cookies or browser storage",
+  );
+  assert.equal(amazonProduct("UK", "B07R18W3W1").href, "https://www.amazon.co.uk/dp/B07R18W3W1?tag=frazzledltd-21");
+  assert.equal(amazonProduct("US", "B00GRFHXVQ").href, "https://www.amazon.com/dp/B00GRFHXVQ?tag=frazzledltd-20");
+  assert.throws(() => amazonProduct("UK", "not-an-asin"));
+});
+
+function renderWithCustomLinks(links: Destination[], market: Market = "UK"): string {
+  const baseRegion = kitchen.regions[market];
+  const samplePick = { ...baseRegion.categories[0].picks[0], links };
   const kit: Kit = {
     ...kitchen,
-    categories: [{ ...kitchen.categories[2], picks: [samplePick] }],
+    regions: {
+      ...kitchen.regions,
+      [market]: {
+        ...baseRegion,
+        bundles: [],
+        categories: [{ ...baseRegion.categories[0], picks: [samplePick] }],
+      },
+    },
   };
-  return renderTsxModule(path.resolve("app/components/ResourceKit.tsx"), "ResourceKit", { kit }).html;
+  return renderTsxModule(path.resolve("app/components/ResourceKit.tsx"), "ResourceKit", {
+    kit,
+    initialMarket: market,
+  }).html;
 }
 
-test("without tracking IDs both Amazon links are unpaid", () => {
-  const links = searches("tin & rack", {});
+test("without tracking IDs Amazon links are unpaid and omit sponsored and Associate copy", () => {
+  const links = [amazonProduct("UK", "B07R18W3W1", {}), amazonProduct("US", "B00GRFHXVQ", {})];
   for (const link of links) assert.equal(new URL(link.href).searchParams.has("tag"), false);
-  const html = renderWithLinks(links);
+  const html = renderWithCustomLinks(links);
   assert.match(html, /earns no commission/);
   assert.doesNotMatch(html, /may earn|sponsored|Amazon Associate|Ad ·/);
   assert.equal(html.match(/rel="noopener noreferrer nofollow"/g)?.length, 2);
 });
 
-test("a UK tag activates disclosure without tagging US links", () => {
-  const links = searches("tin & rack", { UK: "fixture" });
+test("a UK tag activates disclosure and sponsored rel on UK links without tagging US links", () => {
+  const links = [
+    amazonProduct("UK", "B07R18W3W1", { UK: "fixture" }),
+    amazonProduct("US", "B00GRFHXVQ", { UK: "fixture" }),
+  ];
   assert.equal(new URL(links[0].href).searchParams.get("tag"), "fixture");
   assert.equal(new URL(links[1].href).searchParams.has("tag"), false);
-  const html = renderWithLinks(links);
+  const html = renderWithCustomLinks(links);
   assert.match(html, /As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases/);
-  assert.match(html, /rel="noopener noreferrer nofollow sponsored"[^>]*>Ad · Amazon UK/);
+  assert.match(html, /rel="noopener noreferrer nofollow sponsored"[^>]*>Amazon UK/);
   assert.match(html, /rel="noopener noreferrer nofollow"[^>]*>Amazon US/);
-  assert.doesNotMatch(html, /earns no commission/);
-  assert.doesNotMatch(html, /Ad · Amazon US/);
+  assert.doesNotMatch(html, /earns no commission|Ad ·/);
 });
 
 test("resource kit links are prominent in top navigation, hero/CTA areas and studio cards", () => {
@@ -131,15 +269,16 @@ test("resource kit links are prominent in top navigation, hero/CTA areas and stu
 const sampleClick: AffiliateClickPayload = {
   app: "roast-conductor",
   hub: "/roast-conductor/kit",
-  item_id: "thermoworks-thermapen-one",
-  item_name: "ThermoWorks Thermapen ONE",
-  category: "Instant-read meat thermometers",
+  item_id: "uk-eti-thermapen-one",
+  item_name: "ETI Thermapen ONE",
+  category: "Instant-read thermometers",
   price_tier: "Splurge",
-  retailer: "Amazon UK",
-  paid: true,
+  retailer: "Thermapen UK",
+  paid: false,
+  region: "uk",
 };
 
-test("trackAffiliateClick sends exact zero-PII payload to PostHog EU via cookieless keepalive fetch", () => {
+test("trackAffiliateClick sends exact zero-PII payload with region to PostHog EU via cookieless keepalive fetch", () => {
   let fetchUrl = "";
   let fetchInit: RequestInit | undefined;
 
@@ -176,12 +315,13 @@ test("trackAffiliateClick sends exact zero-PII payload to PostHog EU via cookiel
       $ip: null,
       app: "roast-conductor",
       hub: "/roast-conductor/kit",
-      item_id: "thermoworks-thermapen-one",
-      item_name: "ThermoWorks Thermapen ONE",
-      category: "Instant-read meat thermometers",
+      item_id: "uk-eti-thermapen-one",
+      item_name: "ETI Thermapen ONE",
+      category: "Instant-read thermometers",
       price_tier: "Splurge",
-      retailer: "Amazon UK",
-      paid: true,
+      retailer: "Thermapen UK",
+      paid: false,
+      region: "uk",
       traffic_source: "in_app",
       app_source: "roast_conductor_app",
     },
