@@ -7,21 +7,39 @@ import { renderTsxModule } from "./render-tsx.ts";
 for (const kit of [supplies, kitchen]) {
   test(kit.path + " discloses before retailer links", () => {
     const { html, exports } = renderTsxModule(path.resolve("app" + kit.path, "page.tsx"));
-    assert.match(html, /earns no commission/);
-    assert.doesNotMatch(html, /may earn|sponsored|Amazon Associate/);
-    assert.ok(html.indexOf("earns no commission") < html.indexOf("<a "));
+    assert.match(html, /Ad · Affiliate links/);
+    assert.match(html, /may earn a small commission at no extra cost to you/);
+    assert.match(html, /As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases/);
+    assert.ok(html.indexOf("Amazon Associate") < html.indexOf("<a "));
     assert.equal((exports.metadata as { alternates: { canonical: string } }).alternates.canonical, kit.path);
-    assert.equal(html.match(/rel="noopener noreferrer nofollow"/g)?.length, kit.items.length * 2);
     for (const { links } of kit.items) {
-      for (const { href } of links) {
+      for (const { href, shop, label } of links) {
         const url = new URL(href);
         assert.equal(url.protocol, "https:");
-        assert.equal(url.searchParams.has("tag"), false);
-        assert.ok(html.includes(href));
+        const amazon = shop === "UK" || shop === "US";
+        if (amazon) {
+          assert.equal(url.hostname, shop === "UK" ? "www.amazon.co.uk" : "www.amazon.com");
+          assert.equal(url.searchParams.get("tag"), shop === "UK" ? "frazzledltd-21" : "frazzledltd-20");
+        } else {
+          assert.equal(url.searchParams.has("tag"), false);
+        }
+        const rel = amazon ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow";
+        const text = amazon ? "Ad · " + label : label;
+        assert.ok(html.includes(`href="${href.replaceAll("&", "&amp;")}" rel="${rel}">${text}`));
       }
     }
   });
 }
+
+test("without tracking IDs both Amazon links are unpaid", () => {
+  const links = searches("tin & rack", {});
+  for (const link of links) assert.equal(new URL(link.href).searchParams.has("tag"), false);
+  const kit = { ...kitchen, items: [{ ...kitchen.items[2], links }] };
+  const { html } = renderTsxModule(path.resolve("app/components/ResourceKit.tsx"), "ResourceKit", { kit });
+  assert.match(html, /earns no commission/);
+  assert.doesNotMatch(html, /may earn|sponsored|Amazon Associate|Ad ·/);
+  assert.equal(html.match(/rel="noopener noreferrer nofollow"/g)?.length, 2);
+});
 
 test("a UK tag activates disclosure without tagging US links", () => {
   const links = searches("tin & rack", { UK: "fixture" });
@@ -30,7 +48,7 @@ test("a UK tag activates disclosure without tagging US links", () => {
   const kit = { ...kitchen, items: [{ ...kitchen.items[2], links }] };
   const { html } = renderTsxModule(path.resolve("app/components/ResourceKit.tsx"), "ResourceKit", { kit });
   assert.match(html, /As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases/);
-  assert.match(html, /rel="noopener noreferrer sponsored nofollow">Ad · Amazon UK/);
+  assert.match(html, /rel="noopener noreferrer nofollow sponsored">Ad · Amazon UK/);
   assert.match(html, /rel="noopener noreferrer nofollow">Amazon US/);
   assert.doesNotMatch(html, /earns no commission/);
   assert.doesNotMatch(html, /Ad · Amazon US/);
