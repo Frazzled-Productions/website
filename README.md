@@ -89,7 +89,7 @@ app/
     TrackedLink.tsx   External link that sends a click event to /api/event
   lib/
     affiliate-resources.ts   Community-researched tiered kit copy, destinations and optional tracking
-    affiliate-tracking.ts    Zero-PII PostHog EU affiliate click beacon and traffic-source classifier
+    affiliate-tracking.ts    Zero-PII PostHog EU affiliate click fetch tracker and traffic-source classifier
     blanket-planner.ts Pure logic for the temperature blanket palette planner (bands, presets, 30-day strip)
     events.ts         Click counts: the two event names, the endpoint handler and sendEvent
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build

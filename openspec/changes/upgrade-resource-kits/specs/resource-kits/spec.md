@@ -23,7 +23,7 @@ Clicking any outbound retailer link on `/roast-conductor/kit` or `/loop-year/sup
 
 #### Scenario: PostHog key is configured
 - **WHEN** a visitor clicks a retailer link with `NEXT_PUBLIC_POSTHOG_KEY` set
-- **THEN** the client sends a non-blocking `sendBeacon` or `keepalive` `fetch` POST to `${host}/capture/` with `distinct_id: "anonymous"`, `$process_person_profile: false`, `$ip: null`, item metadata (`app`, `hub`, `item_id`, `item_name`, `category`, `price_tier`, `retailer`, `paid`) and derived `traffic_source` (`in_app`, `search`, `social`, `internal`, `direct` or `referral`) without cookies, storage or raw referrer URLs
+- **THEN** the client sends a non-blocking `fetch` POST (`keepalive: true`, `credentials: "omit"`, `Content-Type: application/json`) to `${host}/capture/` with `distinct_id: "anonymous"`, `$process_person_profile: false`, `$ip: null`, item metadata (`app`, `hub`, `item_id`, `item_name`, `category`, `price_tier`, `retailer`, `paid`), derived `traffic_source` (`in_app`, `search`, `social`, `internal`, `direct` or `referral`) and `app_source` restricted strictly to allowlisted app identifiers (`loop_year_app`, `roast_conductor_app`, `koinori_app`), without cookies, credentials, storage, raw referrer URLs or arbitrary query values
 
 #### Scenario: PostHog key is unset
 - **WHEN** `NEXT_PUBLIC_POSTHOG_KEY` is empty or unset

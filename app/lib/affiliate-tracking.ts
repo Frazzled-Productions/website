@@ -1,12 +1,19 @@
 // Zero-PII, cookieless affiliate click tracking to PostHog EU.
 //
 // Sends a single anonymous `affiliate_link_clicked` event to `${host}/capture/`
+// via `fetch(..., { method: "POST", keepalive: true, credentials: "omit" })`
 // when a visitor clicks a retailer link on /roast-conductor/kit or /loop-year/supplies.
-// No cookies, no localStorage, no visitor ID, no IP capture, no raw referrer URLs,
-// and never blocks navigation.
+// No cookies, no credentials, no localStorage, no visitor ID, no IP capture,
+// no raw referrer URLs or un-allowlisted query values, and never blocks navigation.
 
 export const DEFAULT_POSTHOG_HOST = "https://eu.i.posthog.com";
 export const AFFILIATE_CLICK_EVENT = "affiliate_link_clicked";
+
+const KNOWN_APP_SOURCES = new Set<string>([
+  "loop_year_app",
+  "roast_conductor_app",
+  "koinori_app",
+]);
 
 type TrafficSource = "in_app" | "search" | "social" | "internal" | "direct" | "referral";
 
@@ -45,17 +52,14 @@ type PostHogConfig = {
   host?: string;
 };
 
-type SendBeaconFn = (url: string, data?: BodyInit | null) => boolean;
 type FetchFn = (input: string, init?: RequestInit) => Promise<unknown>;
 
 type ClickTransport = {
-  sendBeacon?: SendBeaconFn;
   fetch?: FetchFn;
   search?: string;
   referrer?: string;
 };
 
-const SAFE_APP_SOURCE = /^[a-z0-9_-]{1,40}$/;
 const GOOGLE_HOST = /^(?:[a-z0-9-]+\.)*google\.(?:co\.|com\.)?[a-z]{2,}$/;
 const YAHOO_HOST = /^(?:[a-z0-9-]+\.)*yahoo\.(?:co\.|com\.)?[a-z]{2,}$/;
 
@@ -83,15 +87,16 @@ function matchesDomain(host: string, domain: string): boolean {
 
 /**
  * Derives a zero-PII traffic source bucket from query params (`utm_source` / `from`)
- * and `document.referrer` hostname without ever forwarding raw URLs.
+ * and `document.referrer` hostname without ever forwarding raw URLs or unknown query values.
  */
 export function classifyTrafficSource(search = "", referrer = ""): TrafficClassification {
   const params = new URLSearchParams(search);
   const rawSource = (params.get("utm_source") ?? params.get("from") ?? "").trim().toLowerCase();
-  if (rawSource === "app" || rawSource.endsWith("_app")) {
-    return SAFE_APP_SOURCE.test(rawSource)
-      ? { traffic_source: "in_app", app_source: rawSource }
-      : { traffic_source: "in_app" };
+  if (KNOWN_APP_SOURCES.has(rawSource)) {
+    return { traffic_source: "in_app", app_source: rawSource };
+  }
+  if (rawSource === "app") {
+    return { traffic_source: "in_app" };
   }
 
   const trimmedRef = referrer.trim();
@@ -141,7 +146,11 @@ function buildAffiliateClickBody(
   classification: TrafficClassification,
 ): PostHogCaptureBody {
   const trafficSource = payload.traffic_source ?? classification.traffic_source;
-  const appSource = payload.app_source ?? classification.app_source;
+  const candidateAppSource = payload.app_source ?? classification.app_source;
+  const appSource =
+    candidateAppSource && KNOWN_APP_SOURCES.has(candidateAppSource)
+      ? candidateAppSource
+      : undefined;
 
   return {
     api_key: apiKey,
@@ -165,7 +174,8 @@ function buildAffiliateClickBody(
 }
 
 /**
- * Fires a non-blocking, cookieless `affiliate_link_clicked` event to PostHog EU.
+ * Fires a non-blocking, strictly cookieless `affiliate_link_clicked` event to PostHog EU
+ * using `fetch(..., { keepalive: true, credentials: "omit" })` so cookies are never sent.
  * Gracefully no-ops when `NEXT_PUBLIC_POSTHOG_KEY` is unset or blank, and never throws.
  */
 export function trackAffiliateClick(
@@ -182,6 +192,10 @@ export function trackAffiliateClick(
     const host = resolvePostHogHost(rawHost);
     if (!host) return false;
 
+    const fetchFn =
+      transport?.fetch ?? (typeof fetch === "function" ? fetch.bind(globalThis) : undefined);
+    if (!fetchFn) return false;
+
     const search =
       transport?.search ?? (typeof window !== "undefined" ? window.location.search : "");
     const referrer =
@@ -191,37 +205,20 @@ export function trackAffiliateClick(
     const endpoint = `${host}/capture/`;
     const body = JSON.stringify(buildAffiliateClickBody(apiKey, payload, classification));
 
-    const beaconFn =
-      transport?.sendBeacon ??
-      (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function"
-        ? navigator.sendBeacon.bind(navigator)
-        : undefined);
+    void Promise.resolve(
+      fetchFn(endpoint, {
+        method: "POST",
+        keepalive: true,
+        credentials: "omit",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body,
+      }),
+    ).catch(() => {
+      // Click tracking is best effort and must never disrupt navigation.
+    });
 
-    if (beaconFn) {
-      const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
-      if (beaconFn(endpoint, blob)) return true;
-    }
-
-    const fetchFn =
-      transport?.fetch ?? (typeof fetch === "function" ? fetch.bind(globalThis) : undefined);
-
-    if (fetchFn) {
-      void Promise.resolve(
-        fetchFn(endpoint, {
-          method: "POST",
-          body,
-          headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          keepalive: true,
-          mode: "cors",
-          credentials: "omit",
-        }),
-      ).catch(() => {
-        // Click tracking is best effort and must never disrupt navigation.
-      });
-      return true;
-    }
-
-    return false;
+    return true;
   } catch {
     return false;
   }

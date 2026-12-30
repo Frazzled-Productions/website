@@ -36,6 +36,7 @@ for (const kit of [supplies, kitchen]) {
         assert.match(pick.priceRange, /\$/, `${pick.id} must include USD price range`);
         assert.ok(pick.whyGetIt.length > 20, `${pick.id} must include Why get it guidance`);
         assert.ok(pick.whySkipIt.length > 20, `${pick.id} must include Why skip it caveats`);
+        assert.doesNotMatch(pick.brand, /^(Studio Accessories|Tableware)$/i, `${pick.id} must name a real brand`);
         const escapedName = pick.name.replaceAll("&", "&amp;");
         assert.ok(html.includes(escapedName), `rendered page must include ${pick.name}`);
         assert.ok(html.includes(`data-tier="${pick.tier}"`), `rendered page must badge tier ${pick.tier}`);
@@ -138,18 +139,18 @@ const sampleClick: AffiliateClickPayload = {
   paid: true,
 };
 
-test("trackAffiliateClick sends exact zero-PII payload to PostHog EU via sendBeacon", async () => {
-  let capturedUrl = "";
-  let capturedData: unknown = null;
+test("trackAffiliateClick sends exact zero-PII payload to PostHog EU via cookieless keepalive fetch", () => {
+  let fetchUrl = "";
+  let fetchInit: RequestInit | undefined;
 
   const sent = trackAffiliateClick(
     sampleClick,
     { apiKey: "phc_test_key_123" },
     {
-      sendBeacon: (url, data) => {
-        capturedUrl = url;
-        capturedData = data;
-        return true;
+      fetch: async (input, init) => {
+        fetchUrl = input;
+        fetchInit = init;
+        return { ok: true };
       },
       search: "?utm_source=roast_conductor_app",
       referrer: "https://private.example.com/secret-path?user=alice",
@@ -157,9 +158,13 @@ test("trackAffiliateClick sends exact zero-PII payload to PostHog EU via sendBea
   );
 
   assert.equal(sent, true);
-  assert.equal(capturedUrl, `${DEFAULT_POSTHOG_HOST}/capture/`);
-  assert.ok(capturedData instanceof Blob);
-  const rawJson = await capturedData.text();
+  assert.equal(fetchUrl, `${DEFAULT_POSTHOG_HOST}/capture/`);
+  assert.equal(fetchInit?.method, "POST");
+  assert.equal(fetchInit?.keepalive, true);
+  assert.equal(fetchInit?.credentials, "omit");
+  assert.deepEqual(fetchInit?.headers, { "Content-Type": "application/json" });
+
+  const rawJson = String(fetchInit?.body ?? "");
   const parsed = JSON.parse(rawJson) as PostHogCaptureBody;
 
   assert.deepEqual(parsed, {
@@ -184,31 +189,30 @@ test("trackAffiliateClick sends exact zero-PII payload to PostHog EU via sendBea
   assert.doesNotMatch(rawJson, /secret-path|alice|private\.example\.com/);
 });
 
-test("trackAffiliateClick falls back to keepalive fetch when sendBeacon returns false", () => {
+test("trackAffiliateClick strips unknown raw query values like ?from=jane_smith_123_app and trims host slashes", () => {
   let fetchUrl = "";
   let fetchInit: RequestInit | undefined;
 
   const sent = trackAffiliateClick(
-    sampleClick,
+    { ...sampleClick, app_source: "jane_smith_123_app" },
     { apiKey: "phc_test_key_456", host: "https://eu.i.posthog.com/" },
     {
-      sendBeacon: () => false,
       fetch: async (input, init) => {
         fetchUrl = input;
         fetchInit = init;
         return { ok: true };
       },
-      search: "",
+      search: "?from=jane_smith_123_app",
       referrer: "https://www.google.co.uk/search?q=sunday+roast+thermometer",
     },
   );
 
   assert.equal(sent, true);
   assert.equal(fetchUrl, "https://eu.i.posthog.com/capture/");
-  assert.equal(fetchInit?.method, "POST");
-  assert.equal(fetchInit?.keepalive, true);
   assert.equal(fetchInit?.credentials, "omit");
-  const parsed = JSON.parse(String(fetchInit?.body)) as PostHogCaptureBody;
+  const rawJson = String(fetchInit?.body ?? "");
+  assert.doesNotMatch(rawJson, /jane_smith_123_app/);
+  const parsed = JSON.parse(rawJson) as PostHogCaptureBody;
   assert.equal(parsed.properties.traffic_source, "search");
   assert.equal("app_source" in parsed.properties, false);
 });
@@ -216,10 +220,6 @@ test("trackAffiliateClick falls back to keepalive fetch when sendBeacon returns 
 test("trackAffiliateClick safely no-ops when key is unset or host is insecure", () => {
   let called = false;
   const transport = {
-    sendBeacon: () => {
-      called = true;
-      return true;
-    },
     fetch: async () => {
       called = true;
     },
@@ -232,7 +232,7 @@ test("trackAffiliateClick safely no-ops when key is unset or host is insecure", 
   assert.equal(called, false);
 });
 
-test("classifyTrafficSource classifies in_app, search, social, internal, direct and referral accurately", () => {
+test("classifyTrafficSource strictly allowlists known app_source values and classifies referrers", () => {
   assert.deepEqual(classifyTrafficSource("?utm_source=loop_year_app", ""), {
     traffic_source: "in_app",
     app_source: "loop_year_app",
@@ -241,9 +241,18 @@ test("classifyTrafficSource classifies in_app, search, social, internal, direct 
     traffic_source: "in_app",
     app_source: "roast_conductor_app",
   });
+  assert.deepEqual(classifyTrafficSource("?utm_source=koinori_app", ""), {
+    traffic_source: "in_app",
+    app_source: "koinori_app",
+  });
   assert.deepEqual(classifyTrafficSource("?from=app", ""), {
     traffic_source: "in_app",
-    app_source: "app",
+  });
+  assert.deepEqual(classifyTrafficSource("?from=jane_smith_123_app", ""), {
+    traffic_source: "direct",
+  });
+  assert.deepEqual(classifyTrafficSource("?utm_source=jane_smith_123_app", "https://www.reddit.com/r/Cooking/"), {
+    traffic_source: "social",
   });
 
   for (const ref of [
