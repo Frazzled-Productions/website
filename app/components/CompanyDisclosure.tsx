@@ -45,7 +45,7 @@ export function AppFrame({
 }) {
   return (
     <div data-app={app} className={fontClass}>
-      <header className="app-topbar max-w-4xl mx-auto px-6 pt-6 pb-2">
+      <header className="app-topbar">
         <Link href="/" className="app-brand-crumb">
           Frazzled Productions
         </Link>

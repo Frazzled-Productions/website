@@ -124,6 +124,9 @@ button:focus-visible {
 /* Sub-app editorial top chrome */
 .app-topbar {
   border-bottom: 1px solid var(--line);
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: 1.5rem min(1.5rem, 5vw) 0.5rem;
 }
 
 .app-brand-crumb {
@@ -157,7 +160,11 @@ button:focus-visible {
 .app-main {
   max-width: 56rem;
   margin-inline: auto;
-  padding: 3rem 1.5rem;
+  padding: 3rem min(1.5rem, 5vw);
+}
+
+.app-main h1 {
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 768px) {
@@ -169,8 +176,34 @@ button:focus-visible {
 [data-app] > footer {
   max-width: 56rem;
   margin-inline: auto;
-  padding: 3rem 1.5rem;
+  padding: 3rem min(1.5rem, 5vw);
   border-top: 1px solid var(--line);
+}
+
+.page-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+.page-title {
+  font-family: var(--display);
+  font-size: clamp(1.45rem, 9.5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  margin-bottom: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.page-lead {
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  line-height: 1.65;
+  color: var(--text-muted);
 }
 
 [data-app] > footer a {
@@ -352,7 +385,7 @@ a.project-card:hover, article[data-brand].project-card:hover {
 
 .pitch figcaption { color: var(--koi-text); }
 .pitch, .pitch p { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-.pitch figcaption { flex: 1 0 10rem; font-weight: 800; }
+.pitch figcaption { flex: 1 1 min(10rem, 100%); min-width: 0; font-weight: 800; }
 .pitch span { font: 600 2rem var(--klee); color: var(--accent); }
 .pitch b { display: inline-block; transform: translateY(-0.3em); border-top: 3px solid; }
 
@@ -432,8 +465,9 @@ a.project-card:hover, article[data-brand].project-card:hover {
 
 .yarn-scale {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.35rem 0.75rem;
   margin-top: 0.6rem;
   font-size: 0.72rem;
   font-weight: 600;
@@ -749,7 +783,9 @@ a.project-card:hover, article[data-brand].project-card:hover {
 }
 
 /* Interactive SEO utility tools: Roast Conductor timing calculator & Loop Year palette planner */
-.rc-tool-panel {
+.rc-tool-panel,
+.ly-tool-panel {
+  min-width: 0;
   background: var(--card);
   border: 1px solid var(--rc-border, var(--line));
   border-radius: 16px;
@@ -906,12 +942,6 @@ a.project-card:hover, article[data-brand].project-card:hover {
   border-radius: 14px;
 }
 
-.ly-tool-panel {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-
 .ly-swatch-bar {
   display: flex;
   width: 100%;
@@ -1012,10 +1042,13 @@ a.project-card:hover, article[data-brand].project-card:hover {
 }
 
 .kit-card {
+  min-width: 0;
+  padding: clamp(1rem, 4vw, 1.5rem);
   background: var(--rc-surface, var(--card));
   border: 1px solid var(--rc-border, var(--line));
   border-inline-start: 4px solid var(--rc-border, var(--line));
   border-radius: 14px;
+  overflow-wrap: anywhere;
 }
 
 .kit-card[data-tier="Budget"] {
@@ -1071,6 +1104,11 @@ a.project-card:hover, article[data-brand].project-card:hover {
   border-bottom: 1px solid var(--rc-border, var(--line));
 }
 
+.kit-verdict-col {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .kit-verdict-col + .kit-verdict-col {
   padding-top: 0.9rem;
   border-top: 1px solid var(--rc-border, var(--line));
@@ -1082,7 +1120,12 @@ a.project-card:hover, article[data-brand].project-card:hover {
     gap: 1.5rem;
   }
 
-  .kit-verdict-col + .kit-verdict-col {
+  .kit-verdict-col {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kit-verdict-col + .kit-verdict-col {
     padding-top: 0;
     border-top: 0;
     padding-left: 1.5rem;

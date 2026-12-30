@@ -5,6 +5,26 @@ import { AffiliateLink } from "./AffiliateLink";
 
 const YARN_PIPS = ["#4E74C4", "#8FB8E8", "#5E9E4E", "#E9853A", "#CB4436", "#9C2A4B"] as const;
 
+export function PageIntro({
+  eyebrow,
+  title,
+  lead,
+  leadClassName = "mb-7",
+}: {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  leadClassName?: string;
+}) {
+  return (
+    <>
+      <p className="page-eyebrow">{eyebrow}</p>
+      <h1 className="page-title">{title}</h1>
+      <p className={`page-lead ${leadClassName}`}>{lead}</p>
+    </>
+  );
+}
+
 export function kitMetadata(kit: Kit): Metadata {
   return {
     title: kit.title,
@@ -242,7 +262,7 @@ export function ResourceKit({ kit }: { kit: Kit }) {
           </div>
           <div className="grid gap-5">
             {category.picks.map((pick) => (
-              <article key={pick.id} data-tier={pick.tier} className="kit-card p-5 sm:p-6">
+              <article key={pick.id} data-tier={pick.tier} className="kit-card">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="kit-tier" data-tier={pick.tier}>

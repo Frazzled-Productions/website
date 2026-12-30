@@ -81,7 +81,7 @@ function LiveAppCard({
       className={`project-card studio-plate relative p-6 sm:p-8${spaced ? " mt-7" : ""}`}
     >
       <div className="mb-3">
-        <div className="flex items-center justify-between gap-3 mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-2">
           <p
             className="text-xs font-semibold uppercase tracking-widest"
             style={{ color: "var(--accent)" }}
@@ -276,7 +276,7 @@ export default function Home() {
             className="block group"
           >
             <div className="mb-4">
-              <div className="flex items-center justify-between gap-3 mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-3">
                 <p
                   className="text-xs font-semibold uppercase tracking-widest"
                   style={{ color: "var(--accent)" }}

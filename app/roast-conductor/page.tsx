@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
-import { FeatureGrid, IncludedLedger, KitCallout, ToolCallout } from "../components/ResourceKit";
+import { FeatureGrid, IncludedLedger, KitCallout, PageIntro, ToolCallout } from "../components/ResourceKit";
 import { kitchen } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
@@ -128,27 +128,12 @@ export default function RoastConductorPage() {
       />
 
       <section className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start mb-12">
-        <div>
-          <p
-            className="text-xs font-bold tracking-widest uppercase mb-3"
-            style={{ color: "var(--accent)" }}
-          >
-            Sunday kitchen planner · iPhone, iPad &amp; Apple Watch
-          </p>
-          <h1
-            className="text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.03] tracking-tight mb-5"
-            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-          >
-            Roast Conductor
-          </h1>
-          <p
-            className="text-lg md:text-xl leading-relaxed mb-7"
-            style={{ color: "var(--text-muted)" }}
-          >
-            If you want lunch at two, what time does the beef go in? Roast Conductor
-            works backwards from when you want to eat and tells you when to start each dish.
-            It runs on iPhone and iPad.
-          </p>
+        <div className="min-w-0">
+          <PageIntro
+            eyebrow="Sunday kitchen planner · iPhone, iPad & Apple Watch"
+            title="Roast Conductor"
+            lead="If you want lunch at two, what time does the beef go in? Roast Conductor works backwards from when you want to eat and tells you when to start each dish. It runs on iPhone and iPad."
+          />
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="https://apps.apple.com/app/id6821368790"
@@ -159,7 +144,7 @@ export default function RoastConductorPage() {
           </div>
         </div>
 
-        <figure className="timeline p-5 sm:p-6">
+        <figure className="timeline min-w-0 p-5 sm:p-6">
           <figcaption>Sunday lunch · Serve at 14:00</figcaption>
           <ol>
             <li><strong>13:00</strong><span>Oven · Roast potatoes</span></li>

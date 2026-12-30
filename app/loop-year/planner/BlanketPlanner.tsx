@@ -50,14 +50,14 @@ export function BlanketPlanner() {
         className="ly-tool-panel p-6 md:p-8 space-y-6"
       >
         <div className="grid gap-6 sm:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <span
               className="block text-xs font-bold uppercase tracking-wider mb-3"
               style={{ color: "var(--accent)" }}
             >
               1. Temperature unit
             </span>
-            <div className="flex gap-2" role="group" aria-label="Temperature unit">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Temperature unit">
               {(["C", "F"] as const).map((option) => (
                 <button
                   key={option}
@@ -72,7 +72,7 @@ export function BlanketPlanner() {
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <span
               className="block text-xs font-bold uppercase tracking-wider mb-3"
               style={{ color: "var(--accent)" }}
@@ -224,7 +224,7 @@ export function BlanketPlanner() {
                 key={band.swatch.id}
                 type="button"
                 onClick={() => handleSwatchClick(band.index)}
-                className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer"
+                className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer min-w-0"
                 style={{
                   borderColor: isSelected ? "var(--accent)" : "var(--line)",
                   background: isSelected ? "var(--bg)" : "transparent",

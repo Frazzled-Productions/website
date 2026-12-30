@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
-import { FeatureGrid, IncludedLedger, KitCallout, ToolCallout } from "../components/ResourceKit";
+import { FeatureGrid, IncludedLedger, KitCallout, PageIntro, ToolCallout } from "../components/ResourceKit";
 import { supplies } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
@@ -105,26 +105,12 @@ export default function LoopYearPage() {
       />
 
       <section className="mb-10">
-        <p
-          className="text-xs font-bold tracking-widest uppercase mb-3"
-          style={{ color: "var(--accent)" }}
-        >
-          Temperature blanket companion · iPhone
-        </p>
-        <h1
-          className="text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.03] tracking-tight mb-5"
-          style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-        >
-          Loop Year
-        </h1>
-        <p
-          className="text-lg md:text-xl leading-relaxed max-w-2xl mb-7"
-          style={{ color: "var(--text-muted)" }}
-        >
-          A temperature blanket has a row for each day, in a colour that depends on
-          the weather. Loop Year keeps track of the colours on your iPhone so you
-          can get on with the knitting or crochet.
-        </p>
+        <PageIntro
+          eyebrow="Temperature blanket companion · iPhone"
+          title="Loop Year"
+          lead="A temperature blanket has a row for each day, in a colour that depends on the weather. Loop Year keeps track of the colours on your iPhone so you can get on with the knitting or crochet."
+          leadClassName="max-w-2xl mb-7"
+        />
         <div className="flex flex-wrap items-center gap-4 mb-9">
           <a href="https://apps.apple.com/app/id6821422004" className="store-link font-bold">
             Download on the App Store
