@@ -179,7 +179,7 @@ const ukRoast: RegionalCatalog = {
           role: "1-second probe",
           name: "ETI Thermapen ONE (made in Worthing, UK)",
           priceRange: "£74-£85",
-          link: shop("Thermapen UK", "https://thermapen.co.uk/products/thermapen-one"),
+          link: shop("Thermapen UK", "https://thermapen.co.uk/products/thermapen-one-thermometer"),
         },
         {
           id: "bundle-uk-meater-plus",
@@ -253,7 +253,7 @@ const ukRoast: RegionalCatalog = {
           "£74-£85",
           "True 1-second readout with a 360-degree auto-rotating backlit display, single AAA battery and a five-year UK warranty. The buy-once benchmark for roasts and steaks.",
           "Overkill if you only roast meat a few times a year; the ThermoPro TP19 gets you 90% of the benefit for a quarter of the spend.",
-          [shop("Thermapen UK", "https://thermapen.co.uk/products/thermapen-one")],
+          [shop("Thermapen UK", "https://thermapen.co.uk/products/thermapen-one-thermometer")],
         ),
       ],
     },
@@ -583,7 +583,7 @@ const usRoast: RegionalCatalog = {
           role: "1-second probe",
           name: "ThermoWorks Thermapen ONE",
           priceRange: "$99-$109",
-          link: shop("ThermoWorks", "https://www.thermoworks.com/thermapen-one/"),
+          link: amazonProduct("US", "B0DC8MWQ8K"),
         },
         {
           id: "bundle-us-meater-plus",
@@ -646,7 +646,7 @@ const usRoast: RegionalCatalog = {
           "$35-$42",
           "Big rotating backlit numbers, slim needle tip and commercial-grade reliability straight from ThermoWorks at less than half the cost of a Thermapen.",
           "Uses a loose plastic probe sheath instead of a folding hinge, which can wander off in a crowded kitchen drawer.",
-          [shop("ThermoWorks", "https://www.thermoworks.com/thermopop-2/")],
+          [shop("ThermoWorks", "https://www.thermoworks.com/products/thermopop-2")],
         ),
         pick(
           "us-thermoworks-thermapen-one",
@@ -657,7 +657,7 @@ const usRoast: RegionalCatalog = {
           "$99-$109",
           "True 1-second thermocouple readout, motion-wake backlit display and NIST-traceable calibration. The undisputed gold standard across US test kitchens.",
           "Hard to justify if you only roast a bird twice a year; the ThermoPop 2 gives almost identical precision for under $45.",
-          [shop("ThermoWorks", "https://www.thermoworks.com/thermapen-one/")],
+          [amazonProduct("US", "B0DC8MWQ8K")],
         ),
       ],
     },
@@ -692,7 +692,7 @@ const usRoast: RegionalCatalog = {
           "$69-$77",
           "Rock-solid commercial leave-in alarm with min/max tracking, loud adjustable volume and replaceable Pro-Series probes that survive 700°F oven heat.",
           "Still tethered to the oven by a cable, and has no phone app if you want to check temps from another room.",
-          [shop("ThermoWorks", "https://www.thermoworks.com/chefalarm/")],
+          [shop("ThermoWorks", "https://www.thermoworks.com/products/chefalarm")],
         ),
         pick(
           "us-meater-plus",
