@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 /**
  * Statutory trading disclosure (Companies Act 2006 and the Company, LLP and Business
@@ -24,5 +25,36 @@ export function CompanyDisclosure({ children }: { children?: ReactNode }) {
       London, WC2H 9JQ.
       {children}
     </p>
+  );
+}
+
+export function AppFrame({
+  app,
+  fontClass,
+  navLabel,
+  nav,
+  footer,
+  children,
+}: {
+  app: "roast-conductor" | "loop-year" | "koinori";
+  fontClass: string;
+  navLabel: string;
+  nav: ReactNode;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div data-app={app} className={fontClass}>
+      <header className="app-topbar max-w-4xl mx-auto px-6 pt-6 pb-2">
+        <Link href="/" className="app-brand-crumb">
+          Frazzled Productions
+        </Link>
+        <nav aria-label={navLabel} className="app-nav mt-1">
+          {nav}
+        </nav>
+      </header>
+      <main id="main-content" className="app-main">{children}</main>
+      {footer}
+    </div>
   );
 }

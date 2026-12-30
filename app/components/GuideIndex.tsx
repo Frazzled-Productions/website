@@ -9,9 +9,9 @@ export function GuideIndex({ app, guides }: { app: GuideApp; guides: Guide[] }) 
   const { name, path } = APPS[app];
   const kit = kitForApp(app);
   return (
-    <div className="rc-prose">
+    <div className="rc-prose max-w-3xl">
       <h1
-        className="text-4xl md:text-5xl font-bold mb-6"
+        className="text-4xl md:text-5xl font-bold tracking-tight mb-5"
         style={{ fontFamily: "var(--display)", color: "var(--text)" }}
       >
         {name} guides
@@ -21,14 +21,14 @@ export function GuideIndex({ app, guides }: { app: GuideApp; guides: Guide[] }) 
         for every figure.
       </p>
       {kit && <KitCallout kit={kit} compact />}
-      <ul style={{ listStyle: "none", paddingLeft: 0 }}>
+      <ul style={{ listStyle: "none", paddingLeft: 0 }} className="border-t border-[var(--line)] mt-8">
         {guides.map((guide) => (
-          <li key={guide.slug} className="mt-8">
-            <h2 style={{ marginTop: 0, marginBottom: "0.5rem" }}>
+          <li key={guide.slug} className="py-6 border-b border-[var(--line)] !mb-0">
+            <h2 style={{ marginTop: 0, marginBottom: "0.45rem" }}>
               <Link href={guide.route}>{guide.title}</Link>
             </h2>
-            <p style={{ marginBottom: "0.25rem" }}>{guide.description}</p>
-            <p className="text-sm">
+            <p style={{ marginBottom: "0.35rem" }}>{guide.description}</p>
+            <p className="text-sm !mb-0">
               Updated <time dateTime={guide.updated}>{formatGuideDate(guide.updated)}</time>
             </p>
           </li>

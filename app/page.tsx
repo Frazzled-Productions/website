@@ -34,9 +34,28 @@ const studioJsonLd = [
   },
 ];
 
+const directoryEntries = [
+  {
+    name: "Roast Conductor",
+    basePath: "/roast-conductor",
+    overviewLabel: "App overview",
+  },
+  {
+    name: "Loop Year",
+    basePath: "/loop-year",
+    overviewLabel: "App overview",
+  },
+  {
+    name: "Koinori",
+    basePath: "/koinori",
+    overviewLabel: "App preview",
+  },
+] as const;
+
 type LiveAppCardProps = {
   brand: "roast" | "loop";
   title: string;
+  platform: string;
   basePath: "/roast-conductor" | "/loop-year";
   appStoreUrl: string;
   description: string;
@@ -48,6 +67,7 @@ type LiveAppCardProps = {
 function LiveAppCard({
   brand,
   title,
+  platform,
   basePath,
   appStoreUrl,
   description,
@@ -56,32 +76,34 @@ function LiveAppCard({
   spaced = false,
 }: LiveAppCardProps) {
   return (
-    <article data-brand={brand} className={`project-card relative p-6 sm:p-8 rounded-lg${spaced ? " mt-6" : ""}`}>
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+    <article
+      data-brand={brand}
+      className={`project-card studio-plate relative p-6 sm:p-8${spaced ? " mt-7" : ""}`}
+    >
+      <div className="mb-3">
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <p
+            className="text-xs font-semibold uppercase tracking-widest"
+            style={{ color: "var(--accent)" }}
+          >
+            {platform}
+          </p>
+          <span className="studio-status-tag shrink-0">Live</span>
+        </div>
         <h3
-          className="text-2xl font-bold"
+          className="text-2xl sm:text-3xl font-bold tracking-tight"
           style={{ fontFamily: "var(--display)", color: "var(--text)" }}
         >
           <Link href={basePath} className="after:absolute after:inset-0 hover:underline">
             {title}
           </Link>
         </h3>
-        <span
-          className="text-xs font-semibold tracking-widest px-3 py-1 rounded-full border"
-          style={{
-            fontFamily: "var(--body)",
-            color: "var(--accent)",
-            borderColor: "var(--accent)",
-          }}
-        >
-          Live
-        </span>
       </div>
-      <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
+      <p style={{ color: "var(--text-muted)" }} className="leading-relaxed max-w-2xl">
         {description}
       </p>
       {preview}
-      <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <div className="studio-action-row relative z-10 mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
         <a
           href={appStoreUrl}
           className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
@@ -120,7 +142,7 @@ export default function Home() {
       <header className="masthead max-w-4xl mx-auto px-6">
         <div className="flex flex-wrap justify-between items-center text-xs uppercase tracking-widest">
           <span>Independent software studio</span>
-          <nav aria-label="Studio navigation" className="studio-nav flex flex-wrap items-center gap-x-5 gap-y-1">
+          <nav aria-label="Studio navigation" className="studio-nav flex flex-wrap items-center gap-x-5 gap-y-0">
             <a href="#apps" className="hover:underline">Apps</a>
             <a href="#legal" className="hover:underline">Support &amp; legal</a>
             <a href="#contact" className="hover:underline">Contact</a>
@@ -137,7 +159,7 @@ export default function Home() {
       {/* About */}
       <section className="max-w-4xl mx-auto px-6 py-12">
         <h2
-          className="text-xs tracking-widest uppercase mb-6"
+          className="text-xs tracking-widest uppercase mb-5"
           style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           About
@@ -166,14 +188,24 @@ export default function Home() {
         <LiveAppCard
           brand="roast"
           title="Roast Conductor"
+          platform="Sunday kitchen · iOS & Watch"
           basePath="/roast-conductor"
           appStoreUrl="https://apps.apple.com/app/id6821368790"
           description="An iPhone and iPad app that plans a Sunday roast backwards from when you want to eat. It’ll even spot when the beef and the Yorkshires need the oven at different temperatures."
           preview={
-            <div className="roast-mini-strip mt-5 text-xs font-medium" aria-hidden="true">
-              <span>13:00 Oven · Roasties</span>
-              <span>13:35 Rest · Beef</span>
-              <span>14:00 Serve</span>
+            <div className="roast-mini-strip mt-5 text-xs font-semibold" aria-hidden="true">
+              <span className="roast-mini-item">
+                <span className="roast-mini-dot" style={{ backgroundColor: "#C9460E" }} />
+                13:00 Oven · Roasties
+              </span>
+              <span className="roast-mini-item">
+                <span className="roast-mini-dot" style={{ backgroundColor: "#526F4C" }} />
+                13:35 Rest · Beef
+              </span>
+              <span className="roast-mini-item">
+                <span className="roast-mini-dot" style={{ backgroundColor: "#B45309" }} />
+                14:00 Serve
+              </span>
             </div>
           }
           extraLinks={
@@ -198,10 +230,20 @@ export default function Home() {
         <LiveAppCard
           brand="loop"
           title="Loop Year"
+          platform="Craft & weather · iPhone"
           basePath="/loop-year"
           appStoreUrl="https://apps.apple.com/app/id6821422004"
           description="Knitting or crocheting a temperature blanket? Loop Year checks the local weather and tells you which yarn to use for each row, even if you’re a fortnight behind."
-          preview={<div className="yarn yarn-sm mt-5" aria-hidden="true" />}
+          preview={
+            <div className="mt-5" aria-hidden="true">
+              <div className="yarn yarn-sm" />
+              <div className="yarn-scale">
+                <span>Frost · 2°C</span>
+                <span>Mild · 12°C</span>
+                <span>Heatwave · 22°C+</span>
+              </div>
+            </div>
+          }
           spaced
           extraLinks={
             <>
@@ -223,42 +265,45 @@ export default function Home() {
 
         {/* Koinori is not out yet: the card goes to the waitlist on koinori.com (#113). A plain
             link, not TrackedLink: the privacy notice counts clicks on two links only. */}
-        <div className="mt-6">
+        <article
+          data-brand="pond"
+          className="project-card studio-plate mt-7 p-6 sm:p-8"
+        >
           <a
-            data-brand="pond"
             href="https://koinori.com/?ref=studio-home"
             target="_blank"
             rel="noopener noreferrer"
-            className="project-card block p-6 sm:p-8 rounded-lg"
+            className="block group"
           >
-            <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
+            <div className="mb-4">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <p
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: "var(--accent)" }}
+                >
+                  Language study · iPhone
+                </p>
+                <span className="studio-status-tag shrink-0">
+                  Waitlist
+                </span>
+              </div>
               <div className="flex items-center gap-4">
                 <Image
                   src="/images/koinori/kiln-seal-icon.webp"
                   alt="Koinori Kiln Seal icon"
-                  width={56}
-                  height={56}
+                  width={52}
+                  height={52}
                   className="koinori-icon shrink-0"
                 />
                 <h3
-                  className="text-2xl font-bold"
+                  className="text-2xl sm:text-3xl font-bold tracking-tight group-hover:underline"
                   style={{ fontFamily: "var(--display)", color: "var(--text)" }}
                 >
                   Koinori
                 </h3>
               </div>
-              <span
-                className="text-xs font-semibold tracking-widest px-3 py-1 rounded-full border"
-                style={{
-                  fontFamily: "var(--body)",
-                  color: "var(--accent)",
-                  borderColor: "var(--accent)",
-                }}
-              >
-                Waitlist
-              </span>
             </div>
-            <p style={{ color: "var(--text-muted)" }} className="leading-relaxed">
+            <p style={{ color: "var(--text-muted)" }} className="leading-relaxed max-w-2xl">
               A Japanese course for iPhone with pitch accent practice, tactile flashcards and a rather pompous dragon.
               Not out yet: join the waitlist.
             </p>
@@ -295,7 +340,7 @@ export default function Home() {
               </div>
             </div>
           </a>
-          <div className="mt-3 px-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <div className="studio-action-row mt-6 flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-0 text-sm">
             <Link
               href="/koinori"
               className="font-semibold text-[var(--accent)] underline underline-offset-4 transition-colors hover:text-[var(--text)] hover:decoration-2"
@@ -312,10 +357,10 @@ export default function Home() {
               Terms
             </Link>
           </div>
-        </div>
+        </article>
 
         {/* Fan projects have their own page, away from the Ko-fi Support section (#119). */}
-        <p className="mt-8" style={{ color: "var(--text-muted)" }}>
+        <p className="mt-8 text-sm" style={{ color: "var(--text-muted)" }}>
           We also make free{" "}
           <Link href="/fan-projects" className="underline underline-offset-4 transition-colors hover:text-[var(--text)]">
             fan projects
@@ -326,48 +371,50 @@ export default function Home() {
 
       <hr className="divider mx-6 md:mx-auto md:max-w-4xl" />
 
-      {/* Support & Legal directory */}
+      {/* Support & Legal colophon directory */}
       <section id="legal" className="max-w-4xl mx-auto px-6 py-12">
         <h2
-          className="text-xs tracking-widest uppercase mb-8"
+          className="text-xs tracking-widest uppercase mb-6"
           style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           App support &amp; legal
         </h2>
-        <div className="grid gap-6 sm:grid-cols-3">
-          <div className="project-card p-5 rounded-lg">
-            <h3 className="text-base font-bold mb-3" style={{ fontFamily: "var(--display)", color: "var(--text)" }}>
-              Roast Conductor
-            </h3>
-            <ul className="space-y-1.5 text-sm">
-              <li><Link href="/roast-conductor" className="rc-nav-link hover:underline">App overview</Link></li>
-              <li><Link href="/roast-conductor/support" className="rc-nav-link hover:underline">Support &amp; FAQ</Link></li>
-              <li><Link href="/roast-conductor/privacy" className="rc-nav-link hover:underline">Privacy policy</Link></li>
-              <li><Link href="/roast-conductor/terms" className="rc-nav-link hover:underline">Terms of use</Link></li>
-            </ul>
-          </div>
-          <div className="project-card p-5 rounded-lg">
-            <h3 className="text-base font-bold mb-3" style={{ fontFamily: "var(--display)", color: "var(--text)" }}>
-              Loop Year
-            </h3>
-            <ul className="space-y-1.5 text-sm">
-              <li><Link href="/loop-year" className="rc-nav-link hover:underline">App overview</Link></li>
-              <li><Link href="/loop-year/support" className="rc-nav-link hover:underline">Support &amp; FAQ</Link></li>
-              <li><Link href="/loop-year/privacy" className="rc-nav-link hover:underline">Privacy policy</Link></li>
-              <li><Link href="/loop-year/terms" className="rc-nav-link hover:underline">Terms of use</Link></li>
-            </ul>
-          </div>
-          <div className="project-card p-5 rounded-lg">
-            <h3 className="text-base font-bold mb-3" style={{ fontFamily: "var(--display)", color: "var(--text)" }}>
-              Koinori
-            </h3>
-            <ul className="space-y-1.5 text-sm">
-              <li><Link href="/koinori" className="rc-nav-link hover:underline">App preview</Link></li>
-              <li><Link href="/koinori/support" className="rc-nav-link hover:underline">Support &amp; FAQ</Link></li>
-              <li><Link href="/koinori/privacy" className="rc-nav-link hover:underline">Privacy policy</Link></li>
-              <li><Link href="/koinori/terms" className="rc-nav-link hover:underline">Terms of use</Link></li>
-            </ul>
-          </div>
+        <div className="studio-ledger">
+          {directoryEntries.map((entry) => (
+            <div
+              key={entry.basePath}
+              className="studio-ledger-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-6 py-2.5"
+            >
+              <h3
+                className="text-base font-bold"
+                style={{ fontFamily: "var(--display)", color: "var(--text)" }}
+              >
+                {entry.name}
+              </h3>
+              <ul className="studio-ledger-links flex flex-wrap items-center gap-x-5 gap-y-0 text-sm">
+                <li>
+                  <Link href={entry.basePath} className="rc-nav-link hover:underline">
+                    {entry.overviewLabel}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`${entry.basePath}/support`} className="rc-nav-link hover:underline">
+                    Support &amp; FAQ
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`${entry.basePath}/privacy`} className="rc-nav-link hover:underline">
+                    Privacy policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`${entry.basePath}/terms`} className="rc-nav-link hover:underline">
+                    Terms of use
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -378,13 +425,13 @@ export default function Home() {
           {/* Support */}
           <section className="max-w-4xl mx-auto px-6 py-12">
             <h2
-              className="text-xs tracking-widest uppercase mb-8"
+              className="text-xs tracking-widest uppercase mb-6"
               style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
             >
               Support
             </h2>
             <p
-              className="text-lg md:text-xl leading-relaxed mb-8"
+              className="text-lg md:text-xl leading-relaxed mb-8 max-w-2xl"
               style={{ color: "var(--text-muted)" }}
             >
               We pay the bills ourselves. If you’ve found one of our apps useful
@@ -400,14 +447,14 @@ export default function Home() {
       {/* Contact */}
       <section id="contact" className="max-w-4xl mx-auto px-6 py-12">
         <h2
-          className="text-xs tracking-widest uppercase mb-8"
+          className="text-xs tracking-widest uppercase mb-6"
           style={{ fontFamily: "var(--body)", color: "var(--accent)" }}
         >
           Contact
         </h2>
         <a
           href="mailto:hello@frazzledproductions.com"
-          className="break-words text-lg md:text-2xl font-medium transition-opacity hover:opacity-80"
+          className="break-words text-xl md:text-2xl font-medium underline underline-offset-4 decoration-[var(--line)] transition-colors hover:decoration-[var(--accent)]"
           style={{ fontFamily: "var(--display)" }}
         >
           hello@frazzledproductions.com
@@ -432,7 +479,6 @@ export default function Home() {
           </Link>
         </CompanyDisclosure>
       </footer>
-
     </main>
   );
 }

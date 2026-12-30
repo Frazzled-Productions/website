@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppGuidesList } from "../components/AppGuidesList";
-import { FeatureGrid, KitCallout, ToolCallout } from "../components/ResourceKit";
+import { FeatureGrid, IncludedLedger, KitCallout, ToolCallout } from "../components/ResourceKit";
 import { kitchen } from "../lib/affiliate-resources";
 import { serialiseJsonLd } from "../lib/json-ld";
 
@@ -126,73 +126,75 @@ export default function RoastConductorPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serialiseJsonLd(jsonLd) }}
       />
-      <div className="flex flex-wrap items-center gap-4 mb-6">
-        <h1
-          className="text-4xl md:text-5xl font-bold"
-          style={{ fontFamily: "var(--display)", color: "var(--text)" }}
-        >
-          Roast Conductor
-        </h1>
-        <a
-          href="https://apps.apple.com/app/id6821368790"
-          className="store-link font-bold"
-        >
-          On the App Store
-        </a>
-        <Link
-          href={kitchen.path}
-          className="rc-pill font-bold"
-          style={{ color: "var(--accent)", borderColor: "var(--accent)" }}
-        >
-          {kitchen.navLabel}
-        </Link>
+
+      <section className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start mb-12">
+        <div>
+          <p
+            className="text-xs font-bold tracking-widest uppercase mb-3"
+            style={{ color: "var(--accent)" }}
+          >
+            Sunday kitchen planner · iPhone, iPad &amp; Apple Watch
+          </p>
+          <h1
+            className="text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.03] tracking-tight mb-5"
+            style={{ fontFamily: "var(--display)", color: "var(--text)" }}
+          >
+            Roast Conductor
+          </h1>
+          <p
+            className="text-lg md:text-xl leading-relaxed mb-7"
+            style={{ color: "var(--text-muted)" }}
+          >
+            If you want lunch at two, what time does the beef go in? Roast Conductor
+            works backwards from when you want to eat and tells you when to start each dish.
+            It runs on iPhone and iPad.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="https://apps.apple.com/app/id6821368790"
+              className="store-link font-bold"
+            >
+              On the App Store
+            </a>
+          </div>
+        </div>
+
+        <figure className="timeline p-5 sm:p-6">
+          <figcaption>Sunday lunch · Serve at 14:00</figcaption>
+          <ol>
+            <li><strong>13:00</strong><span>Oven · Roast potatoes</span></li>
+            <li><strong>13:35</strong><span>Rest · Beef</span></li>
+            <li><strong>13:40</strong><span>Air fryer · Parsnips</span></li>
+            <li><strong>13:50</strong><span>Hob · Gravy</span></li>
+            <li><strong>13:57</strong><span>Microwave · Peas</span></li>
+          </ol>
+        </figure>
+      </section>
+
+      <div className="utility-band mb-14">
+        <KitCallout kit={kitchen} tile />
+        <ToolCallout
+          heading="Try the Sunday roast timing calculator"
+          summary="Choose your joint, weight, sides and serving time to build a backwards timetable and spot oven clashes in your browser."
+          href="/roast-conductor/calculator"
+          cta="Open timing calculator"
+          pillClass="rc-pill"
+          tile
+        />
       </div>
-      <p
-        className="text-lg md:text-xl leading-relaxed mb-12"
-        style={{ color: "var(--text-muted)" }}
-      >
-        If you want lunch at two, what time does the beef go in? Roast Conductor
-        works backwards from when you want to eat and tells you when to start each dish.
-        It runs on iPhone and iPad.
-      </p>
 
-      <figure className="timeline project-card mb-10 p-6">
-        <figcaption>Sunday lunch · Serve at 14:00</figcaption>
-        <ol>
-          <li>13:00 · Oven · Roast potatoes</li>
-          <li>13:35 · Rest · Beef</li>
-          <li>13:40 · Air fryer · Parsnips</li>
-          <li>13:50 · Hob · Gravy</li>
-          <li>13:57 · Microwave · Peas</li>
-        </ol>
-      </figure>
-
-      <KitCallout kit={kitchen} />
-
-      <ToolCallout
-        heading="Try the Sunday roast timing calculator"
-        summary="Choose your joint, weight, sides and serving time to build a backwards timetable and spot oven clashes in your browser."
-        href="/roast-conductor/calculator"
-        cta="Open timing calculator"
-        pillClass="rc-pill"
-      />
-
-      <FeatureGrid features={features} />
+      <FeatureGrid features={features} variant="numbered" />
 
       <div className="rc-prose">
         <h2>What’s included</h2>
-        <p>Free, with every built-in dish and cut of meat:</p>
-        <ul>
-          {free.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <p>A single £4.99 purchase ($4.99 in the US) adds:</p>
-        <ul>
-          {unlock.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <IncludedLedger
+          freeHeading="Free"
+          freeLead="Free, with every built-in dish and cut of meat:"
+          freeItems={free}
+          unlockHeading="One-time unlock · £4.99 ($4.99)"
+          unlockLead="A single £4.99 purchase ($4.99 in the US) adds:"
+          unlockItems={unlock}
+        />
         <p>There’s no subscription. You don’t need an account and you won’t see adverts.</p>
         <p>
           Timings are estimates based on UK guidance, or USDA guidance in the US.
