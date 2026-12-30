@@ -78,7 +78,7 @@ app/
     page.tsx          Fan projects page (Poké Memory card; no Ko-fi, website #119)
   components/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
-    AppGuidesList.tsx The "Guides" list on an app's product page (nothing while none is published)
+    AppGuidesList.tsx Published guides and optional kit link on each product page
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
     ResourceKit.tsx   Shared kit and commission disclosure
     GuideIndex.tsx    The list of one app's published guides, for its guides index page

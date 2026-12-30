@@ -1,14 +1,8 @@
-import type { Metadata } from "next";
-import { ResourceKit } from "../../components/ResourceKit";
-import { kitchen as kit } from "../../lib/affiliate-resources";
+import { kitMetadata, ResourceKit } from "../../components/ResourceKit";
+import { kitchen } from "../../lib/affiliate-resources";
 
-export const metadata: Metadata = {
-  title: kit.title,
-  description: kit.description,
-  alternates: { canonical: kit.path },
-  openGraph: { title: kit.title, description: kit.description, url: kit.path },
-};
+export const metadata = kitMetadata(kitchen);
 
 export default function KitPage() {
-  return <ResourceKit kit={kit} />;
+  return <ResourceKit kit={kitchen} />;
 }
