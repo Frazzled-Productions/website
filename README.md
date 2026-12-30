@@ -83,7 +83,8 @@ app/
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     AppGuidesList.tsx Published guides list on each product page
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
-    ResourceKit.tsx   Shared tiered kit hub, hero callout and commission disclosure
+    KitBrowser.tsx    Cookieless UK/US switcher, starter bundles and task-first product browser for resource kit hubs
+    ResourceKit.tsx   Shared kit hub wrapper, hero callout and product layout helpers
     GuideIndex.tsx    The list of one app's published guides, for its guides index page
     SupportButton.tsx Ko-fi donation button and its on-page modal
     TrackedLink.tsx   External link that sends a click event to /api/event

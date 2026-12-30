@@ -125,11 +125,11 @@ export default function PrivacyPage() {
               PostHog EU Cloud
             </a>{" "}
             (eu.i.posthog.com), hosted in the European Union. It records only the
-            product, category, price tier, retailer, whether the link is an
-            affiliate link, and a coarse traffic source bucket (in-app, search,
-            social, internal, direct or referral). It sets no cookies, uses no
-            browser storage, strips IP addresses and never forwards raw referrer
-            URLs or personal details.
+            product, category, price tier, retailer, selected region (UK or US),
+            whether the link is an affiliate link, and a coarse traffic source
+            bucket (in-app, search, social, internal, direct or referral). It sets
+            no cookies, uses no browser storage, strips IP addresses and never
+            forwards raw referrer URLs or personal details.
           </p>
 
           <h2>Error reports</h2>
