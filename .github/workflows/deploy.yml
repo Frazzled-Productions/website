@@ -2,7 +2,8 @@
 # run-site-on-cloudflare-workers, design D5).
 #
 # - Push to main: test, build, apply D1 migrations to production and to the preview database,
-#   deploy the Worker `website`.
+#   deploy the Worker `website`, then run the reusable live HTTP smoke check against
+#   https://frazzledproductions.com (Frazzled-Productions/.github web-deploy-smoke.yml).
 # - Pull request: test and the same build without the analytics token, with no Cloudflare token and
 #   no GitHub environment. The built .open-next/ is kept for a day as the artefact preview-bundle;
 #   preview-upload.yml, which runs from main, uploads it as a preview version of the separate Worker
@@ -38,6 +39,8 @@ jobs:
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      deployed: ${{ steps.ready.outputs.ok }}
     steps:
       - uses: actions/checkout@v7
 
@@ -96,6 +99,36 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run cf:deploy
+
+  smoke:
+    name: Production smoke check
+    needs: production
+    if: github.event_name == 'push' && needs.production.outputs.deployed == 'true'
+    permissions: {}
+    # Pinned to the Frazzled-Productions/.github commit that adds web-deploy-smoke.yml until @v1
+    # moves to include it. Defaults check all 6 required security headers on every route.
+    uses: Frazzled-Productions/.github/.github/workflows/web-deploy-smoke.yml@0ac494b03847f8b14ebb7c3e383815e0b44c4216
+    with:
+      base-url: https://frazzledproductions.com
+      paths: |
+        /
+        /fan-projects
+        /privacy
+        /roast-conductor
+        /roast-conductor/calculator
+        /roast-conductor/privacy
+        /roast-conductor/sample-recipe
+        /roast-conductor/support
+        /roast-conductor/terms
+        /loop-year
+        /loop-year/planner
+        /loop-year/privacy
+        /loop-year/support
+        /loop-year/terms
+        /koinori
+        /koinori/privacy
+        /koinori/support
+        /koinori/terms
 
   preview:
     if: github.event_name == 'pull_request'
