@@ -139,7 +139,7 @@ const ukRoast: RegionalCatalog = {
   unitNote: "Metric sizes (cm, 1L, °C) and UK-stocked cookware.",
   bundlesHeading: "Complete roast kit bundles",
   bundlesIntro:
-    "Skip comparing every shelf and grab a matched UK checklist. Every item below links directly to its verified UK product page.",
+    "Skip comparing every category and grab a matched UK starter list.",
   bundles: [
     {
       id: "uk-essential-roast-bundle",
@@ -236,7 +236,7 @@ const ukRoast: RegionalCatalog = {
           "0.5s thermocouple · IP67 · °C / °F · backlit",
           "£18-£22",
           "Sub-second digital readout with an auto-rotating backlit display, motion wake and magnetic back so it lives on the fridge beside your cooker.",
-          "Lighter plastic shell and hinge feel less heirloom-grade than an ETI Thermapen after years of hot oven steam.",
+          "Lighter plastic shell and hinge feel less sturdy than an ETI Thermapen after years of hot oven steam.",
           [amazonProduct("UK", "B0D8BFR6M4")],
         ),
         pick(
@@ -370,7 +370,7 @@ const ukRoast: RegionalCatalog = {
       unitKind: "set",
       title: "Roasting pans with racks",
       summary:
-        "Every pick here is a matched stainless steel roasting pan and removable rack set. Always measure your UK oven width including handles first.",
+        "Stainless steel roasting pans paired with removable racks so hot air reaches all sides of the joint. Measure your UK oven width including handles first.",
       pickThisIf: [
         { condition: "You want a compact stainless pan and rack that fits 60cm UK ovens easily", recommendation: "MasterClass 37 x 28cm Tin & Rack" },
         { condition: "You want a classic family-sized British stainless roaster under £30", recommendation: "Judge 42 x 30cm Roaster & Rack" },
@@ -459,7 +459,7 @@ const ukRoast: RegionalCatalog = {
           "Le Creuset",
           "38cm · heavy-gauge carbon steel · silicone rim grips",
           "£31-£37",
-          "Thick, warp-proof steel with heat-resistant silicone rim pads for safe grip with oven gloves and effortless release even after sticky honey-glazed carrots.",
+          "Thick, warp-proof steel with silicone rim pads for a steady grip in oven gloves and easy release even after sticky honey-glazed carrots.",
           "More than twice the price of MasterClass for a single sheet; best for cooks who bake and roast several nights a week.",
           [amazonProduct("UK", "B0144RPKFY")],
         ),
@@ -485,8 +485,8 @@ const ukRoast: RegionalCatalog = {
           "Victorinox",
           "19cm stamped Swiss stainless · non-slip handle",
           "£19-£24",
-          "Arrives scary-sharp from Switzerland, weighs next to nothing in the hand and slices neatly through roast chicken and pork loin for a fraction of forged knife pricing.",
-          "Stamped blade feels light rather than heirloom-weighted, and the softer steel benefits from two passes on a honing rod before carving.",
+          "Arrives sharp out of the box, weighs next to nothing in the hand and slices cleanly through roast chicken and pork loin for a fraction of forged knife prices.",
+          "Stamped blade feels light compared with a heavy forged knife, and the softer steel benefits from two passes on a honing rod before carving.",
           [amazonProduct("UK", "B0FGDQNCXD")],
         ),
         pick(
@@ -623,7 +623,7 @@ const usRoast: RegionalCatalog = {
   unitNote: "Imperial sizes (in, 4-cup, °F) and US-stocked cookware.",
   bundlesHeading: "Complete roast kit bundles",
   bundlesIntro:
-    "Skip comparing every aisle and grab a matched US kit. Every item links directly to its verified US product page.",
+    "Skip comparing every category and grab a matched US starter list.",
   bundles: [
     {
       id: "us-essential-roast-bundle",
@@ -781,7 +781,7 @@ const usRoast: RegionalCatalog = {
           "OXO",
           "Stainless braided probe · angled counter display · wrap storage",
           "$48-$56",
-          "Thoughtful OXO ergonomics: tilted screen reads cleanly from standing height, custom °F alarms set in seconds, and the cable wraps neatly around the base.",
+          "Practical OXO details: the angled screen reads easily from standing height, custom °F alarms set in seconds, and the cable wraps around the base.",
           "Monitors one probe at a time and stays tethered to the oven by wire with no smartphone app.",
           [amazonProduct("US", "B078HFDML8")],
         ),
@@ -854,11 +854,11 @@ const usRoast: RegionalCatalog = {
       unitKind: "set",
       title: "Roasting pans with racks",
       summary:
-        "Every pick here pairs a sturdy pan with an oven-safe rack so hot air circulates underneath poultry and prime rib.",
+        "Sturdy roasting pans paired with oven-safe racks so hot air circulates underneath poultry and prime rib.",
       pickThisIf: [
         { condition: "You roast spatchcocked birds and weeknight cuts on an open rack", recommendation: "Nordic Ware Prism Half Sheet + Grid" },
         { condition: "You want a full 16-inch stainless turkey roaster with V-rack around $60", recommendation: "Cuisinart Chef's Classic 16 in" },
-        { condition: "You want heirloom heavy-gauge stainless steel built for holiday pan gravy", recommendation: "All-Clad 13 x 16 in Stainless Roaster" },
+        { condition: "You want heavy-gauge stainless steel built to last for holiday pan gravy", recommendation: "All-Clad 13 x 16 in Stainless Roaster" },
       ],
       picks: [
         pick(
@@ -907,7 +907,7 @@ const usRoast: RegionalCatalog = {
         "A single heavy half sheet or tri-ply baking pan conducts fierce heat into parboiled potatoes and root veg without buckling at 450°F.",
       pickThisIf: [
         { condition: "You want the US-made uncoated aluminum staple for maximum browning under $18", recommendation: "Nordic Ware Naturals Half Sheet" },
-        { condition: "You want corrugated aluminized steel with effortless nonstick release", recommendation: "USA Pan Half Sheet" },
+        { condition: "You want corrugated aluminized steel with easy nonstick release", recommendation: "USA Pan Half Sheet" },
         { condition: "You want heavy clad stainless steel that goes from 600°F broiler to table", recommendation: "Hestan OvenBond Tri-Ply Pan" },
       ],
       picks: [
@@ -981,8 +981,8 @@ const usRoast: RegionalCatalog = {
           "Victorinox",
           "10 in (25cm) Swiss stainless · ergonomic Fibrox handle",
           "$72-$84",
-          "Lightweight, razor-sharp Swiss steel sails through brisket, ham and holiday poultry with minimal wrist fatigue and holds an edge cleanly with quick honing.",
-          "Moulded matte handle looks commercial rather than heirloom, and lacks the scalloped dimples of Granton slicers.",
+          "Lightweight, sharp Swiss steel slices brisket, ham and holiday poultry with little wrist fatigue and holds an edge well with quick honing.",
+          "Molded matte handle looks utilitarian rather than dining-room formal, and lacks the scalloped dimples of Granton slicers.",
           [amazonProduct("US", "B0050DJB70")],
         ),
         pick(
@@ -993,7 +993,7 @@ const usRoast: RegionalCatalog = {
           "Wüsthof",
           "10 in forged Solingen steel · contoured double-bolster handle",
           "$185-$210",
-          "Heirloom forged German heft with a contoured triple-rivet grip and scalloped slicing profile that handles crusty prime rib and delicate poultry alike.",
+          "Solid forged German weight with a contoured triple-rivet grip and scalloped blade that handles crusty prime rib and tender poultry alike.",
           "More than double the Victorinox for forged luxury and aesthetics rather than dramatically faster slicing.",
           [amazonProduct("US", "B0883VY5KZ")],
         ),
@@ -1031,7 +1031,7 @@ const usRoast: RegionalCatalog = {
           "Epicurean",
           "19.5 x 14.5 in · wood-fibre composite · dishwasher safe",
           "$58-$66",
-          "Generous turkey-ready surface with non-slip silicone corners, deep perimeter juice groove and effortless dishwasher cleanup without swelling or cracking.",
+          "Wide turkey-ready surface with non-slip silicone corners, a deep juice groove and easy dishwasher cleanup without swelling or cracking.",
           "Harder composite surface shows light knife marks over time and feels thinner than a solid butcher block.",
           [amazonProduct("US", "B07PPJXNZY")],
         ),
@@ -1043,7 +1043,7 @@ const usRoast: RegionalCatalog = {
           "Teakhaus",
           "24 x 18 in · FSC sustainably harvested teak · deep groove",
           "$120-$138",
-          "America's Test Kitchen perennial favourite: massive holiday-bird footprint, naturally moisture-resistant teak and recessed hand grips for carrying straight to the table.",
+          "Long-time America's Test Kitchen favorite: big enough for a holiday turkey, naturally moisture-resistant teak and recessed hand grips for carrying to the table.",
           "Requires counter space to store, hand-washing only and occasional mineral-oil conditioning.",
           [amazonProduct("US", "B001CMRQUW")],
         ),
@@ -1107,7 +1107,7 @@ const ukSupplies: RegionalCatalog = {
   unitNote: "Metric hook & needle mm sizes, 100g DK balls and UK stockists.",
   bundlesHeading: "Complete temperature blanket starter bundles",
   bundlesIntro:
-    "Whether you crochet or knit, grab a matched UK starter checklist. Every link goes straight to its verified UK product page.",
+    "Ready-to-go UK starter lists for both crochet and knitting.",
   bundles: [
     {
       id: "uk-crochet-starter-bundle",
@@ -1196,7 +1196,7 @@ const ukSupplies: RegionalCatalog = {
       unitKind: "assortment",
       title: "Multi-colour yarn packs",
       summary:
-        "Every pick below is a genuine pre-curated multi-colour assortment (never a single-colour bulk pack), ideal for skipping undertone guesswork.",
+        "Mixed-shade packs with multiple colours in one box, handy if you want a coordinated palette without picking every ball yourself.",
       toolLink: {
         text: "Check how many balls per temperature band you will need before ordering:",
         href: "/loop-year/planner",
@@ -1204,7 +1204,7 @@ const ukSupplies: RegionalCatalog = {
       },
       pickThisIf: [
         { condition: "You want 12 bright 50g rainbow acrylic balls for swatching or motif blankets", recommendation: "Mira Handcrafts 12 x 50g Pack" },
-        { condition: "You want 10 full 100g DK balls in a curated multi-colour palette ready to cast on", recommendation: "Paintbox Simply DK 10-Ball Colour Pack" },
+        { condition: "You want 10 full 100g DK balls in a coordinated multi-colour palette ready to cast on", recommendation: "Paintbox Simply DK 10-Ball Colour Pack" },
         { condition: "You want all 109 mercerised cotton shades in 10g mini balls for granny squares or palette testing", recommendation: "Scheepjes Catona 109-Shade Colour Pack" },
       ],
       picks: [
@@ -1216,7 +1216,7 @@ const ukSupplies: RegionalCatalog = {
           "Mira Handcrafts",
           "12 distinct shades · 50g balls · 1,200m total",
           "£10-£14 per pack",
-          "Gives you 12 genuinely different rainbow shades in one box for testing temperature gradients, crocheting daily granny squares or making a baby-sized temperature throw.",
+          "Gives you 12 rainbow shades in one box for testing temperature gradients, crocheting daily granny squares or making a baby-sized throw.",
           "50g balls hold less yardage than full 100g skeins, so a full-width adult 365-row blanket will need extra yarn.",
           [amazonProduct("UK", "B07CHM7WVJ")],
         ),
@@ -1226,10 +1226,10 @@ const ukSupplies: RegionalCatalog = {
           "assortment",
           "Paintbox Yarns Simply DK 10-Ball Colour Pack",
           "Paintbox Yarns",
-          "10 x 100g DK · curated multi-shade palettes · 2,760m total",
+          "10 x 100g DK · themed multi-shade palettes · 2,760m total",
           "£24-£28 per pack",
-          "Genuine multi-colour 10-ball themes (such as Tudor Garden or Vintage Twist) with full 100g DK balls that carry cohesive undertones straight out of the bag.",
-          "Each Colour Pack ships a fixed curated shade list rather than custom pick-and-mix colours; order individual balls below if you want custom shade swaps.",
+          "Pre-matched 10-ball themes (such as Tudor Garden or Vintage Twist) in full 100g DK balls whose tones sit well together.",
+          "Each Colour Pack comes with a fixed shade list rather than pick-and-mix colours; buy individual balls below if you want to swap shades.",
           [
             partnerShop(
               "LoveCrafts",
@@ -1264,8 +1264,8 @@ const ukSupplies: RegionalCatalog = {
       },
       pickThisIf: [
         { condition: "You want the UK craft community's #1 acrylic DK with 95 shades and 10+ multi-buy savings", recommendation: "Stylecraft Special DK" },
-        { condition: "You want curated colour families that pair smoothly across 66 DK shades", recommendation: "Paintbox Yarns Simply DK" },
-        { condition: "You want 100% machine-washable wool with 136 shades for an heirloom blanket", recommendation: "Cascade Yarns 220 Superwash" },
+        { condition: "You want coordinated colour families that pair smoothly across 66 DK shades", recommendation: "Paintbox Yarns Simply DK" },
+        { condition: "You want 100% machine-washable wool with 136 shades for a blanket built to last", recommendation: "Cascade Yarns 220 Superwash" },
       ],
       picks: [
         pick(
@@ -1361,7 +1361,7 @@ const ukSupplies: RegionalCatalog = {
       unitKind: "set",
       title: "Complete crochet hook sets",
       summary:
-        "Every pick here is a matched multi-size ergonomic hook set covering blankets, borders and future projects.",
+        "Multi-size ergonomic hook sets covering blankets, borders and whatever you make next.",
       pickThisIf: [
         { condition: "You want warm, featherweight handles across core 3.5mm-6.0mm blanket sizes", recommendation: "Prym Ergonomics 5-Hook Set" },
         { condition: "You want all 10 core sizes from 2.25mm to 6.0mm in brushed aluminium", recommendation: "Clover Amour 10-Size Set" },
@@ -1461,7 +1461,7 @@ const ukSupplies: RegionalCatalog = {
       unitKind: "set",
       title: "Interchangeable circular needle sets",
       summary:
-        "Every pick here is a full interchangeable circular kit so you can swap tip sizes and cable lengths across blankets, borders and garments.",
+        "Full interchangeable circular kits so you can swap tip sizes and cable lengths across blankets, borders and garments.",
       pickThisIf: [
         { condition: "You want an affordable 8-size metal interchangeable kit around £50", recommendation: "KnitPro Zing Deluxe Set" },
         { condition: "You want 9 pairs of warm laminated birch tips in a deluxe zip case", recommendation: "KnitPro Symfonie 2 Deluxe Set" },
@@ -1511,7 +1511,7 @@ const ukSupplies: RegionalCatalog = {
       unitKind: "set",
       title: "Interlocking blocking mat sets",
       summary:
-        "Every pick here is a matched 9-tile interlocking foam blocking mat set for squaring up 365 rows or granny squares once December is cast off.",
+        "Nine-tile interlocking foam blocking mat sets for squaring up 365 rows or granny squares once December is cast off.",
       pickThisIf: [
         { condition: "You want an affordable 9-pack with alignment grids and 100 T-pins included", recommendation: "9-Pack Grid Blocking Mats Kit" },
         { condition: "You want KnitPro's dense, dependable foam tiles in a neat zip bag", recommendation: "KnitPro Lace Blocking Mats (9-Pack)" },
@@ -1614,7 +1614,7 @@ const usSupplies: RegionalCatalog = {
   unitNote: "US hook letters (G/H), US needle sizes (6/8), 3.5 oz skeins and US stockists.",
   bundlesHeading: "Complete temperature blanket starter bundles",
   bundlesIntro:
-    "Equal first-class starter kits for crocheters and knitters. Every link goes straight to its verified US product page.",
+    "Ready-to-go US starter lists for both crochet and knitting.",
   bundles: [
     {
       id: "us-crochet-starter-bundle",
@@ -1703,7 +1703,7 @@ const usSupplies: RegionalCatalog = {
       unitKind: "assortment",
       title: "Multi-color yarn packs",
       summary:
-        "Every pick below is a true multi-color assortment pack (never a single-color bulk pack) so you can start swatching or stitching right away.",
+        "Mixed-shade packs with multiple colors in one box so you can start swatching or stitching right away.",
       toolLink: {
         text: "Check how many skeins each °F temperature band will use across 365 days:",
         href: "/loop-year/planner",
@@ -1711,7 +1711,7 @@ const usSupplies: RegionalCatalog = {
       },
       pickThisIf: [
         { condition: "You want 12 distinct rainbow skeins for granny squares or palette swatching", recommendation: "Mira Handcrafts 12-Skein Pack" },
-        { condition: "You want 10 full 3.5 oz #3 DK balls in a curated sofa-friendly palette", recommendation: "Paintbox Simply DK 10-Ball Color Pack" },
+        { condition: "You want 10 full 3.5 oz #3 DK balls in a coordinated living-room palette", recommendation: "Paintbox Simply DK 10-Ball Color Pack" },
         { condition: "You want all 109 mercerized cotton shades in 10g mini balls for motif blankets", recommendation: "Scheepjes Catona 109-Shade Pack" },
       ],
       picks: [
@@ -1733,7 +1733,7 @@ const usSupplies: RegionalCatalog = {
           "assortment",
           "Paintbox Yarns Simply DK 10-Ball Color Pack",
           "Paintbox Yarns",
-          "10 x 3.5 oz (100g) · curated multi-shade palettes · #3 DK",
+          "10 x 3.5 oz (100g) · themed multi-shade palettes · #3 DK",
           "$42-$48 per pack",
           "Lighter #3 DK weight keeps a 365-row blanket much less heavy than US worsted yarn, with pre-coordinated 10-color themes like Wanderlust and Tudor Garden.",
           "Ships fixed themed palettes rather than pick-your-own colors; choose single balls below if you want custom shades.",
@@ -1771,8 +1771,8 @@ const usSupplies: RegionalCatalog = {
       },
       pickThisIf: [
         { condition: "You want 99 dependable #3 DK shades at a budget per-ball price", recommendation: "Stylecraft Special DK" },
-        { condition: "You want curated color families with 15-25% bulk discounts on 10+ mixed balls", recommendation: "Paintbox Yarns Simply DK" },
-        { condition: "You want 100% machine-washable wool across 91 shades for an heirloom blanket", recommendation: "Cascade Yarns 220 Superwash" },
+        { condition: "You want coordinated color families with 15-25% bulk discounts on 10+ mixed balls", recommendation: "Paintbox Yarns Simply DK" },
+        { condition: "You want 100% machine-washable wool across 91 shades for a blanket built to last", recommendation: "Cascade Yarns 220 Superwash" },
       ],
       picks: [
         pick(
@@ -1845,7 +1845,7 @@ const usSupplies: RegionalCatalog = {
           "Clover",
           "US H / 5.0mm · brushed aluminum + elastomer grip",
           "$9-$11",
-          "Satin-smooth aluminum sails through acrylic and superwash wool without splitting plies, paired with a securely bonded soft grip.",
+          "Satin-smooth aluminum glides through acrylic and superwash wool without splitting plies, paired with a securely bonded soft grip.",
           "Switch to a Size G (4.0mm) hook if you prefer tight stitch tension on #3 DK yarns.",
           [amazonProduct("US", "B008J140RQ")],
         ),
@@ -1868,10 +1868,10 @@ const usSupplies: RegionalCatalog = {
       unitKind: "set",
       title: "Complete crochet hook sets",
       summary:
-        "Every pick here is a complete multi-size ergonomic hook set covering DK, worsted, borders and future projects.",
+        "Multi-size ergonomic hook sets covering DK, worsted, borders and whatever you make next.",
       pickThisIf: [
         { condition: "You want 14 full sizes from B (2mm) to N (10mm) plus a zip case under $20", recommendation: "Yarniss 14-Size Set" },
-        { condition: "You want r/crochet's perennial favorite 10-size aluminum set", recommendation: "Clover Amour 10-Size Set" },
+        { condition: "You want r/crochet's go-to 10-size aluminum set", recommendation: "Clover Amour 10-Size Set" },
         { condition: "You want Japanese matte-red hooks, tapestry needles, ruler and clutch", recommendation: "Tulip Etimo Red 8-Hook Set" },
       ],
       picks: [
@@ -1945,7 +1945,7 @@ const usSupplies: RegionalCatalog = {
           "ChiaoGoo",
           "US 8 (5.0mm) · 40 in memory-free steel cable · stainless",
           "$11-$14",
-          "r/knitting's workhorse favorite: satin surgical stainless tips, snag-free joins and a kink-free red cable that supports heavy blankets effortlessly.",
+          "r/knitting's workhorse favorite: satin surgical stainless tips, snag-free joins and a kink-free red cable that handles heavy blankets well.",
           "Pointed lace tips can split loosely twisted yarns if you knit tightly.",
           [amazonProduct("US", "B00QXK8C2E")],
         ),
@@ -1968,7 +1968,7 @@ const usSupplies: RegionalCatalog = {
       unitKind: "set",
       title: "Interchangeable circular needle sets",
       summary:
-        "Every pick here is a full interchangeable circular kit for knitters tackling blankets, ribbed borders and sweaters.",
+        "Full interchangeable circular kits for knitters tackling blankets, ribbed borders and sweaters.",
       pickThisIf: [
         { condition: "You want warm laminated wood tips from US 4 to US 11 under $85", recommendation: "Knit Picks Mosaic Wood Set" },
         { condition: "You want smooth, artisan birchwood tips in a grey denim roll", recommendation: "Lykke Driftwood 5-Inch Set" },
@@ -1995,7 +1995,7 @@ const usSupplies: RegionalCatalog = {
           "Lykke",
           "12 tip pairs (US 4 to US 17) · handcrafted birch · grey denim case",
           "$128-$142",
-          "Hand-finished smooth driftwood birch feels warm and effortless across long evening rows, packed in a handsome denim zip case covering up to bulky US 17.",
+          "Smooth driftwood birch feels warm and comfortable across long evening rows, packed in a denim zip case covering up to bulky US 17.",
           "Includes smooth swivel/fixed nylon cords rather than steel cables, and wood tips wear slower than metal for speed knitters.",
           [amazonProduct("US", "B01N65DN6I")],
         ),
@@ -2018,7 +2018,7 @@ const usSupplies: RegionalCatalog = {
       unitKind: "set",
       title: "Interlocking blocking mat sets",
       summary:
-        "Every pick here is a matched 9-tile interlocking 12 x 12 inch blocking mat set to straighten edges and square granny motifs after bind-off.",
+        "Nine-tile interlocking 12 x 12 inch blocking mat sets to straighten edges and square granny motifs after bind-off.",
       pickThisIf: [
         { condition: "You want simple interlocking 12 x 12 in mats under $25", recommendation: "Mr. Pen 9-Pack Blocking Mats" },
         { condition: "You want alignment grids plus 150 T-pins in one mid-priced kit", recommendation: "Olikraft 9-Pack + 150 T-Pins" },
@@ -2057,7 +2057,7 @@ const usSupplies: RegionalCatalog = {
           "KnitIQ",
           "9 extra-thick 12 x 12 in grid mats · 100 T-pins · clear bag",
           "$56-$64",
-          "Deep 1-inch printed grids make squaring blanket corners foolproof, heat-resistant foam handles steam-blocking acrylic safely, and 100 rustproof T-pins come included.",
+          "Deep 1-inch printed grids make squaring blanket corners straightforward, heat-resistant foam handles steam-blocking acrylic safely, and 100 rustproof T-pins come included.",
           "Full queen-sized blankets usually need two 9-packs to block the entire piece flat at once.",
           [amazonProduct("US", "B01FVI1IGK")],
         ),
@@ -2120,17 +2120,17 @@ export const supplies: Kit = {
   app: "loop-year",
   path: "/loop-year/supplies",
   pillClass: "ly-pill",
-  eyebrow: "Curated crochet & knitting supplies",
+  eyebrow: "Crochet & knitting supplies",
   title: "Loop Year Supplies & Yarn Kit",
   navLabel: "Yarn & supplies",
-  calloutHeading: "Curated yarn & supplies kit",
+  calloutHeading: "Yarn & supplies kit",
   calloutSummary:
-    "UK and US multi-colour yarn packs, individual shade lines, single hooks vs hook sets, circular needles vs interchangeable kits and blocking mats.",
+    "Yarn packs, individual shades, ergonomic hooks, circular needles, blocking mats and storage totes for UK and US makers.",
   calloutCta: "Browse yarn & supplies",
   description:
     "UK and US shopping guide for temperature blanket multi-colour yarn packs, individual yarn balls, single crochet hooks, hook sets, circular knitting needles, interchangeable sets, blocking mats and yarn totes.",
   intro:
-    "A 365-row temperature blanket asks a lot from your yarn and tools, whether you crochet or knit. Switch between UK and US below for local brands, metric or US hook and needle sizes, starter bundles and strictly apples-to-apples comparisons separating single tools from full sets.",
+    "A 365-row temperature blanket puts yarn and tools through a full year of evening stitching. Pick UK or US below for local brands, matching hook and needle sizes, starter bundles and picks from budget to splurge.",
   regions: {
     UK: ukSupplies,
     US: usSupplies,
@@ -2141,17 +2141,17 @@ export const kitchen: Kit = {
   app: "roast-conductor",
   path: "/roast-conductor/kit",
   pillClass: "rc-pill",
-  eyebrow: "Curated roast equipment",
+  eyebrow: "Sunday roast equipment",
   title: "Roast Conductor Kitchen Kit",
   navLabel: "Kitchen kit",
-  calloutHeading: "Curated Sunday roast kitchen kit",
+  calloutHeading: "Sunday roast kitchen kit",
   calloutSummary:
     "UK and US instant-read thermometers, leave-in probes, oven dials, roasting pans with racks, potato trays, carving knives, grooved boards and fat separators.",
   calloutCta: "Browse kitchen kit",
   description:
     "UK and US shopping guide for instant-read thermometers, leave-in oven probes, oven dials, roasting pans with racks, crispy potato trays, carving knives, carving boards and gravy fat separators.",
   intro:
-    "Roast Conductor handles the backwards timetable, while accurate internal temperatures and steady oven heat handle the rest. Switch between UK and US below for local brands, metric or imperial pan sizes, starter bundles and apples-to-apples picks across every tier.",
+    "Roast Conductor handles the timetable, and a good thermometer and steady oven heat handle the rest. Pick UK or US below for local brands, matching pan sizes, starter bundles and picks from budget to splurge.",
   regions: {
     UK: ukRoast,
     US: usRoast,

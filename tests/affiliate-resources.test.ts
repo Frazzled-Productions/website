@@ -77,16 +77,38 @@ function assertDirectProductLink(link: Destination, market: Market, context: str
   }
 }
 
+const MAX_DISCLOSURE_LENGTH = 160;
+
+function extractDisclosureText(html: string): string {
+  const match = html.match(/<p[^>]*data-affiliate-disclosure="true"[^>]*>([\s\S]*?)<\/p>/i);
+  assert.ok(match, "expected rendered data-affiliate-disclosure paragraph");
+  return match[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function countDisclosureSentences(text: string): number {
+  return text
+    .split(/(?:[.!?]+)(?!\d)(?=\s|$)/)
+    .map((part) => part.trim())
+    .filter(Boolean).length;
+}
+
 for (const kit of [supplies, kitchen]) {
-  test(`${kit.path} renders cookieless UK/US guides with direct product links, bundles and clean upfront disclosure`, () => {
+  test(`${kit.path} renders cookieless UK/US guides with direct product links, bundles and clean one-sentence upfront disclosure`, () => {
     const { html: defaultHtml, exports } = renderTsxModule(path.resolve("app" + kit.path, "page.tsx"));
     assert.equal((exports.metadata as { alternates: { canonical: string } }).alternates.canonical, kit.path);
 
-    // Default SSR renders UK mode with upfront disclosure before any anchor.
+    // Default SSR renders UK mode with a strictly one-sentence upfront disclosure before any anchor.
     assert.match(defaultHtml, /data-market="uk"/);
-    assert.match(defaultHtml, /Affiliate disclosure/);
-    assert.match(defaultHtml, /may earn a small commission at no extra cost to you/);
-    assert.match(defaultHtml, /As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases/);
+    assert.match(defaultHtml, /aria-label="Affiliate disclosure"/);
+    const disclosureText = extractDisclosureText(defaultHtml);
+    assert.match(disclosureText, /affiliate links/i);
+    assert.match(disclosureText, /Amazon Associate/i);
+    assert.match(disclosureText, /at no extra cost to you/i);
+    assert.equal(countDisclosureSentences(disclosureText), 1, `disclosure must be 1 sentence: "${disclosureText}"`);
+    assert.ok(
+      disclosureText.length <= MAX_DISCLOSURE_LENGTH,
+      `disclosure must be <= ${MAX_DISCLOSURE_LENGTH} chars (got ${disclosureText.length}): "${disclosureText}"`,
+    );
     assert.ok(defaultHtml.indexOf("Amazon Associate") < defaultHtml.indexOf("<a "), "disclosure must precede all links");
     assert.doesNotMatch(defaultHtml, /Ad ·/, "individual cards and buttons must not show per-item Ad badges");
     assert.match(defaultHtml, /UK \(£\)/);
@@ -292,12 +314,15 @@ test("without tracking IDs Amazon links are unpaid and omit sponsored and Associ
   const links = [amazonProduct("UK", "B07R18W3W1", {}), amazonProduct("US", "B00GRFHXVQ", {})];
   for (const link of links) assert.equal(new URL(link.href).searchParams.has("tag"), false);
   const html = renderWithCustomLinks(links);
-  assert.match(html, /earns no commission/);
+  const disclosureText = extractDisclosureText(html);
+  assert.match(disclosureText, /earn no commission/i);
+  assert.equal(countDisclosureSentences(disclosureText), 1);
+  assert.ok(disclosureText.length <= MAX_DISCLOSURE_LENGTH);
   assert.doesNotMatch(html, /may earn|sponsored|Amazon Associate|Ad ·/);
   assert.equal(html.match(/rel="noopener noreferrer nofollow"/g)?.length, 2);
 });
 
-test("a UK tag activates disclosure and sponsored rel on UK links without tagging US links", () => {
+test("a UK tag activates one-sentence disclosure and sponsored rel on UK links without tagging US links", () => {
   const links = [
     amazonProduct("UK", "B07R18W3W1", { UK: "fixture" }),
     amazonProduct("US", "B00GRFHXVQ", { UK: "fixture" }),
@@ -305,10 +330,13 @@ test("a UK tag activates disclosure and sponsored rel on UK links without taggin
   assert.equal(new URL(links[0].href).searchParams.get("tag"), "fixture");
   assert.equal(new URL(links[1].href).searchParams.has("tag"), false);
   const html = renderWithCustomLinks(links);
-  assert.match(html, /As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases/);
+  const disclosureText = extractDisclosureText(html);
+  assert.match(disclosureText, /as an Amazon Associate we earn from qualifying purchases at no extra cost to you/i);
+  assert.equal(countDisclosureSentences(disclosureText), 1);
+  assert.ok(disclosureText.length <= MAX_DISCLOSURE_LENGTH);
   assert.match(html, /rel="noopener noreferrer nofollow sponsored"[^>]*>Amazon UK/);
   assert.match(html, /rel="noopener noreferrer nofollow"[^>]*>Amazon US/);
-  assert.doesNotMatch(html, /earns no commission|Ad ·/);
+  assert.doesNotMatch(html, /earn no commission|Ad ·/);
 });
 
 test("resource kit links are prominent in top navigation, hero/CTA areas and studio cards", () => {
