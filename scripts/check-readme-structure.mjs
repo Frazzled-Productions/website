@@ -61,10 +61,13 @@ function parseTree(block) {
   return paths;
 }
 
+const IGNORED_ENTRIES = new Set(['.DS_Store']);
+
 /** Every file and directory under `dir`, as repository-relative paths. */
 async function walk(dir) {
   const found = [];
   for (const entry of await readdir(path.join(repoRoot, dir))) {
+    if (IGNORED_ENTRIES.has(entry)) continue;
     const relative = `${dir}/${entry}`;
     found.push(relative);
     if ((await stat(path.join(repoRoot, relative))).isDirectory()) {

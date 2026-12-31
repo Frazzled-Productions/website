@@ -112,7 +112,9 @@ export default function LoopYearSupportPage() {
       <h3>Do I need an account? Where are my blankets kept?</h3>
       <p>
         No account is needed. Your blankets, colours and settings stay on your
-        iPhone and are never sent to us. Deleting the app deletes them. The{" "}
+        iPhone and are never sent to us. They come to a new iPhone only if you
+        set it up from this one, or from its iCloud or computer backup. Deleting
+        the app deletes them. The{" "}
         <Link href="/loop-year/privacy">privacy policy</Link> has the details,
         including what the app sends to Apple, Meteostat and our payment partner
         RevenueCat.

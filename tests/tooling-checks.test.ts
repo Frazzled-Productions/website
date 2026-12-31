@@ -11,6 +11,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkWorkflowNodeVersion } from '../scripts/check-node-version-drift.mjs';
+import { checkProperty } from './property.ts';
 
 const scripts = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts');
 
@@ -102,6 +104,112 @@ test('drift: the README must say "Node.js <major>", and every such mention must 
   assert.match(r.err, /README\.md says Node\.js 20, expected 24 to match \.nvmrc\./);
 });
 
+test('drift: any node-version-file pointing away from .nvmrc fails, with its line number (#79)', () => {
+  const r = drift(
+    nodeRepo({
+      workflow: [
+        'steps:',
+        '  - uses: actions/setup-node@v7',
+        '    with:',
+        '      node-version-file: package.json',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:4 uses node-version-file "package\.json"; use "node-version-file: \.nvmrc" instead\./,
+  );
+});
+
+test('drift: actions/setup-node without node-version-file fails, even with other inputs (#79)', () => {
+  const r = drift({
+    ...nodeRepo({
+      workflow: [
+        'steps:',
+        '  - name: Set up Node',
+        '    uses: actions/setup-node@v7',
+        '    with:',
+        '      cache: npm',
+      ].join('\n'),
+    }),
+    '.github/workflows/bare.yaml': [
+      'steps:',
+      '  - uses: actions/setup-node@v7',
+    ].join('\n'),
+  });
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:3 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+  assert.match(
+    r.err,
+    /\.github\/workflows\/bare\.yaml:2 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+});
+
+test('drift: valid setup-node variations (quotes, comments, with-before-uses, commented-out steps) pass (#79)', () => {
+  const r = drift({
+    ...nodeRepo({
+      workflow: [
+        'steps:',
+        '  - name: Quoted single',
+        '    uses: actions/setup-node@v7',
+        '    with:',
+        "      node-version-file: '.nvmrc' # pinned",
+        '  - name: With before uses',
+        '    with:',
+        '      node-version-file: ".nvmrc"',
+        '    uses: actions/setup-node@v7',
+        '  # - uses: actions/setup-node@v7',
+      ].join('\n'),
+    }),
+  });
+  assert.equal(r.status, 0, r.err);
+});
+
+test('drift property: checkWorkflowNodeVersion accepts valid .nvmrc steps and rejects missing/wrong targets (#79)', () => {
+  checkProperty(
+    { iterations: 200, seed: 79014 },
+    (rng) => ({
+      mode: rng.pick(['valid', 'literal', 'wrong-file', 'missing-file'] as const),
+      indentSpaces: rng.pick([2, 4, 6]),
+      quote: rng.pick(['', "'", '"']),
+      withFirst: rng.bool(),
+      hasTrailingComment: rng.bool(),
+      major: rng.int(18, 26),
+      badFile: rng.pick(['package.json', '.node-version', '.tool-versions', 'nvmrc']),
+      setupRef: rng.pick(['v4', 'v7', '0123456789abcdef0123456789abcdef01234567']),
+    }),
+    ({ mode, indentSpaces, quote, withFirst, hasTrailingComment, major, badFile, setupRef }) => {
+      const pad = ' '.repeat(indentSpaces);
+      const comment = hasTrailingComment ? ' # pinned' : '';
+      const usesLine = `${pad}  uses: actions/setup-node@${setupRef}`;
+      let withBlock: string[] = [];
+      if (mode === 'valid') {
+        withBlock = [`${pad}  with:`, `${pad}    node-version-file: ${quote}.nvmrc${quote}${comment}`];
+      } else if (mode === 'literal') {
+        withBlock = [`${pad}  with:`, `${pad}    node-version: ${quote}${major}${quote}`];
+      } else if (mode === 'wrong-file') {
+        withBlock = [`${pad}  with:`, `${pad}    node-version-file: ${quote}${badFile}${quote}${comment}`];
+      } else {
+        withBlock = [`${pad}  with:`, `${pad}    cache: npm`];
+      }
+      const stepBody = withFirst ? [...withBlock, usesLine] : [usesLine, ...withBlock];
+      const yaml = ['jobs:', '  ci:', '    steps:', `${pad}- name: Node`, ...stepBody, `${pad}- run: npm test`].join(
+        '\n',
+      );
+      const errs = checkWorkflowNodeVersion('.github/workflows/gen.yml', yaml);
+      if (mode === 'valid') {
+        assert.deepEqual(errs, [], `expected no errors for:\n${yaml}`);
+      } else {
+        assert.equal(errs.length, 1, `expected 1 error for mode=${mode}:\n${yaml}\ngot: ${errs.join('; ')}`);
+      }
+    },
+  );
+});
+
 test('drift: every problem is listed at once, under one heading and one closing line', () => {
   const r = drift(nodeRepo({ engines: '22.x', types: '^22', readme: 'Node.js 22\n' }));
   assert.equal(r.status, 1);
@@ -150,6 +258,18 @@ test('structure: a file under app/ the tree leaves out fails, and only app/ is w
   assert.match(r.err, /- app\/new exists but is missing from the README tree/);
   assert.match(r.err, /- app\/new\/thing\.tsx exists but is missing from the README tree/);
   assert.doesNotMatch(r.err, /lib\/unlisted/);
+});
+
+test('structure: .DS_Store files under app/ are ignored (#79)', () => {
+  const r = structure({
+    'README.md': readmeWith('app/\n  page.tsx\n  components/\n    Button.tsx'),
+    'app/page.tsx': '',
+    'app/.DS_Store': 'junk',
+    'app/components/Button.tsx': '',
+    'app/components/.DS_Store': 'junk',
+  });
+  assert.equal(r.status, 0, r.err);
+  assert.equal(r.out.trim(), 'README "Project structure" block matches app/.');
 });
 
 test('structure: a trailing slash must match whether the path is a folder', () => {

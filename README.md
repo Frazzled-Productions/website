@@ -96,6 +96,7 @@ app/
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
     json-ld.ts        Structured data: writes JSON-LD that cannot close its script element
     roast-calculator.ts Pure logic for the Sunday roast timing calculator (backwards timeline and oven clash checks)
+    sample-recipe.ts  Single source of truth for the Roast Conductor sample recipe and its schema.org JSON-LD
     sentry-privacy.ts Error reports: the EU address check, the scrubber and the SDK options
     sentry-tunnel.ts  Error reports: the /monitoring handler, which drops IP addresses and headers
   koinori/

@@ -283,7 +283,7 @@ export default function LoopYearPrivacyPage() {
         <strong>Purchases and subscriptions.</strong> RevenueCat sends
         verified App Store purchase and subscription events directly from
         its servers to PostHog EU Cloud (eu.i.posthog.com). The only user
-        identifier is RevenueCat&apos;s anonymous App User ID. These events
+        identifier is RevenueCat&apos;s random App User ID. These events
         contain no names, email addresses or advertising identifiers.
         When in-app analytics is on, the same random ID links app activity
         to purchases so we can see which features help people upgrade.
