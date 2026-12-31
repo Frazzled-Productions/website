@@ -762,6 +762,89 @@ test('fails when any affiliate disclosure has more than 1 sentence, exceeds 160 
   );
 });
 
+test('fails when banned phrases or unitKind are split across inline JSX elements', () => {
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `export function KitBrowser() {
+        return (
+          <section>
+            <p>Every link opens its verified <strong>UK</strong> product page.</p>
+            <p>Every pick <em>goes straight</em> to <span>Amazon</span>.</p>
+            <p>Grouped by <code>unitKind</code> for clarity.</p>
+          </section>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: leaks internal QA or shopping-guide meta phrase "verified product page"/);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: leaks internal QA or shopping-guide meta phrase "goes straight to"/);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: leaks internal code identifier "unitKind"/);
+    },
+  );
+});
+
+test('fails when kit-disclosure appends sibling text or elements after a 1-sentence disclosure variable', () => {
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `function affiliateDisclosureText(paid: boolean) {
+        if (!paid) return "We earn no commission from the links below.";
+        return "Some links below are affiliate links, and as an Amazon Associate we earn from qualifying purchases at no extra cost to you.";
+      }
+      export function KitBrowser({ paid }: { paid: boolean }) {
+        const disclosure = affiliateDisclosureText(paid);
+        return (
+          <aside className="kit-disclosure" aria-label="Affiliate disclosure">
+            <p>{disclosure} Prices change.</p>
+          </aside>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: affiliate disclosure must be strictly 1 sentence \(found 2\)/);
+    },
+  );
+
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `export function KitBrowser() {
+        const disclosure =
+          "Some links below are affiliate links, which may earn us a small commission at no extra cost to you";
+        return (
+          <aside className="kit-disclosure" aria-label="Affiliate disclosure">
+            <p>{disclosure}, and prices vary across retailers every day depending on stock and seasonal promotions.</p>
+          </aside>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: affiliate disclosure exceeds 160 characters/);
+    },
+  );
+
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `export function KitBrowser({ disclosure }: { disclosure: string }) {
+        return (
+          <aside className="kit-disclosure" aria-label="Affiliate disclosure">
+            <p>{disclosure} Prices change.</p>
+          </aside>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: affiliate disclosure must be strictly 1 sentence \(found 2\)/);
+    },
+  );
+});
+
 // --- ASC verification unit tests (mocked fetch, offline) ---------------------------------------
 
 function makeMockFetch(statesById) {

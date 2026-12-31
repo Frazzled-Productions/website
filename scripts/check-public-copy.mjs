@@ -82,8 +82,14 @@ const PRIVACY_JARGON_PATTERNS = [
 ];
 
 const MAX_AFFILIATE_DISCLOSURE_LENGTH = 160;
+const UNRESOLVED_DISCLOSURE_PLACEHOLDER = 'Some links below are affiliate links.';
 const AFFILIATE_DISCLOSURE_SIGNAL =
   /\b(?:affiliate\s+links?|amazon\s+associate|earns?\s+(?:a\s+small\s+|no\s+)?commission)\b/i;
+
+const INLINE_JSX_TAGS = new Set([
+  'strong', 'b', 'em', 'i', 'span', 'a', 'Link', 'code',
+  'mark', 'small', 'u', 's', 'sub', 'sup', 'abbr', 'time', 'wbr',
+]);
 
 const NON_COPY_JSX_ATTR_REGEX =
   /(?:\b(?:from|import|require|className|class|href|src|id|rel|target|type|role|key|name|htmlFor|lang|dateTime|sizes|style)\s*=|\bfrom\s*$|data-[\w-]+\s*=)\s*$/i;
@@ -351,10 +357,108 @@ function extractCopyStringLiterals(source) {
   return strings;
 }
 
+/**
+ * Strips JSX/HTML tags from `source` while respecting quoted attribute values and nested
+ * `{...}` expressions (e.g. `style={{ color: "var(--text)" }}`).
+ * When `inlineOnly` is true, strips only inline formatting/link tags so split words like
+ * `<p>verified <strong>UK</strong> product page</p>` join into continuous rendered prose.
+ */
+function stripJsxTags(source, { inlineOnly = false, replacement = '' } = {}) {
+  let out = '';
+  let i = 0;
+  const len = source.length;
+
+  while (i < len) {
+    if (source[i] === '<') {
+      const tagMatch = source.slice(i).match(/^<(\/?)([A-Za-z][\w.-]*)(?=[\s/>])/);
+      if (tagMatch) {
+        const isClosing = tagMatch[1] === '/';
+        const tagName = tagMatch[2];
+        const isInline = INLINE_JSX_TAGS.has(tagName);
+        const shouldStrip = inlineOnly ? isInline : /^[a-z]/.test(tagName) || isInline;
+        if (shouldStrip) {
+          let j = i + tagMatch[0].length;
+          let foundEnd = false;
+          while (j < len) {
+            const ch = source[j];
+            if (ch === '"' || ch === "'" || ch === '`') {
+              const quote = ch;
+              j++;
+              while (j < len) {
+                if (source[j] === '\\' && j + 1 < len) {
+                  j += 2;
+                } else if (source[j] === quote) {
+                  j++;
+                  break;
+                } else {
+                  j++;
+                }
+              }
+              continue;
+            }
+            if (ch === '{') {
+              let depth = 1;
+              j++;
+              while (j < len && depth > 0) {
+                if (source[j] === '{') depth++;
+                else if (source[j] === '}') depth--;
+                j++;
+              }
+              continue;
+            }
+            if (ch === '>') {
+              j++;
+              foundEnd = true;
+              break;
+            }
+            j++;
+          }
+          if (foundEnd) {
+            // Preserve closing tags only if we didn't match an allowed tag name (already checked).
+            if (isClosing || shouldStrip) {
+              out += replacement;
+              i = j;
+              continue;
+            }
+          }
+        }
+      }
+    }
+    out += source[i++];
+  }
+
+  return out;
+}
+
+/**
+ * Joins prose split across inline JSX/HTML tags (and JSX explicit space literals `{" "}`)
+ * or inline markdown emphasis so phrase checks see what a visitor actually reads.
+ */
+function flattenInlineMarkup(relPath, visibleSource) {
+  const ext = path.extname(relPath).toLowerCase();
+  if (ext === '.tsx' || ext === '.jsx') {
+    return stripJsxTags(visibleSource, { inlineOnly: true, replacement: '' }).replace(
+      /\{\s*(["'])\s+\1\s*\}/g,
+      ' ',
+    );
+  }
+  if (ext === '.md') {
+    return stripJsxTags(visibleSource, { inlineOnly: true, replacement: '' }).replace(
+      /(\*\*|__|[*_`])(?=\S)([\s\S]*?\S)\1/g,
+      '$2',
+    );
+  }
+  return visibleSource;
+}
+
 /** Extracts plain JSX text nodes between tag boundaries (`>` ... `<`), stripping `{...}` expressions. */
 function extractJsxTextNodes(source) {
   const nodes = [];
-  for (const match of source.matchAll(/(?<!=)>([^<>]+)</g)) {
+  const joinedInline = stripJsxTags(source, { inlineOnly: true, replacement: '' }).replace(
+    /\{\s*(["'])\s+\1\s*\}/g,
+    ' ',
+  );
+  for (const match of joinedInline.matchAll(/(?<!=)>([^<>]+)</g)) {
     const plain = match[1].replace(/\{[^{}]*\}/g, ' ');
     const cleaned = normalizeCopyText(plain);
     if (cleaned) nodes.push(cleaned);
@@ -366,7 +470,8 @@ function extractJsxTextNodes(source) {
 function extractCustomerFacingChunks(relPath, visibleSource) {
   const ext = path.extname(relPath).toLowerCase();
   if (!CODE_EXTENSIONS.has(ext)) {
-    return visibleSource
+    const flattened = flattenInlineMarkup(relPath, visibleSource);
+    return flattened
       .split(/\r?\n\s*\r?\n/)
       .map((chunk) => normalizeCopyText(chunk))
       .filter(Boolean);
@@ -395,17 +500,127 @@ function validateDisclosureCandidate(relPath, text, problems) {
   }
 }
 
+/** Picks the worst-case candidate string (most sentences first, then longest length). */
+function pickWorstCaseCandidate(candidates) {
+  let best = '';
+  let bestSentences = -1;
+  for (const candidate of candidates) {
+    const normalized = normalizeCopyText(candidate);
+    if (!normalized) continue;
+    const sentences = countSentences(normalized);
+    if (
+      sentences > bestSentences ||
+      (sentences === bestSentences && normalized.length > best.length)
+    ) {
+      best = normalized;
+      bestSentences = sentences;
+    }
+  }
+  return best;
+}
+
+/** Reads a balanced `{ ... }` block starting at `openBraceIndex` in `source`. */
+function readBalancedBlock(source, openBraceIndex) {
+  if (source[openBraceIndex] !== '{') return null;
+  let depth = 0;
+  let i = openBraceIndex;
+  while (i < source.length) {
+    const ch = source[i];
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const quote = ch;
+      i++;
+      while (i < source.length) {
+        if (source[i] === '\\' && i + 1 < source.length) i += 2;
+        else if (source[i] === quote) {
+          i++;
+          break;
+        } else {
+          i++;
+        }
+      }
+      continue;
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return source.slice(openBraceIndex + 1, i);
+    }
+    i++;
+  }
+  return null;
+}
+
+/**
+ * Resolves local helper functions and string variables inside a file so JSX expressions
+ * such as `{disclosure}` or `{affiliateDisclosureText(paid, associate)}` inside a disclosure
+ * banner resolve to their worst-case string instead of being dropped.
+ */
+function resolveLocalStringSymbols(visibleSource) {
+  const functions = new Map();
+  const variables = new Map();
+
+  // 1. Named function declarations returning string literals.
+  const fnRegex = /\bfunction\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)(?:\s*:[^{]+)?\s*\{/g;
+  for (const match of visibleSource.matchAll(fnRegex)) {
+    const fnName = match[1];
+    const openBrace = match.index + match[0].length - 1;
+    const body = readBalancedBlock(visibleSource, openBrace);
+    if (!body) continue;
+    const returnCandidates = [];
+    for (const retMatch of body.matchAll(/\breturn\s+([^;]+);/g)) {
+      returnCandidates.push(...extractCopyStringLiterals(retMatch[1]));
+    }
+    const worst = pickWorstCaseCandidate(returnCandidates);
+    if (worst) functions.set(fnName, worst);
+  }
+
+  // 2. Local variable initializers (string literals, ternaries, or calls to local helpers).
+  const varRegex = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=\s*([^;]+);/g;
+  for (const match of visibleSource.matchAll(varRegex)) {
+    const varName = match[1];
+    const rhs = match[2].trim();
+    const callMatch = rhs.match(/^([A-Za-z_$][\w$]*)\s*\(/);
+    if (callMatch && functions.has(callMatch[1])) {
+      variables.set(varName, functions.get(callMatch[1]));
+      continue;
+    }
+    if (/^[A-Za-z_$][\w$]*$/.test(rhs) && variables.has(rhs)) {
+      variables.set(varName, variables.get(rhs));
+      continue;
+    }
+    // Arrow function returning a block or string expression.
+    const arrowBlockIdx = rhs.indexOf('=>');
+    if (arrowBlockIdx !== -1) {
+      const arrowTail = rhs.slice(arrowBlockIdx + 2).trim();
+      const arrowStrings = extractCopyStringLiterals(arrowTail);
+      const worstArrow = pickWorstCaseCandidate(arrowStrings);
+      if (worstArrow) functions.set(varName, worstArrow);
+      continue;
+    }
+    const literals = extractCopyStringLiterals(rhs);
+    const worst = pickWorstCaseCandidate(literals);
+    if (worst) variables.set(varName, worst);
+  }
+
+  return { functions, variables };
+}
+
 /**
  * Reconstructs worst-case rendered text inside a JSX affiliate disclosure container so
- * concatenated conditional fragments (such as `{paid ? "..." : "..."}{associate && "..."}`)
- * cannot evade the 1-sentence / 160-character limit.
+ * concatenated conditional fragments (`{paid ? "..." : "..."}{associate && "..."}`) AND
+ * sibling text beside variable expressions (`{disclosure} Prices change.`) cannot evade
+ * the 1-sentence / 160-character limit.
  */
-function reconstructWorstCaseJsxText(jsxFragment) {
-  let rendered = jsxFragment;
-  // Replace `{cond ? "A" : "B"}` with the longer branch.
+function reconstructWorstCaseJsxText(jsxFragment, symbols) {
+  // Flatten inline formatting tags first, then replace block tags with spaces so sibling
+  // elements (e.g. `<p>{disclosure}</p><span>Prices change.</span>`) stay separated.
+  let rendered = stripJsxTags(jsxFragment, { inlineOnly: true, replacement: '' });
+  rendered = stripJsxTags(rendered, { inlineOnly: false, replacement: ' ' });
+
+  // Replace `{cond ? "A" : "B"}` with the worst-case branch.
   rendered = rendered.replace(
     /\{[^{}]*?\?\s*(["'`])((?:\\.|(?!\1)[\s\S])*)\1\s*:\s*(["'`])((?:\\.|(?!\3)[\s\S])*)\3\s*\}/g,
-    (_match, _q1, a, _q2, b) => (a.length >= b.length ? a : b),
+    (_match, _q1, a, _q2, b) => pickWorstCaseCandidate([a, b]),
   );
   // Replace `{cond && "C"}` with `"C"` (worst-case truthy branch).
   rendered = rendered.replace(
@@ -417,8 +632,21 @@ function reconstructWorstCaseJsxText(jsxFragment) {
     /\{\s*(["'`])((?:\\.|(?!\1)[\s\S])*)\1\s*\}/g,
     (_match, _q, text) => text,
   );
-  // Drop remaining identifier expressions (e.g. `{disclosure}`) and inline JSX tags.
-  rendered = rendered.replace(/\{[^{}]*\}/g, ' ').replace(/<[^>]+>/g, ' ');
+  // Resolve `{varName}`, `{fnName(...)}`, or fall back to a 1-sentence placeholder so
+  // sibling text like `{disclosure} Prices change.` always triggers the multi-sentence gate.
+  rendered = rendered.replace(/\{([^{}]*)\}/g, (_match, rawExpr) => {
+    const expr = rawExpr.trim();
+    if (!expr) return '';
+    if (symbols.variables.has(expr)) {
+      return symbols.variables.get(expr);
+    }
+    const callMatch = expr.match(/^([A-Za-z_$][\w$]*)\s*\(/);
+    if (callMatch && symbols.functions.has(callMatch[1])) {
+      return symbols.functions.get(callMatch[1]);
+    }
+    return UNRESOLVED_DISCLOSURE_PLACEHOLDER;
+  });
+
   return normalizeCopyText(rendered);
 }
 
@@ -438,6 +666,7 @@ function checkAffiliateDisclosures(relPath, visibleSource, customerChunks, probl
   const ext = path.extname(relPath).toLowerCase();
   if (ext !== '.tsx' && ext !== '.jsx') return;
 
+  const symbols = resolveLocalStringSymbols(visibleSource);
   const asideRegex = /<aside\b([^>]*)>([\s\S]*?)<\/aside>/gi;
   for (const match of visibleSource.matchAll(asideRegex)) {
     const attrs = match[1];
@@ -451,18 +680,11 @@ function checkAffiliateDisclosures(relPath, visibleSource, customerChunks, probl
         `${relPath}: affiliate disclosure block must contain at most 1 paragraph (found ${paragraphs.length}).`,
       );
     }
-    if (paragraphs.length > 0) {
-      for (const pMatch of paragraphs) {
-        const worstCase = reconstructWorstCaseJsxText(pMatch[1]);
-        if (worstCase) {
-          validateDisclosureCandidate(relPath, worstCase, problems);
-        }
-      }
-    } else {
-      const worstCase = reconstructWorstCaseJsxText(body);
-      if (worstCase) {
-        validateDisclosureCandidate(relPath, worstCase, problems);
-      }
+    // Check the full disclosure container body (catches sibling text inside `<p>` as well
+    // as extra sibling elements beside `<p>` inside `<aside className="kit-disclosure">`).
+    const fullWorstCase = reconstructWorstCaseJsxText(body, symbols);
+    if (fullWorstCase) {
+      validateDisclosureCandidate(relPath, fullWorstCase, problems);
     }
   }
 }
@@ -786,24 +1008,25 @@ export function checkPublicCopy(rootDir) {
   const publicFiles = collectPublicFiles(rootDir);
   for (const relPath of publicFiles) {
     const { visible, normalized } = readPublicFile(path.join(rootDir, relPath));
+    const renderedNormalized = normalizeCopyText(flattenInlineMarkup(relPath, visible));
     for (const { label, pattern } of INTERNAL_LEAK_PATTERNS) {
-      if (pattern.test(normalized)) {
+      if (pattern.test(normalized) || pattern.test(renderedNormalized)) {
         problems.push(`${relPath}: leaks internal decision or lore phrase "${label}".`);
       }
     }
     for (const { label, pattern } of QA_META_LEAK_PATTERNS) {
-      if (pattern.test(normalized)) {
+      if (pattern.test(normalized) || pattern.test(renderedNormalized)) {
         problems.push(`${relPath}: leaks internal QA or shopping-guide meta phrase "${label}".`);
       }
     }
     for (const { label, pattern } of BANNED_AI_CLICHE_PATTERNS) {
-      if (pattern.test(normalized)) {
+      if (pattern.test(normalized) || pattern.test(renderedNormalized)) {
         problems.push(`${relPath}: contains banned AI marketing cliche "${label}".`);
       }
     }
     if (!isPrivacyPublicPath(relPath)) {
       for (const { label, pattern } of PRIVACY_JARGON_PATTERNS) {
-        if (pattern.test(normalized)) {
+        if (pattern.test(normalized) || pattern.test(renderedNormalized)) {
           problems.push(`${relPath}: contains privacy engineering jargon "${label}" outside /privacy.`);
         }
       }
