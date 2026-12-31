@@ -5,6 +5,16 @@ import Link from "next/link";
 import type { Destination, Kit, Market, UnitKind } from "../lib/affiliate-resources";
 import { AffiliateLink } from "./AffiliateLink";
 
+function affiliateDisclosureText(paid: boolean, associate: boolean): string {
+  if (!paid) {
+    return "We earn no commission from the links below.";
+  }
+  if (associate) {
+    return "Some links below are affiliate links, and as an Amazon Associate we earn from qualifying purchases at no extra cost to you.";
+  }
+  return "Some links below are affiliate links, which may earn us a small commission at no extra cost to you.";
+}
+
 function unitKindLabel(kind: UnitKind, market: Market): string {
   switch (kind) {
     case "single":
@@ -61,8 +71,8 @@ export function KitBrowser({ kit, initialMarket = "UK" }: { kit: Kit; initialMar
   const regionCode = market.toLowerCase() as "uk" | "us";
   const allLinks = collectRegionLinks(kit, market);
   const paid = allLinks.some((link) => link.paid);
-  const unpaid = allLinks.some((link) => !link.paid);
   const associate = allLinks.some((link) => link.paid && (link.market === "UK" || link.market === "US"));
+  const disclosure = affiliateDisclosureText(paid, associate);
 
   return (
     <div className="rc-prose" data-market={regionCode}>
@@ -81,14 +91,8 @@ export function KitBrowser({ kit, initialMarket = "UK" }: { kit: Kit; initialMar
       <p className="text-lg leading-relaxed max-w-3xl mb-7">{kit.intro}</p>
 
       <aside className="kit-disclosure p-4 sm:p-5 mb-6" aria-label="Affiliate disclosure">
-        <strong className="block text-sm mb-1">Affiliate disclosure</strong>
-        <p className="mb-0 text-sm leading-relaxed">
-          {paid
-            ? "Some links on this page are affiliate links. If you buy through them, Frazzled Productions Ltd may earn a small commission at no extra cost to you."
-            : "Frazzled Productions Ltd earns no commission from these recommendations."}
-          {associate && " As an Amazon Associate, Frazzled Productions Ltd earns from qualifying purchases."}
-          {paid && unpaid && " Specialist retailers without active affiliate links yet are unpaid recommendations."}
-          {" Prices are typical retail ranges and change with sales and stock."}
+        <p className="mb-0 text-sm leading-relaxed" data-affiliate-disclosure="true">
+          {disclosure}
         </p>
       </aside>
 

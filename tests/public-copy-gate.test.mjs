@@ -39,6 +39,40 @@ const HARDCODED_AI_CLICHES = [
   'unlock the power of',
   'bespoke experience',
   'reimagined for',
+  'thoughtfully curated',
+  'hand-picked',
+  'seasoned pro',
+  'designed to help you',
+  'game-changer',
+  'effortless',
+  'heirloom',
+  'whether you are a beginner',
+];
+
+const HARDCODED_QA_META_LEAKS = [
+  { expectedLabel: 'verified product page', sample: 'Every item links to its verified UK product page.' },
+  { expectedLabel: 'verified product page', sample: 'Open the verified US product page directly.' },
+  { expectedLabel: 'goes straight to', sample: 'Every link goes straight to Amazon.' },
+  { expectedLabel: 'direct product link/page', sample: 'We only use direct product links on this list.' },
+  { expectedLabel: 'live-verified', sample: 'All items are live-verified before publication.' },
+  { expectedLabel: 'in-stock verified', sample: 'Each yarn ball is in-stock verified.' },
+  { expectedLabel: 'checked in stock', sample: 'Prices and links were checked in stock this morning.' },
+  { expectedLabel: 'no search pages', sample: 'There are no search pages in this kit.' },
+  { expectedLabel: 'approved retailer', sample: 'Every pick uses an approved retailer.' },
+  { expectedLabel: 'applied-for retailer', sample: 'We include applied-for retailers too.' },
+  { expectedLabel: 'affiliate partner', sample: 'Our affiliate partners carry these hooks.' },
+  { expectedLabel: 'curated affiliate', sample: 'Browse our curated affiliate picks below.' },
+  { expectedLabel: 'apples-to-apples', sample: 'Strictly apples-to-apples picks across every tier.' },
+  { expectedLabel: 'single-tool', sample: 'We keep single-tool picks separate from sets.' },
+  { expectedLabel: 'tiering', sample: 'Strict tiering keeps prices fair.' },
+  { expectedLabel: 'equal first-class', sample: 'Equal first-class starter kits for crocheters and knitters.' },
+  { expectedLabel: 'never a single-colour pack', sample: 'Every pack is mixed (never a single-colour bulk pack).' },
+];
+
+const HARDCODED_PRIVACY_JARGON = [
+  { expectedLabel: 'cookieless', sample: 'Switch regions with our cookieless toggle.' },
+  { expectedLabel: 'zero-PII', sample: 'Outbound buttons send zero-PII telemetry.' },
+  { expectedLabel: 'no cookies or localStorage', sample: 'This switcher uses no cookies or localStorage.' },
 ];
 
 function runGateCli(rootDir, extraArgs = [], extraEnv = {}) {
@@ -183,11 +217,19 @@ test('app-facts.json declares the canonical facts and livePrices for all four pr
   assert.deepEqual(facts.apps['poke-memory'].livePrices, []);
 });
 
-test('real site passes the public copy gate via CLI and scans app/global-error.tsx', () => {
+test('real site passes the public copy gate via CLI and scans app/global-error.tsx and app/lib/affiliate-resources.ts', () => {
   const publicFiles = collectPublicFiles(REPO_ROOT);
   assert.ok(publicFiles.includes('app/global-error.tsx'), 'app/global-error.tsx must be scanned');
   assert.ok(publicFiles.includes('app/page.tsx'), 'app/page.tsx must be scanned');
   assert.ok(publicFiles.includes('app/layout.tsx'), 'app/layout.tsx must be scanned');
+  assert.ok(
+    publicFiles.includes('app/lib/affiliate-resources.ts'),
+    'app/lib/affiliate-resources.ts must be scanned',
+  );
+  assert.ok(
+    publicFiles.includes('app/components/KitBrowser.tsx'),
+    'app/components/KitBrowser.tsx must be scanned',
+  );
 
   const res = runGateCli(REPO_ROOT);
   assert.equal(res.status, 0, res.stderr);
@@ -579,6 +621,143 @@ test('fails when a public markdown guide leaks banned lore or stale Loop Year pr
       assert.equal(result.ok, false);
       assert.ok(result.problems.some((p) => p.includes('content/koinori/guides/sample.md') && p.includes('koi do not turn into dragons')));
       assert.ok(result.problems.some((p) => p.includes('content/loop-year/guides/sample.md') && p.includes('£2.99')));
+    },
+  );
+});
+
+// --- Failing-first negative fixtures: QA-meta leakage, unitKind, privacy jargon & disclosures --
+
+test('fails for every hardcoded QA-meta and shopping-guide leakage phrase in app/lib data files', () => {
+  for (const { expectedLabel, sample } of HARDCODED_QA_META_LEAKS) {
+    withFixtureRepo(
+      {
+        'app/lib/affiliate-resources.ts': `export const sample = { intro: ${JSON.stringify(sample)} };\n`,
+      },
+      (dir) => {
+        const res = runGateCli(dir);
+        assert.equal(res.status, 1, `expected failure for QA-meta leak "${expectedLabel}"`);
+        assert.match(
+          res.stderr,
+          new RegExp(`app/lib/affiliate-resources\\.ts: leaks internal QA or shopping-guide meta phrase "${expectedLabel.replace('/', '\\/')}"`),
+        );
+      },
+    );
+  }
+});
+
+test('fails when unitKind leaks into customer-facing copy while allowing TypeScript property keys', () => {
+  withFixtureRepo(
+    {
+      'app/lib/affiliate-resources.ts': `export type UnitKind = "single" | "set";
+      export const item = { unitKind: "single" as UnitKind, summary: "Plain stainless pan." };\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 0, res.stderr);
+    },
+  );
+
+  withFixtureRepo(
+    {
+      'app/lib/affiliate-resources.ts': `export const item = { summary: "Grouped strictly by unitKind for fair tiers." };\n`,
+      'app/components/KitBrowser.tsx': `export function KitBrowser() { return <section><p>Sorted by unitKind below.</p></section>; }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/lib\/affiliate-resources\.ts: leaks internal code identifier "unitKind"/);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: leaks internal code identifier "unitKind"/);
+    },
+  );
+});
+
+test('fails when privacy engineering jargon appears on shopping pages but allows /privacy', () => {
+  for (const { expectedLabel, sample } of HARDCODED_PRIVACY_JARGON) {
+    withFixtureRepo(
+      {
+        'app/components/KitBrowser.tsx': `export function KitBrowser() { return <aside><p>${sample}</p></aside>; }\n`,
+        'app/privacy/page.tsx': `export default function PrivacyPage() { return <main><p>${sample}</p></main>; }\n`,
+      },
+      (dir) => {
+        const res = runGateCli(dir);
+        assert.equal(res.status, 1, `expected failure for privacy jargon "${expectedLabel}" outside /privacy`);
+        assert.match(
+          res.stderr,
+          new RegExp(`app/components/KitBrowser\\.tsx: contains privacy engineering jargon "${expectedLabel}" outside /privacy`),
+        );
+        assert.doesNotMatch(res.stderr, /app\/privacy\/page\.tsx/);
+      },
+    );
+  }
+});
+
+test('fails when any affiliate disclosure has more than 1 sentence, exceeds 160 chars, or concatenates JSX fragments', () => {
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `export function KitBrowser() {
+        return (
+          <aside className="kit-disclosure" aria-label="Affiliate disclosure">
+            <p>Some links below are affiliate links. If you buy through them, we earn a small commission.</p>
+          </aside>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: affiliate disclosure must be strictly 1 sentence \(found 2\)/);
+    },
+  );
+
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `export function KitBrowser() {
+        const disclosure =
+          "Some links below are affiliate links across our UK and US kitchen and craft shopping guides, which means Frazzled Productions Ltd may earn a small commission from qualifying purchases at no extra cost to you.";
+        return <aside className="kit-disclosure"><p>{disclosure}</p></aside>;
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: affiliate disclosure exceeds 160 characters/);
+    },
+  );
+
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `export function KitBrowser({ paid, associate }: { paid: boolean; associate: boolean }) {
+        return (
+          <aside className="kit-disclosure" aria-label="Affiliate disclosure">
+            <p>
+              {paid ? "Some links below are affiliate links." : "No commission earned."}
+              {associate && " As an Amazon Associate we earn from qualifying purchases."}
+              {" Prices change with stock."}
+            </p>
+          </aside>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 1);
+      assert.match(res.stderr, /app\/components\/KitBrowser\.tsx: affiliate disclosure must be strictly 1 sentence \(found 3\)/);
+    },
+  );
+
+  withFixtureRepo(
+    {
+      'app/components/KitBrowser.tsx': `export function KitBrowser() {
+        return (
+          <aside className="kit-disclosure" aria-label="Affiliate disclosure">
+            <p>Some links below are affiliate links, which may earn us a small commission at no extra cost to you.</p>
+          </aside>
+        );
+      }\n`,
+    },
+    (dir) => {
+      const res = runGateCli(dir);
+      assert.equal(res.status, 0, res.stderr);
     },
   );
 });
