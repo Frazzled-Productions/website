@@ -44,25 +44,22 @@ export const SAMPLE_RECIPE: SampleRecipeDefinition = {
   ],
 };
 
-/** Formats a positive whole number of minutes as an ISO 8601 duration (e.g. 75 -> "PT1H15M"). */
-export function formatIsoDuration(totalMinutes: number): string {
+function splitDuration(totalMinutes: number): { hours: number; minutes: number } {
   if (!Number.isInteger(totalMinutes) || totalMinutes <= 0) {
     throw new RangeError(`Expected a positive integer number of minutes, got ${totalMinutes}`);
   }
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  const hPart = hours > 0 ? `${hours}H` : "";
-  const mPart = minutes > 0 ? `${minutes}M` : "";
-  return `PT${hPart}${mPart}`;
+  return { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 };
+}
+
+/** Formats a positive whole number of minutes as an ISO 8601 duration (e.g. 75 -> "PT1H15M"). */
+export function formatIsoDuration(totalMinutes: number): string {
+  const { hours, minutes } = splitDuration(totalMinutes);
+  return `PT${hours > 0 ? `${hours}H` : ""}${minutes > 0 ? `${minutes}M` : ""}`;
 }
 
 /** Formats a positive whole number of minutes in plain English (e.g. 60 -> "1 hour"). */
 export function formatHumanDuration(totalMinutes: number): string {
-  if (!Number.isInteger(totalMinutes) || totalMinutes <= 0) {
-    throw new RangeError(`Expected a positive integer number of minutes, got ${totalMinutes}`);
-  }
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
+  const { hours, minutes } = splitDuration(totalMinutes);
   const parts: string[] = [];
   if (hours > 0) parts.push(`${hours} ${hours === 1 ? "hour" : "hours"}`);
   if (minutes > 0) parts.push(`${minutes} ${minutes === 1 ? "minute" : "minutes"}`);

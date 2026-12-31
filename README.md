@@ -80,6 +80,7 @@ app/
     page.tsx          Fan projects page (Poké Memory card; no Ko-fi, website #119)
   components/
     AffiliateLink.tsx Outbound retailer anchor firing cookieless, zero-PII click events
+    AppAnalyticsPrivacySection.tsx Shared PostHog EU product analytics and RevenueCat events section for app privacy policies
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     AppGuidesList.tsx Published guides list on each product page
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources

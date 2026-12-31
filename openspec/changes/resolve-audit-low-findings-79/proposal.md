@@ -34,9 +34,10 @@ Closes #79.
   disappeared. What do I do?", clarify UK vs US-edition oven types under "Can I change a time or
   temperature?", and replace the absolute "for one reason" sentence with accurate wording covering
   RevenueCat, optional PostHog EU analytics, and anonymous Sentry EU crash reports.
-- `app/roast-conductor/privacy/page.tsx` and `app/loop-year/privacy/page.tsx`: change
-  "RevenueCat's anonymous App User ID" to "RevenueCat's random App User ID" in the PostHog
-  purchases paragraph so neither policy calls a persistent ID anonymous.
+- `app/components/AppAnalyticsPrivacySection.tsx`, `app/roast-conductor/privacy/page.tsx`, and
+  `app/loop-year/privacy/page.tsx`: extract the shared PostHog EU product analytics and RevenueCat
+  purchase events section and change "RevenueCat's anonymous App User ID" to "RevenueCat's random
+  App User ID" so neither policy calls a persistent ID anonymous or duplicates the section.
 - `app/lib/sample-recipe.ts` and `app/roast-conductor/sample-recipe/page.tsx`: derive the visible
   heading, timing summary, and schema.org JSON-LD from one typed pure module while keeping the
   emitted JSON-LD byte-for-byte identical to the Roast Conductor fixture.
@@ -44,7 +45,8 @@ Closes #79.
   no `node-version:` literal, no `node-version-file:` pointing anywhere other than `.nvmrc`, and no
   `actions/setup-node` step omitting `node-version-file: .nvmrc`, using zero npm dependencies.
 - `scripts/check-readme-structure.mjs`: ignore `.DS_Store` entries when walking `app/`.
-- `README.md`: list `app/lib/sample-recipe.ts` in the Project structure tree.
+- `README.md`: list `app/components/AppAnalyticsPrivacySection.tsx` and `app/lib/sample-recipe.ts`
+  in the Project structure tree.
 
 ## Impact
 
