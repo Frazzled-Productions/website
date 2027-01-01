@@ -11,6 +11,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 import { checkWorkflowNodeVersion } from '../scripts/check-node-version-drift.mjs';
 import { checkProperty } from './property.ts';
 
@@ -149,6 +150,91 @@ test('drift: actions/setup-node without node-version-file fails, even with other
   );
 });
 
+test('drift: setup-node in a flow mapping without inputs fails (#79)', () => {
+  const r = drift({
+    ...nodeRepo({
+      workflow: [
+        'steps:',
+        '  - { uses: actions/setup-node@v7 }',
+      ].join('\n'),
+    }),
+    '.github/workflows/flow-seq.yaml': [
+      'jobs:',
+      '  ci:',
+      '    steps: [{ name: Node, uses: actions/setup-node@v7, with: { cache: npm } }]',
+    ].join('\n'),
+  });
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:2 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+  assert.match(
+    r.err,
+    /\.github\/workflows\/flow-seq\.yaml:3 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+});
+
+test('drift: env-only node-version-file does not satisfy setup-node with inputs (#79)', () => {
+  const r = drift(
+    nodeRepo({
+      workflow: [
+        'steps:',
+        '  - uses: actions/setup-node@v7',
+        '    env:',
+        '      node-version-file: .nvmrc',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:2 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+});
+
+test('drift: plain scalar .nvmrc#old is not treated as a comment and fails (#79)', () => {
+  const r = drift(
+    nodeRepo({
+      workflow: [
+        'steps:',
+        '  - uses: actions/setup-node@v7',
+        '    with:',
+        '      node-version-file: .nvmrc#old',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:4 uses node-version-file "\.nvmrc#old"; use "node-version-file: \.nvmrc" instead\./,
+  );
+});
+
+test('drift: valid inline with mappings and flow steps with .nvmrc pass (#79)', () => {
+  const r = drift({
+    ...nodeRepo({
+      workflow: [
+        'steps:',
+        '  - uses: actions/setup-node@v7',
+        '    with: { node-version-file: .nvmrc, cache: npm }',
+        '  - { uses: actions/setup-node@v7, with: { node-version-file: ".nvmrc" } }',
+      ].join('\n'),
+    }),
+    '.github/workflows/multiline-flow.yaml': [
+      'jobs:',
+      '  ci:',
+      '    steps: [',
+      '      {',
+      '        uses: actions/setup-node@v7,',
+      "        with: { node-version-file: '.nvmrc' }",
+      '      }',
+      '    ]',
+    ].join('\n'),
+  });
+  assert.equal(r.status, 0, r.err);
+});
+
 test('drift: valid setup-node variations (quotes, comments, with-before-uses, commented-out steps) pass (#79)', () => {
   const r = drift({
     ...nodeRepo({
@@ -169,43 +255,102 @@ test('drift: valid setup-node variations (quotes, comments, with-before-uses, co
   assert.equal(r.status, 0, r.err);
 });
 
-test('drift property: checkWorkflowNodeVersion accepts valid .nvmrc steps and rejects missing/wrong targets (#79)', () => {
+test('drift property: checkWorkflowNodeVersion agrees with the yaml package oracle across block, flow, env and comment forms (#79)', () => {
+  type StepObject = { uses?: unknown; with?: Record<string, unknown>; env?: Record<string, unknown> };
+  const oracleErrors = (yamlText: string): number => {
+    const parsed = parseYaml(yamlText) as { jobs?: { ci?: { steps?: StepObject[] } } } | null;
+    const steps = parsed?.jobs?.ci?.steps ?? [];
+    let expected = 0;
+    for (const step of steps) {
+      const usesSetupNode =
+        typeof step?.uses === 'string' && /^actions\/setup-node(?:@|\s|$)/.test(step.uses.trim());
+      const withObj = step?.with && typeof step.with === 'object' ? step.with : null;
+      const hasLiteral = Boolean(withObj && 'node-version' in withObj);
+      if (hasLiteral) expected += 1;
+      const hasFileKey = Boolean(withObj && 'node-version-file' in withObj);
+      const fileVal = hasFileKey ? String(withObj!['node-version-file'] ?? '') : null;
+      if (hasFileKey && fileVal !== '.nvmrc') expected += 1;
+      if (usesSetupNode && !hasLiteral && (!hasFileKey || fileVal === null)) expected += 1;
+    }
+    return expected;
+  };
+
   checkProperty(
-    { iterations: 200, seed: 79014 },
+    { iterations: 250, seed: 79015 },
     (rng) => ({
-      mode: rng.pick(['valid', 'literal', 'wrong-file', 'missing-file'] as const),
-      indentSpaces: rng.pick([2, 4, 6]),
+      mode: rng.pick([
+        'valid-block',
+        'valid-inline-with',
+        'valid-flow-step',
+        'flow-no-inputs',
+        'env-only',
+        'hash-suffix',
+        'literal',
+        'wrong-file',
+        'missing-file',
+      ] as const),
+      indentSpaces: rng.pick([4, 6]),
       quote: rng.pick(['', "'", '"']),
       withFirst: rng.bool(),
       hasTrailingComment: rng.bool(),
+      hasDocStart: rng.bool(),
       major: rng.int(18, 26),
-      badFile: rng.pick(['package.json', '.node-version', '.tool-versions', 'nvmrc']),
+      badFile: rng.pick(['package.json', '.node-version', '.tool-versions', '.nvmrc#old']),
       setupRef: rng.pick(['v4', 'v7', '0123456789abcdef0123456789abcdef01234567']),
     }),
-    ({ mode, indentSpaces, quote, withFirst, hasTrailingComment, major, badFile, setupRef }) => {
+    ({ mode, indentSpaces, quote, withFirst, hasTrailingComment, hasDocStart, major, badFile, setupRef }) => {
       const pad = ' '.repeat(indentSpaces);
       const comment = hasTrailingComment ? ' # pinned' : '';
-      const usesLine = `${pad}  uses: actions/setup-node@${setupRef}`;
-      let withBlock: string[] = [];
-      if (mode === 'valid') {
-        withBlock = [`${pad}  with:`, `${pad}    node-version-file: ${quote}.nvmrc${quote}${comment}`];
-      } else if (mode === 'literal') {
-        withBlock = [`${pad}  with:`, `${pad}    node-version: ${quote}${major}${quote}`];
-      } else if (mode === 'wrong-file') {
-        withBlock = [`${pad}  with:`, `${pad}    node-version-file: ${quote}${badFile}${quote}${comment}`];
+      const usesScalar = `${quote}actions/setup-node@${setupRef}${quote}`;
+      const usesLine = `${pad}  uses: ${usesScalar}`;
+      let stepLines: string[];
+
+      if (mode === 'valid-inline-with') {
+        const inlineWith = `${pad}  with: { node-version-file: ${quote}.nvmrc${quote}, cache: npm }${comment}`;
+        stepLines = [`${pad}- name: Node`, ...(withFirst ? [inlineWith, usesLine] : [usesLine, inlineWith])];
+      } else if (mode === 'valid-flow-step') {
+        stepLines = [
+          `${pad}- { uses: ${usesScalar}, with: { node-version-file: ${quote}.nvmrc${quote} } }${comment}`,
+        ];
+      } else if (mode === 'flow-no-inputs') {
+        stepLines = [`${pad}- { uses: ${usesScalar} }${comment}`];
+      } else if (mode === 'env-only') {
+        const envBlock = [`${pad}  env:`, `${pad}    node-version-file: ${quote}.nvmrc${quote}${comment}`];
+        stepLines = [`${pad}- name: Node`, ...(withFirst ? [...envBlock, usesLine] : [usesLine, ...envBlock])];
       } else {
-        withBlock = [`${pad}  with:`, `${pad}    cache: npm`];
+        let withBlock: string[];
+        if (mode === 'valid-block') {
+          withBlock = [`${pad}  with:`, `${pad}    node-version-file: ${quote}.nvmrc${quote}${comment}`];
+        } else if (mode === 'hash-suffix') {
+          withBlock = [`${pad}  with:`, `${pad}    node-version-file: .nvmrc#old`];
+        } else if (mode === 'literal') {
+          withBlock = [`${pad}  with:`, `${pad}    node-version: ${quote}${major}${quote}`];
+        } else if (mode === 'wrong-file') {
+          withBlock = [`${pad}  with:`, `${pad}    node-version-file: ${quote}${badFile}${quote}${comment}`];
+        } else {
+          withBlock = [`${pad}  with:`, `${pad}    cache: npm`];
+        }
+        stepLines = [`${pad}- name: Node`, ...(withFirst ? [...withBlock, usesLine] : [usesLine, ...withBlock])];
       }
-      const stepBody = withFirst ? [...withBlock, usesLine] : [usesLine, ...withBlock];
-      const yaml = ['jobs:', '  ci:', '    steps:', `${pad}- name: Node`, ...stepBody, `${pad}- run: npm test`].join(
-        '\n',
-      );
+
+      const yaml = [
+        ...(hasDocStart ? ['---'] : []),
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        ...stepLines,
+        `${pad}- run: |`,
+        `${pad}    echo "uses: actions/setup-node@v7"`,
+        `${pad}    echo "node-version-file: package.json"`,
+      ].join('\n');
+
+      const expectedCount = oracleErrors(yaml);
       const errs = checkWorkflowNodeVersion('.github/workflows/gen.yml', yaml);
-      if (mode === 'valid') {
-        assert.deepEqual(errs, [], `expected no errors for:\n${yaml}`);
-      } else {
-        assert.equal(errs.length, 1, `expected 1 error for mode=${mode}:\n${yaml}\ngot: ${errs.join('; ')}`);
-      }
+      assert.equal(
+        errs.length,
+        expectedCount,
+        `oracle expected ${expectedCount} error(s) for mode=${mode}, got ${errs.length}:\n${yaml}\nerrs: ${errs.join('; ')}`,
+      );
     },
   );
 });
