@@ -415,6 +415,57 @@ test('drift: uppercase NODE-VERSION-FILE with exact .nvmrc passes, while .NVMRC 
   );
 });
 
+test('drift: YAML aliases used as mapping keys are resolved before checks (#79)', () => {
+  const aliasedLiteral = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - name: &key node-version',
+        '        uses: actions/setup-node@v7',
+        '        with: { node-version-file: .nvmrc, *key : 20 }',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(aliasedLiteral.status, 1);
+  assert.match(
+    aliasedLiteral.err,
+    /\.github\/workflows\/ci\.yml:6 hardcodes a node-version literal; use "node-version-file: \.nvmrc" instead\./,
+  );
+
+  const aliasedUses = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - name: &usesKey uses',
+        '        *usesKey : actions/setup-node@v7',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(aliasedUses.status, 1);
+  assert.match(
+    aliasedUses.err,
+    /\.github\/workflows\/ci\.yml:5 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+
+  const aliasedFileKey = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - name: &fileKey node-version-file',
+        '        uses: actions/setup-node@v7',
+        '        with: { *fileKey : .nvmrc }',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(aliasedFileKey.status, 0, aliasedFileKey.err);
+});
+
 test('drift: valid setup-node variations (quotes, comments, with-before-uses, commented-out steps) pass (#79)', () => {
   const r = drift({
     ...nodeRepo({

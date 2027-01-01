@@ -65,11 +65,14 @@ export function checkWorkflowNodeVersion(filePath, content) {
   }
 
   function getMapPairs(mapNode) {
-    return mapNode.items.map((pair) => ({
-      key: isScalar(pair.key) ? String(pair.key.value) : null,
-      keyLine: lineOf(pair.key, lineOf(mapNode)),
-      value: unwrap(pair.value),
-    }));
+    return mapNode.items.map((pair) => {
+      const resolvedKey = unwrap(pair.key);
+      return {
+        key: isScalar(resolvedKey) ? String(resolvedKey.value) : null,
+        keyLine: lineOf(pair.key, lineOf(mapNode)),
+        value: unwrap(pair.value),
+      };
+    });
   }
 
   function checkWithMap(withNode) {
