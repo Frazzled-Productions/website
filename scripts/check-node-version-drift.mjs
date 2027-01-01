@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { isAlias, isMap, isScalar, isSeq, LineCounter, parseDocument } from "yaml";
 
 function isSetupNodeUses(value) {
-  return typeof value === "string" && /^actions\/setup-node(?:@|\s|$)/.test(value.trim());
+  return typeof value === "string" && /^actions\/setup-node(?:@|\s|$)/i.test(value.trim());
 }
 
 /**
@@ -78,7 +78,8 @@ export function checkWorkflowNodeVersion(filePath, content) {
     if (!isMap(withNode)) return { hasValidNodeVersionFile, hasStepNodeError };
 
     for (const input of getMapPairs(withNode)) {
-      if (input.key === "node-version") {
+      const inputKey = input.key?.toLowerCase();
+      if (inputKey === "node-version") {
         if (!literalLines.has(input.keyLine)) {
           literalLines.add(input.keyLine);
           errors.push(
@@ -87,7 +88,7 @@ export function checkWorkflowNodeVersion(filePath, content) {
         }
         hasStepNodeError = true;
       }
-      if (input.key === "node-version-file") {
+      if (inputKey === "node-version-file") {
         const val =
           isScalar(input.value) && input.value.value !== null && input.value.value !== undefined
             ? String(input.value.value)

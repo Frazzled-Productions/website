@@ -344,6 +344,77 @@ test('drift: env { uses: actions/setup-node@v4 } on a run step is not treated as
   assert.equal(r.status, 0, r.err);
 });
 
+test('drift: uppercase NODE-VERSION input alongside node-version-file fails (#79)', () => {
+  const r = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - uses: actions/setup-node@v7',
+        '        with: { node-version-file: .nvmrc, NODE-VERSION: 20 }',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:5 hardcodes a node-version literal; use "node-version-file: \.nvmrc" instead\./,
+  );
+});
+
+test('drift: mixed-case Actions/Setup-Node@v4 without inputs fails (#79)', () => {
+  const r = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - uses: Actions/Setup-Node@v4',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:4 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+});
+
+test('drift: uppercase NODE-VERSION-FILE with exact .nvmrc passes, while .NVMRC fails (#79)', () => {
+  const ok = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - uses: actions/setup-node@v7',
+        '        with:',
+        '          NODE-VERSION-FILE: .nvmrc',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(ok.status, 0, ok.err);
+
+  const wrongCasePath = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - uses: actions/setup-node@v7',
+        '        with:',
+        '          NODE-VERSION-FILE: .NVMRC',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(wrongCasePath.status, 1);
+  assert.match(
+    wrongCasePath.err,
+    /\.github\/workflows\/ci\.yml:6 uses node-version-file "\.NVMRC"; use "node-version-file: \.nvmrc" instead\./,
+  );
+});
+
 test('drift: valid setup-node variations (quotes, comments, with-before-uses, commented-out steps) pass (#79)', () => {
   const r = drift({
     ...nodeRepo({
