@@ -33,6 +33,16 @@ pointing to anything other than `.nvmrc`, and no `actions/setup-node` step omitt
 - **WHEN** the check runs on `main` after this change
 - **THEN** it exits 0: all workflows use `node-version-file: .nvmrc` and `@types/node` is `^24`
 
+### Requirement: Where the drift check runs
+
+CI's `ci` job SHALL install the Node major from `.nvmrc` and run `npm run check:node-version` right
+after `npm ci` (before `npm run lint`), so the script parses workflow YAML with the `yaml` package
+and fails CI on any contradiction with `.nvmrc`. `npm run lint` SHALL NOT include it.
+
+#### Scenario: A pull request with a new literal
+- **WHEN** a PR adds `node-version: 22` or `"node-version": 20` to a workflow
+- **THEN** the `ci` job fails at the drift check, before lint or build
+
 ### Requirement: The README tree matches app/
 
 The structure check SHALL read the first fenced block after `## Project structure` as a tree indented

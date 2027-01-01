@@ -41,9 +41,11 @@ Closes #79.
 - `app/lib/sample-recipe.ts` and `app/roast-conductor/sample-recipe/page.tsx`: derive the visible
   heading, timing summary, and schema.org JSON-LD from one typed pure module while keeping the
   emitted JSON-LD byte-for-byte identical to the Roast Conductor fixture.
-- `scripts/check-node-version-drift.mjs`: verify every `.github/workflows/*.{yml,yaml}` file has
-  no `node-version:` literal, no `node-version-file:` pointing anywhere other than `.nvmrc`, and no
-  `actions/setup-node` step omitting `node-version-file: .nvmrc`, using zero npm dependencies.
+- `scripts/check-node-version-drift.mjs`, `.github/workflows/ci.yml`, and `AGENTS.md`: parse every
+  `.github/workflows/*.{yml,yaml}` file with the `yaml` package (`parseDocument` and `LineCounter`)
+  right after `npm ci`, rejecting any `node-version:` line or quoted `node-version` key in `with`,
+  any `node-version-file` in `with` pointing anywhere other than `.nvmrc`, and any
+  `actions/setup-node` step omitting `with.node-version-file: .nvmrc`.
 - `scripts/check-readme-structure.mjs`: ignore `.DS_Store` entries when walking `app/`.
 - `README.md`: list `app/components/AppAnalyticsPrivacySection.tsx` and `app/lib/sample-recipe.ts`
   in the Project structure tree.

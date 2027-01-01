@@ -19,7 +19,7 @@ const scripts = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts');
 
 type Files = Record<string, string>;
 
-/** Writes `files` into a fresh temp folder, copies `script` into its scripts/, runs it there. */
+/** Writes `files` into a fresh temp folder and runs `script` against it. */
 function run(script: string, files: Files) {
   const root = mkdtempSync(join(tmpdir(), 'website-check-'));
   try {
@@ -27,9 +27,15 @@ function run(script: string, files: Files) {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       writeFileSync(join(root, path), content);
     }
-    mkdirSync(join(root, 'scripts'), { recursive: true });
-    copyFileSync(join(scripts, script), join(root, 'scripts', script));
-    const result = spawnSync(process.execPath, [join('scripts', script)], { cwd: root, encoding: 'utf8' });
+    const scriptPath =
+      script === 'check-node-version-drift.mjs'
+        ? join(scripts, script)
+        : (() => {
+            mkdirSync(join(root, 'scripts'), { recursive: true });
+            copyFileSync(join(scripts, script), join(root, 'scripts', script));
+            return join('scripts', script);
+          })();
+    const result = spawnSync(process.execPath, [scriptPath], { cwd: root, encoding: 'utf8' });
     return { status: result.status, out: result.stdout, err: result.stderr };
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -230,6 +236,109 @@ test('drift: valid inline with mappings and flow steps with .nvmrc pass (#79)', 
       "        with: { node-version-file: '.nvmrc' }",
       '      }',
       '    ]',
+    ].join('\n'),
+  });
+  assert.equal(r.status, 0, r.err);
+});
+
+test('drift: quoted "node-version" key in with fails (#79)', () => {
+  const r = drift({
+    ...nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - uses: actions/setup-node@v7',
+        '        with:',
+        '          "node-version": 20',
+      ].join('\n'),
+    }),
+    '.github/workflows/single-quoted.yaml': [
+      'jobs:',
+      '  ci:',
+      '    steps:',
+      "      - { uses: actions/setup-node@v7, with: { 'node-version': 20 } }",
+    ].join('\n'),
+  });
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:6 hardcodes a node-version literal; use "node-version-file: \.nvmrc" instead\./,
+  );
+  assert.match(
+    r.err,
+    /\.github\/workflows\/single-quoted\.yaml:4 hardcodes a node-version literal; use "node-version-file: \.nvmrc" instead\./,
+  );
+});
+
+test('drift: multiline scalar continuation (.nvmrc + old) and uses after multiline name fail (#79)', () => {
+  const r = drift({
+    ...nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - uses: actions/setup-node@v7',
+        '        with:',
+        '          node-version-file: .nvmrc',
+        '            old',
+      ].join('\n'),
+    }),
+    '.github/workflows/multiline-name.yaml': [
+      'jobs:',
+      '  ci:',
+      '    steps:',
+      '      - name: Set up',
+      '          Node.js',
+      '        uses: actions/setup-node@v7',
+    ].join('\n'),
+  });
+  assert.equal(r.status, 1);
+  assert.match(
+    r.err,
+    /\.github\/workflows\/ci\.yml:6 uses node-version-file "\.nvmrc old"; use "node-version-file: \.nvmrc" instead\./,
+  );
+  assert.match(
+    r.err,
+    /\.github\/workflows\/multiline-name\.yaml:6 uses actions\/setup-node without "node-version-file: \.nvmrc"\./,
+  );
+});
+
+test('drift: valid block chomped scalar (|-) containing .nvmrc passes (#79)', () => {
+  const r = drift(
+    nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - uses: actions/setup-node@v7',
+        '        with:',
+        '          node-version-file: |-',
+        '            .nvmrc',
+      ].join('\n'),
+    }),
+  );
+  assert.equal(r.status, 0, r.err);
+});
+
+test('drift: env { uses: actions/setup-node@v4 } on a run step is not treated as an action (#79)', () => {
+  const r = drift({
+    ...nodeRepo({
+      workflow: [
+        'jobs:',
+        '  ci:',
+        '    steps:',
+        '      - run: echo hi',
+        '        env: { uses: actions/setup-node@v4 }',
+      ].join('\n'),
+    }),
+    '.github/workflows/block-env.yaml': [
+      'jobs:',
+      '  ci:',
+      '    steps:',
+      '      - run: echo hi',
+      '        env:',
+      '          uses: actions/setup-node@v4',
     ].join('\n'),
   });
   assert.equal(r.status, 0, r.err);
@@ -440,15 +549,17 @@ test('structure: an odd indent or a missing section throws rather than passing',
 
 // --- Where the drift check runs (issues #12, #78) -------------------------------------------------
 
-test('ci: the ci job runs the drift check before npm ci, on the Node major from .nvmrc', async () => {
+test('ci: the ci job runs the drift check right after npm ci and before lint, on the Node major from .nvmrc', async () => {
   const { readFileSync } = await import('node:fs');
   const workflow = readFileSync(join(scripts, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
   const job = workflow.slice(workflow.indexOf('\n  ci:'), workflow.indexOf('\n  test:'));
   assert.match(job, /node-version-file: \.nvmrc/);
-  const check = job.indexOf('run: npm run check:node-version');
   const install = job.indexOf('run: npm ci');
-  assert.ok(check > 0, 'the ci job runs npm run check:node-version');
-  assert.ok(install > check, 'the drift check runs before npm ci');
+  const check = job.indexOf('run: npm run check:node-version');
+  const lint = job.indexOf('run: npm run lint');
+  assert.ok(install > 0, 'the ci job runs npm ci');
+  assert.ok(check > install, 'the drift check runs after npm ci so it can use the yaml package');
+  assert.ok(lint > check, 'the drift check runs before npm run lint');
 });
 
 // --- Dead code and duplication gates ---------------------------------------------------------------
