@@ -80,6 +80,7 @@ app/
     page.tsx          Fan projects page (Poké Memory card; no Ko-fi, website #119)
   components/
     AffiliateLink.tsx Outbound retailer anchor firing cookieless, zero-PII click events
+    AppAnalyticsPrivacySection.tsx Shared PostHog EU product analytics and RevenueCat events section for app privacy policies
     CompanyDisclosure.tsx  Statutory company disclosure, the single source for every footer
     AppGuidesList.tsx Published guides list on each product page
     GuideArticle.tsx  One guide page: title, body, app box with the App Store campaign link (or waitlist link), sources
@@ -96,6 +97,7 @@ app/
     guides.ts         Guides: reads, checks and renders content/<app>/guides/*.md at build
     json-ld.ts        Structured data: writes JSON-LD that cannot close its script element
     roast-calculator.ts Pure logic for the Sunday roast timing calculator (backwards timeline and oven clash checks)
+    sample-recipe.ts  Single source of truth for the Roast Conductor sample recipe and its schema.org JSON-LD
     sentry-privacy.ts Error reports: the EU address check, the scrubber and the SDK options
     sentry-tunnel.ts  Error reports: the /monitoring handler, which drops IP addresses and headers
   koinori/

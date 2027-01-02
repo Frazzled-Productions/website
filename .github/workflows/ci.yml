@@ -20,10 +20,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: 'npm'
-      # Before the install, so a workflow, engines or @types/node that contradicts .nvmrc fails
-      # fast (issues #12, #78; scripts/check-node-version-drift.mjs needs no dependencies).
-      - run: npm run check:node-version
       - run: npm ci
+      # Right after install, so scripts/check-node-version-drift.mjs parses workflows with the
+      # `yaml` package before lint, typecheck or build run (issues #12, #78, #79).
+      - run: npm run check:node-version
       - run: npm run lint
       - run: npm run check:copy -- --verify-asc
       - run: npm run typecheck

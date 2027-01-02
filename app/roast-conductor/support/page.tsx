@@ -122,8 +122,9 @@ export default function RoastConductorSupportPage() {
       <p>
         Yes. In the menu editor, open a dish to change any step&apos;s time or
         temperature. From the <strong>More</strong> button on the home screen you can
-        also set your oven type (fan, conventional or gas), choose °C or °F, and set
-        how long your oven takes to preheat.
+        also set your oven type (fan, conventional or gas mark in the UK edition;
+        convection or conventional in the US edition, as US gas ovens are set in
+        degrees), choose °C or °F, and set how long your oven takes to preheat.
       </p>
 
       <h3>My oven runs hot or cool. Can I allow for that?</h3>
@@ -222,10 +223,11 @@ export default function RoastConductorSupportPage() {
         iCloud account; Frazzled Productions never sees them. If you share a menu with
         Cook together, it is kept in your iCloud and shared with the people you invite.
         Apart from fetching a recipe page when you paste its link, iCloud and Cook
-        together, the
-        app sends data off your devices for one reason: each time it opens, whether
-        or not you buy anything, it contacts our payment partner RevenueCat to load
-        the price and check for an unlock.
+        together, the app contacts our payment partner RevenueCat each time it opens
+        (whether or not you buy anything) to load the price and check for an unlock,
+        sends optional product analytics to PostHog in the EU (which you can turn off
+        in Your kitchen settings), and sends anonymous crash reports to Sentry in the
+        EU if it crashes.
         The <Link href="/roast-conductor/privacy">privacy policy</Link> has the details.
       </p>
 
@@ -280,6 +282,12 @@ export default function RoastConductorSupportPage() {
         it up from an iCloud or computer backup of the old one. If menus have gone,
         make sure Roast Conductor is up to date in the App Store and that you are
         signed in to iCloud, then email us before deleting the app.
+      </p>
+      <p>
+        Plans under <strong>Shared with you</strong> work differently: they are kept
+        in the iCloud account of the person who shared them, so they disappear from
+        your device if that person stops sharing or deletes the menu, or if you sign
+        out of iCloud. A copy you saved to your own menus stays with you.
       </p>
 
       <h2>Contact</h2>
